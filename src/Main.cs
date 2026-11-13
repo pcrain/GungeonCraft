@@ -457,6 +457,7 @@ public class Initialisation : BaseUnityPlugin
                 // Actual floor Initialization
                 SansDungeon.Init();
                 ArmisticeDungeon.Init();
+                GauntletDungeon.Init();
 
                 // Modified version of Anywhere mod, further stolen and modified from Apache's version
                 FlowCommands.Install();

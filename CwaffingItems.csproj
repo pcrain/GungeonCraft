@@ -284,7 +284,9 @@
     <Compile Include="src\Cwaff-Guns\Alyx.cs"/>
     <Compile Include="src\Cwaff-Guns\Telefragger.cs"/>
     <Compile Include="src\Cwaff-Flows\CwaffDungeons.cs"/>
+    <Compile Include="src\Cwaff-Flows\FloorToolbox.cs"/>
     <Compile Include="src\Cwaff-Flows\OneOffDebugDungeonFlow.cs"/>
+    <Compile Include="src\Cwaff-Flows\GauntletDungeon.cs"/>
     <Compile Include="src\Cwaff-Flows\SansDungeon.cs"/>
     <Compile Include="src\Cwaff-Flows\FlowPrefabs.cs"/>
     <Compile Include="src\Cwaff-Flows\ArmisticeDungeon.cs"/>
