@@ -351,6 +351,7 @@
     <EmbeddedResource Include="Resources\Rooms\petshop.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\pizza.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\insurance.newroom"/>
+    <EmbeddedResource Include="Resources\Rooms\gauntlet_hub.newroom"/>
     <Reference Include="UnityEngine.ClothModule"/>
     <Reference Include="UnityEngine.UnityConnectModule"/>
     <Reference Include="UnityEngine.AIModule"/>

@@ -220,19 +220,22 @@ public class GauntletDungeonFlow {
         PrototypeDungeonRoom emptyRoom = Alexandria.DungeonAPI.RoomFactory.CreateEmptyRoom(12, 12);
         emptyRoom.name = "some empty room";
 
+        PrototypeDungeonRoom hubRoom = RoomFactory.BuildNewRoomFromResource($"{C.MOD_INT_NAME}/Resources/Rooms/gauntlet_hub.newroom").room;
+
         DungeonFlow flow = ScriptableObject.CreateInstance<DungeonFlow>();
 
-        DungeonFlowNode floorEntrance = flow.CreateNode(
-          roomCategory       : PrototypeDungeonRoom.RoomCategory.CONNECTOR,
-          overrideExactRoom  : CwaffDungeonPrefabs.elevator_entrance);
+        // DungeonFlowNode floorEntrance = flow.CreateNode(
+        //   roomCategory       : PrototypeDungeonRoom.RoomCategory.CONNECTOR,
+        //   overrideExactRoom  : CwaffDungeonPrefabs.elevator_entrance);
 
         DungeonFlowNode warpHub = flow.CreateNode(
           roomCategory       : PrototypeDungeonRoom.RoomCategory.HUB,
-          overrideExactRoom  : emptyRoom);
+          overrideExactRoom  : hubRoom);
+        warpHub.AddSpawnPoint(offsetFromCenter: new(-0.75f, 0.0f));
 
-        DungeonFlowNode floorExit = flow.CreateNode(
-          roomCategory       : PrototypeDungeonRoom.RoomCategory.EXIT,
-          overrideExactRoom  : CwaffDungeonPrefabs.exit_room_basic);
+        // DungeonFlowNode floorExit = flow.CreateNode(
+        //   roomCategory       : PrototypeDungeonRoom.RoomCategory.EXIT,
+        //   overrideExactRoom  : CwaffDungeonPrefabs.exit_room_basic);
 
         flow.name = $"{GauntletDungeon.INTERNAL_NAME}_flow";
         // flow.fallbackRoomTable = BossrushFlows.Bossrush_01_Castle.fallbackRoomTable;
@@ -242,9 +245,10 @@ public class GauntletDungeonFlow {
         flow.sharedInjectionData = new List<SharedInjectionData>(0);
 
         flow.Initialize();
-        flow.AddNodeToFlow(floorEntrance, null);
-        flow.AddNodeToFlow(warpHub, floorEntrance);
-        flow.AddNodeToFlow(floorExit, warpHub);
+        flow.AddNodeToFlow(warpHub, null);
+        // flow.AddNodeToFlow(floorEntrance, null);
+        // flow.AddNodeToFlow(warpHub, floorEntrance);
+        // flow.AddNodeToFlow(floorExit, warpHub);
         for (int i = 0; i < 7; ++i)
         {
           PrototypeDungeonRoom emptyWarpRoom = Alexandria.DungeonAPI.RoomFactory.CreateEmptyRoom(12, 12);
@@ -256,7 +260,7 @@ public class GauntletDungeonFlow {
           // TODO: these don't work great yet, but the console logs the positions of the rooms at least
         }
         // flow.AddWarpNode(warpTargetB, warpHub);
-        flow.FirstNode = floorEntrance;
+        flow.FirstNode = warpHub;
 
         return flow;
     }

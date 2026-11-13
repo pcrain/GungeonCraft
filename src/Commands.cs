@@ -197,6 +197,11 @@ public class Commands
         {
             NukeFloor();
         });
+        ETGModConsole.Commands.AddGroup("coords", delegate (string[] args)
+        {
+          Vector2 coords = GameManager.Instance.PrimaryPlayer.specRigidbody.UnitBottomCenter;
+          Lazy.DebugLog($"player is at {coords.x}, {coords.y}");
+        });
     }
 
     internal static void NukeFloor()

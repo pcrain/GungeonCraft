@@ -128,6 +128,53 @@ public static class FloorToolbox
     };
   }
 
+  public static DungeonPlaceable GenerateSimplePlaceable(this GameObject prefab, int width = 1, int height = 1)
+  {
+    DungeonPlaceable contents = ScriptableObject.CreateInstance<DungeonPlaceable>();
+    contents.width = width;
+    contents.height = height;
+    contents.respectsEncounterableDifferentiator = true;
+    contents.variantTiers = [new(){
+      percentChance = 1.0f,
+      prerequisites = [],
+      nonDatabasePlaceable = prefab,
+    }];
+    return contents;
+  }
+
+  /// <summary>Add a placeable to the room relative to the room's center</summary>
+  public static void AddPlaceable(this PrototypeDungeonRoom room, DungeonPlaceable placeable, Vector2 offset = default)
+  {
+      Vector2 roomCenter = new Vector2(0.5f * room.Width, 0.5f * room.Height);
+      if (room.placedObjects == null) { room.placedObjects = new List<PrototypePlacedObjectData>(); }
+      if (room.placedObjectPositions == null) { room.placedObjectPositions = new List<Vector2>(); }
+
+      IntVector2 pixelOffset = (16.0f * offset).ToIntVector2();
+
+      PrototypePlacedObjectData newData = new PrototypePlacedObjectData() {
+          placeableContents     = placeable,
+          nonenemyBehaviour     = null,
+          spawnChance           = 1.0f,
+          unspecifiedContents   = null,
+          enemyBehaviourGuid    = string.Empty,
+          contentsBasePosition  = roomCenter,
+          xMPxOffset            = pixelOffset.x,
+          yMPxOffset            = pixelOffset.y,
+          fieldData             = new List<PrototypePlacedObjectFieldData>(0),
+          instancePrerequisites = new DungeonPrerequisite[0],
+          linkedTriggerAreaIDs  = new List<int>(0),
+      };
+
+      room.placedObjects.Add(newData);
+      room.placedObjectPositions.Add(roomCenter);
+  }
+
+  /// <summary>Add a placeable to the room relative to the room's center</summary>
+  public static void AddPlaceable(this PrototypeDungeonRoom room, GameObject prefab, int width = 1, int height = 1, Vector2 offset = default)
+  {
+    room.AddPlaceable(placeable: GenerateSimplePlaceable(prefab: prefab, width: width, height: height), offset: offset);
+  }
+
   public class TeleporterPlaceable : MonoBehaviour, IPlaceConfigurable
   {
     public RoomHandler sourceRoom;
@@ -142,56 +189,44 @@ public static class FloorToolbox
       if (this.destinationRoom != null)
         Lazy.DebugConsoleLog($"placing teleporter in room {room.GetRoomName()} from room {this.destinationRoom.GetRoomName()} at {base.transform.position}");
       else
-        Lazy.DebugConsoleLog($"placing orphaned teleporter in room {room.GetRoomName()} at {base.transform.position}");
+        Lazy.DebugConsoleLog($"placing teleporter in room {room.GetRoomName()} at {base.transform.position}");
+    }
+  }
+
+  public class PlayerSpawnPointPlaceable : MonoBehaviour, IPlaceConfigurable
+  {
+    public Vector2 offset;
+
+    public void ConfigureOnPlacement(RoomHandler room)
+    {
+      new GameObject("PlayerSpawnPoint").transform.position = base.transform.position.XY() + this.offset;
     }
   }
 
   public static DungeonPlaceable GetTeleporterPlaceable()
   {
-    DungeonPlaceable contents = ScriptableObject.CreateInstance<DungeonPlaceable>();
-    contents.width = 1;
-    contents.height = 1;
-    contents.respectsEncounterableDifferentiator = true;
-    contents.variantTiers = [new(){
-      percentChance = 1.0f,
-      prerequisites = [],
-      nonDatabasePlaceable = new GameObject("teleporter", typeof(TeleporterPlaceable)),
-    }];
-    return contents;
+    return GenerateSimplePlaceable(new GameObject("teleporter", typeof(TeleporterPlaceable)));
   }
 
   public static void AddWarpNode(this DungeonFlow parentFlow, DungeonFlowNode targetNode, DungeonFlowNode parentNode)
   {
     List<DungeonFlowNode> nodes = [targetNode, parentNode];
-    int i = 0;
     foreach (DungeonFlowNode node in nodes)
     {
       node.isWarpWingEntrance = true;
       node.handlesOwnWarping = true;
       PrototypeDungeonRoom room = node.overrideExactRoom;
-      Vector2 roomCenter = new Vector2(0.5f * room.Width, 0.5f * room.Height);
-      if (room.placedObjects == null) { room.placedObjects = new List<PrototypePlacedObjectData>(); }
-      if (room.placedObjectPositions == null) { room.placedObjectPositions = new List<Vector2>(); }
-
-      PrototypePlacedObjectData newData = new PrototypePlacedObjectData() {
-          placeableContents     = GetTeleporterPlaceable(),
-          nonenemyBehaviour     = null,
-          spawnChance           = 1.0f,
-          unspecifiedContents   = null,
-          enemyBehaviourGuid    = string.Empty,
-          contentsBasePosition  = roomCenter,
-          xMPxOffset            = 0,
-          yMPxOffset            = 0,
-          fieldData             = new List<PrototypePlacedObjectFieldData>(0),
-          instancePrerequisites = new DungeonPrerequisite[0],
-          linkedTriggerAreaIDs  = new List<int>(0),
-      };
-
-      room.placedObjects.Add(newData);
-      room.placedObjectPositions.Add(roomCenter);
-      ++i;
+      room.AddPlaceable(GetTeleporterPlaceable());
     }
     parentFlow.AddNodeToFlow(targetNode, parentNode);
+  }
+
+  public static void AddSpawnPoint(this DungeonFlowNode node, Vector2 offsetFromCenter)
+  {
+    node.overrideExactRoom.AddPlaceable(
+      new GameObject("ThingThatPlacesThePlayerSpawnPoint")
+        .Attach<PlayerSpawnPointPlaceable>(p => p.offset = offsetFromCenter).RegisterPrefab(),
+      offset: offsetFromCenter);
   }
 }
 
