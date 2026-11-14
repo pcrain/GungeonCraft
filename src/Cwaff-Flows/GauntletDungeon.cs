@@ -33,6 +33,8 @@ public class GauntletDungeon
         CwaffDungeons.Register(
             internalName: INTERNAL_NAME, floorName: FLOOR_NAME, floorMusic: "clocktowers", loopPoint: 210239, rewindAmount: 182080,
             dungeonGenerator: GauntletGeon, dungeonPrefabTemplate: PREFAB_TEMPLATE, gameLevelDefinition: FloorNameDefinition);
+
+        Ferocity.Init(); // TODO: relocate
     }
 
     public static Dungeon GauntletGeon(Dungeon dungeon)
@@ -267,11 +269,50 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
 
     private SpeculativeRigidbody _body;
     private tk2dSprite _sprite;
+    private tk2dSprite _gunSprite;
+    private tk2dSprite _conduitSprite;
+    private Vector2 _baseContentsPosition;
+    private bool _isInMainHub;
 
     private void Start()
     {
       this._body = base.gameObject.GetComponent<SpeculativeRigidbody>();
       this._sprite = base.gameObject.GetComponent<tk2dSprite>();
+      this._baseContentsPosition = this._sprite.WorldTopCenter;
+
+      this._isInMainHub = !this.targetRoom.Contains("hub");
+
+      this._gunSprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName("gun_ferocity"));
+      this._gunSprite.gameObject.transform.position = this._baseContentsPosition;
+      this._gunSprite.gameObject.transform.parent = base.transform;
+      this._gunSprite.HeightOffGround = 8f;
+      this._gunSprite.SetUpConduitGunShaders(!this._isInMainHub);
+
+      if (this._isInMainHub)
+      {
+        const float CENTER_OFFSET = 2.0f;
+        this._conduitSprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName("conduit"));
+        Vector2 startPos = this._baseContentsPosition.GetAbsoluteRoom().area.Center;
+        Vector2 endPos = this._sprite.WorldCenter;
+        Vector2 delta = endPos - startPos;
+        float angle = delta.ToAngle();
+        startPos += angle.ToVector(CENTER_OFFSET);
+        float scale = (delta.magnitude - CENTER_OFFSET) / 16.0f;
+        this._conduitSprite.transform.eulerAngles = new(0.0f, 0.0f, angle);
+        this._conduitSprite.transform.localScale = new(scale, scale, 1.0f);
+        this._conduitSprite.PlaceAtRotatedPositionByAnchor(startPos, Anchor.MiddleLeft);
+        this._conduitSprite.usesOverrideMaterial = true;
+        Material mat = this._conduitSprite.renderer.material;
+        mat.shader = CwaffShaders.ConduitShader;
+        mat.SetTexture("_NoiseTex", CwaffShaders.NoiseTexture);
+      }
+    }
+
+    private void Update()
+    {
+      float y = 0.125f * Mathf.Sin(4.0f * BraveTime.ScaledTimeSinceStartup);
+      this._gunSprite.PlaceAtPositionByAnchor(this._baseContentsPosition + new Vector2(0.0f, y), Anchor.LowerCenter);
+      this._gunSprite.UpdateZDepth();
     }
 
     public void Interact(PlayerController interactor)
@@ -281,7 +322,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
         if (room.GetRoomName() != this.targetRoom)
           continue;
         interactor.WarpToPoint(room.area.Center + new Vector2(-0.75f, 0.0f));
-        if (!this.targetRoom.Contains("hub"))
+        if (this._isInMainHub)
           FloorToolbox.ShowCustomLevelName("Path of ???", "Cursed");
         return;
       }
@@ -316,7 +357,26 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
 }
 
 public static class GauntletDungeonFlowHelpers {
-
+    public static void SetUpConduitGunShaders(this tk2dBaseSprite sprite, bool visible/*, Color accentColor*/)
+    {
+        sprite.usesOverrideMaterial = true;
+        Material mat = sprite.renderer.material;
+        mat.shader = CwaffShaders.ConduitGunShader;
+        // mat.SetColor("_EmissiveColor", accentColor); //TODO: should match highlight color of gun exactly
+        mat.SetFloat("_StrobeSpacing", sprite.GetBounds().size.x + 1.25f);
+        mat.SetFloat("_StrobeWidth", 0.75f);
+        mat.SetFloat("_StrobeInterval", 1.5f);
+        if (visible)
+        {
+          mat.SetFloat("_EmissionPower", 200.0f);
+          mat.SetFloat("_Visible", 1f);
+        }
+        else
+        {
+          mat.SetFloat("_EmissionPower", 20.0f);
+          mat.SetFloat("_Visible", 0f);
+        }
+    }
 }
 
 /// <summary>Adjusting the spacing between paths in the Gauntlet</summary>

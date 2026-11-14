@@ -24,6 +24,7 @@ public static class CwaffShaders
     public static Shader SandstormShader = null;
     public static Shader RadialTimestopShader = null;
     public static Shader ConduitShader = null;
+    public static Shader ConduitGunShader = null;
     public static Texture2D DigitizeTexture = null;
     public static Texture2D StarsTexture = null;
     public static Texture2D NoiseTexture = null;
@@ -95,6 +96,7 @@ public static class CwaffShaders
             SandstormShader = shaderBundle.LoadAsset<Shader>("assets/sandstormshader.shader");
             RadialTimestopShader = shaderBundle.LoadAsset<Shader>("assets/radialtimestopshader.shader");
             ConduitShader = shaderBundle.LoadAsset<Shader>("assets/conduitshader.shader");
+            ConduitGunShader = shaderBundle.LoadAsset<Shader>("assets/conduitgunshader.shader");
         }
 
         CwaffEvents.OnCleanStart += ResetShaders;
