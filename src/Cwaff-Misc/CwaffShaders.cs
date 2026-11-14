@@ -23,6 +23,7 @@ public static class CwaffShaders
     public static Shader HellShader = null;
     public static Shader SandstormShader = null;
     public static Shader RadialTimestopShader = null;
+    public static Shader ConduitShader = null;
     public static Texture2D DigitizeTexture = null;
     public static Texture2D StarsTexture = null;
     public static Texture2D NoiseTexture = null;
@@ -93,6 +94,7 @@ public static class CwaffShaders
             HellShader = shaderBundle.LoadAsset<Shader>("assets/screenhellshader.shader");
             SandstormShader = shaderBundle.LoadAsset<Shader>("assets/sandstormshader.shader");
             RadialTimestopShader = shaderBundle.LoadAsset<Shader>("assets/radialtimestopshader.shader");
+            ConduitShader = shaderBundle.LoadAsset<Shader>("assets/conduitshader.shader");
         }
 
         CwaffEvents.OnCleanStart += ResetShaders;

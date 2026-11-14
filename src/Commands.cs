@@ -202,6 +202,14 @@ public class Commands
           Vector2 coords = GameManager.Instance.PrimaryPlayer.specRigidbody.UnitBottomCenter;
           Lazy.DebugLog($"player is at {coords.x}, {coords.y}");
         });
+        ETGModConsole.Commands.AddGroup("conduit", delegate (string[] args)
+        {
+          GameObject conduitPrefab = VFX.Create("conduit");
+          GameObject conduit = UnityEngine.Object.Instantiate(conduitPrefab, GameManager.Instance.PrimaryPlayer.CenterPosition, Quaternion.identity);
+          Material mat = conduit.GetComponent<tk2dSprite>().renderer.material;
+          mat.shader = CwaffShaders.ConduitShader;
+          mat.SetTexture("_NoiseTex", CwaffShaders.NoiseTexture);
+        });
     }
 
     internal static void NukeFloor()

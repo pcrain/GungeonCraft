@@ -203,6 +203,18 @@ public static class FloorToolbox
         .Attach<PlayerSpawnPointPlaceable>(p => p.offset = offsetFromCenter).RegisterPrefab(),
       offset: offsetFromCenter);
   }
+
+  public static void ShowCustomLevelName(string title, string subtitle)
+  {
+    if (!GameUIRoot.HasInstance || GameUIRoot.Instance.levelNameUI is not LevelNameUIManager lui)
+      return;
+    bool subtitleVisible = !string.IsNullOrEmpty(subtitle);
+    lui.StopAllCoroutines();
+    lui.BanishLevelNameText();
+    lui.levelNumberLabel.IsVisible = subtitleVisible;
+    lui.levelNumberShadow.IsVisible = subtitleVisible;
+    lui.ShowCustomLevelName(title, subtitle);
+  }
 }
 
 /* NOTES:

@@ -281,6 +281,8 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
         if (room.GetRoomName() != this.targetRoom)
           continue;
         interactor.WarpToPoint(room.area.Center + new Vector2(-0.75f, 0.0f));
+        if (!this.targetRoom.Contains("hub"))
+          FloorToolbox.ShowCustomLevelName("Path of ???", "Cursed");
         return;
       }
       Lazy.DebugConsoleLog($"could not find warp target");
