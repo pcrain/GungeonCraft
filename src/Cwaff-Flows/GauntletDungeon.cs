@@ -316,3 +316,28 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
 public static class GauntletDungeonFlowHelpers {
 
 }
+
+/// <summary>Adjusting the spacing between paths in the Gauntlet</summary>
+[HarmonyPatch(typeof(LoopFlowBuilder), nameof(LoopFlowBuilder.AttachWarpCanvasToLayout), MethodType.Enumerator)]
+internal static class LoopFlowBuilderAttachWarpCanvasToLayoutPatch
+{
+    [HarmonyILManipulator]
+    private static void OnSpewContentsOntoGroundIL(ILContext il, MethodBase original)
+    {
+        ILCursor cursor = new ILCursor(il);
+        Type ot = original.DeclaringType;
+        if (!cursor.TryGotoNext(MoveType.Before, instr => instr.MatchStfld(ot, ot.GetEnumeratorFieldName("canvasDistanceApart"))))
+            return;
+        cursor.Emit(OpCodes.Ldarg_0); // LoopFlowBuilder IEnumerator class
+        cursor.Emit(OpCodes.Ldfld, original.DeclaringType.GetEnumeratorField("$this")); // load actual "$this" field / LoopFlowBuilder itself
+        cursor.CallPrivate(typeof(LoopFlowBuilderAttachWarpCanvasToLayoutPatch), nameof(AdjustSpacing));
+    }
+
+    private static int AdjustSpacing(int originalSpacing, LoopFlowBuilder builder)
+    {
+      const int GAUNTLET_PATH_SPACING = 30;
+      if (builder.m_flow != null && builder.m_flow.name != null && builder.m_flow.name.Contains(GauntletDungeon.INTERNAL_NAME))
+        return originalSpacing + GAUNTLET_PATH_SPACING; // space the individual paths far apart on the gauntlet floor
+      return originalSpacing;
+    }
+}
