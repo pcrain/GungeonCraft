@@ -248,12 +248,18 @@ public class GauntletDungeonFlow {
           flow.AddWarpNode(warpTarget, warpHub);
           warpHub.overrideExactRoom.AddPlaceable(
             FloorToolbox.GenerateSimplePlaceable(
-              GauntletDungeon.GauntletPedestalPrefab.ClonePrefab().Attach<GauntletPedestal>(p => p.targetRoom = emptyWarpRoom.name)
+              GauntletDungeon.GauntletPedestalPrefab.ClonePrefab().Attach<GauntletPedestal>(p => {
+                p.targetRoom = emptyWarpRoom.name;
+                p.index = i;
+              })
             ), offset: (((i + 2) % 8) * 45f).ToVector(12f) + new Vector2(-1f, 0f)
           );
           emptyWarpRoom.AddPlaceable(
             FloorToolbox.GenerateSimplePlaceable(
-              GauntletDungeon.GauntletPedestalPrefab.ClonePrefab().Attach<GauntletPedestal>(p => p.targetRoom = warpHub.overrideExactRoom.name)
+              GauntletDungeon.GauntletPedestalPrefab.ClonePrefab().Attach<GauntletPedestal>(p => {
+                p.targetRoom = warpHub.overrideExactRoom.name;
+                p.index = i;
+              })
             ), offset: new Vector2(-1f, 3f)
           );
         }
@@ -266,6 +272,7 @@ public class GauntletDungeonFlow {
 public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
 {
     public string targetRoom;
+    public int index;
 
     private SpeculativeRigidbody _body;
     private tk2dSprite _sprite;
@@ -276,6 +283,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
 
     private void Start()
     {
+      const float _BASE_SCALE = 0.1f;
       this._body = base.gameObject.GetComponent<SpeculativeRigidbody>();
       this._sprite = base.gameObject.GetComponent<tk2dSprite>();
       this._baseContentsPosition = this._sprite.WorldTopCenter;
@@ -302,9 +310,15 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
         this._conduitSprite.transform.localScale = new(scale, scale, 1.0f);
         this._conduitSprite.PlaceAtRotatedPositionByAnchor(startPos, Anchor.MiddleLeft);
         this._conduitSprite.usesOverrideMaterial = true;
+        Color emissiveColor = GauntletPathData.Data[this.index].conduitColor;
+        Color baseColor = new Color(_BASE_SCALE * emissiveColor.r, _BASE_SCALE * emissiveColor.g, _BASE_SCALE * emissiveColor.b);
         Material mat = this._conduitSprite.renderer.material;
         mat.shader = CwaffShaders.ConduitShader;
         mat.SetTexture("_NoiseTex", CwaffShaders.NoiseTexture);
+        mat.SetColor("_EmissiveColor", emissiveColor);
+        mat.SetColor("_BaseColor", baseColor);
+        mat.SetFloat("_AmpStrength", 25.0f);
+        mat.SetFloat("_TimeOffset", this.index * 0.1f);
       }
     }
 
@@ -354,6 +368,43 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     }
 
     public float GetOverrideMaxDistance() => -1f;
+}
+
+public enum GauntletPath
+{
+  NONE,
+  ALACRITY,
+  ACUITY,
+  FEROCITY,
+  TEMERITY,
+  TENACITY,
+  DEXTERITY,
+  DUPLICITY
+}
+
+public class GauntletPathData
+{
+  public static readonly List<GauntletPathData> Data = [
+    /*         */ new(GauntletPath.NONE,      Lazy.IntColor(255, 255, 255)),
+    /* pink    */ new(GauntletPath.DEXTERITY, Lazy.IntColor(255, 160, 192)),
+    /* red     */ new(GauntletPath.TEMERITY,  Lazy.IntColor(255,   0,   0), Lazy.IntColor(255,  40,  64)),
+    /* orange  */ new(GauntletPath.FEROCITY,  Lazy.IntColor(255,  90,   0)),
+    /* yellow  */ new(GauntletPath.TENACITY,  Lazy.IntColor(255, 191,   0), Lazy.IntColor(255, 191,  32)),
+    /* green   */ new(GauntletPath.DUPLICITY, Lazy.IntColor( 80, 255,  60)),
+    /* blue    */ new(GauntletPath.ALACRITY,  Lazy.IntColor( 57, 202, 219)),
+    /* purple  */ new(GauntletPath.ACUITY,    Lazy.IntColor( 92,  92, 255)),
+  ];
+
+  public GauntletPath path;
+  public Color color;
+  public Color conduitColor;
+
+  public GauntletPathData(GauntletPath path, Color color, Color? conduitColor = null)
+  {
+    this.path = path;
+    this.color = color;
+    this.conduitColor = conduitColor ?? color;
+  }
 }
 
 public static class GauntletDungeonFlowHelpers {
