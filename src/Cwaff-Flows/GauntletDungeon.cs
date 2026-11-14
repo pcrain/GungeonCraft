@@ -9,8 +9,7 @@ public class GauntletDungeon
     public const string PREFAB_TEMPLATE  = "Base_Cathedral";
 
     public static GameLevelDefinition FloorNameDefinition;
-    public static GameObject GameManagerObject;
-    public static tk2dSpriteCollectionData goheckyourself;
+    public static GameObject GauntletPedestalPrefab;
 
     public static void Init()
     {
@@ -26,6 +25,10 @@ public class GauntletDungeon
             flowEntries                = new List<DungeonFlowLevelEntry>(0),
             predefinedSeeds            = new List<int>(0)
         };
+
+        GauntletPedestalPrefab = Alexandria.DungeonAPI.SetupExoticObjects.Golden_Boss_Pedestal.ClonePrefab();
+        UnityEngine.Object.Destroy(GauntletPedestalPrefab.GetComponent<RewardPedestal>());
+        GauntletPedestalPrefab.AddComponent<GauntletPedestal>();
 
         CwaffDungeons.Register(
             internalName: INTERNAL_NAME, floorName: FLOOR_NAME, floorMusic: "clocktowers", loopPoint: 210239, rewindAmount: 182080,
@@ -83,7 +86,6 @@ public class GauntletDungeon
         };
         dungeon.ForceRegenerationOfCharacters = false;
         dungeon.ActuallyGenerateTilemap = true;
-        goheckyourself ??= AbbeyDungeonPrefab.tileIndices.dungeonCollection;
         dungeon.tileIndices = new TileIndices()
         {
             // tilesetId = (GlobalDungeonData.ValidTilesets)CustomValidTilesets.FLOORNAMEGEON, //sets it to our floors CustomValidTileset
@@ -217,28 +219,16 @@ public class GauntletDungeon
 public class GauntletDungeonFlow {
 
     public static DungeonFlow Init() {
-        PrototypeDungeonRoom emptyRoom = Alexandria.DungeonAPI.RoomFactory.CreateEmptyRoom(12, 12);
-        emptyRoom.name = "some empty room";
-
         PrototypeDungeonRoom hubRoom = RoomFactory.BuildNewRoomFromResource($"{C.MOD_INT_NAME}/Resources/Rooms/gauntlet_hub.newroom").room;
 
         DungeonFlow flow = ScriptableObject.CreateInstance<DungeonFlow>();
-
-        // DungeonFlowNode floorEntrance = flow.CreateNode(
-        //   roomCategory       : PrototypeDungeonRoom.RoomCategory.CONNECTOR,
-        //   overrideExactRoom  : CwaffDungeonPrefabs.elevator_entrance);
 
         DungeonFlowNode warpHub = flow.CreateNode(
           roomCategory       : PrototypeDungeonRoom.RoomCategory.HUB,
           overrideExactRoom  : hubRoom);
         warpHub.AddSpawnPoint(offsetFromCenter: new(-0.75f, 0.0f));
 
-        // DungeonFlowNode floorExit = flow.CreateNode(
-        //   roomCategory       : PrototypeDungeonRoom.RoomCategory.EXIT,
-        //   overrideExactRoom  : CwaffDungeonPrefabs.exit_room_basic);
-
         flow.name = $"{GauntletDungeon.INTERNAL_NAME}_flow";
-        // flow.fallbackRoomTable = BossrushFlows.Bossrush_01_Castle.fallbackRoomTable;
         flow.fallbackRoomTable = CwaffDungeonPrefabs.SewersRoomTable;
         flow.subtypeRestrictions = new List<DungeonFlowSubtypeRestriction>(0);
         flow.flowInjectionData = new List<ProceduralFlowModifierData>(0);
@@ -246,22 +236,83 @@ public class GauntletDungeonFlow {
 
         flow.Initialize();
         flow.AddNodeToFlow(warpHub, null);
-        // flow.AddNodeToFlow(floorEntrance, null);
-        // flow.AddNodeToFlow(warpHub, floorEntrance);
-        // flow.AddNodeToFlow(floorExit, warpHub);
-        for (int i = 0; i < 7; ++i)
+        for (int i = 1; i <= 7; ++i)
         {
           PrototypeDungeonRoom emptyWarpRoom = Alexandria.DungeonAPI.RoomFactory.CreateEmptyRoom(12, 12);
-            emptyWarpRoom.name = "some empty warp room";
+            emptyWarpRoom.name = $"gauntlet_path_start_{i}";
           DungeonFlowNode warpTarget = flow.CreateNode(
             roomCategory       : PrototypeDungeonRoom.RoomCategory.CONNECTOR,
             overrideExactRoom  : emptyWarpRoom);
           flow.AddWarpNode(warpTarget, warpHub);
-          // TODO: these don't work great yet, but the console logs the positions of the rooms at least
+          warpHub.overrideExactRoom.AddPlaceable(
+            FloorToolbox.GenerateSimplePlaceable(
+              GauntletDungeon.GauntletPedestalPrefab.ClonePrefab().Attach<GauntletPedestal>(p => p.targetRoom = emptyWarpRoom.name)
+            ), offset: (((i + 2) % 8) * 45f).ToVector(12f) + new Vector2(-1f, 0f)
+          );
+          emptyWarpRoom.AddPlaceable(
+            FloorToolbox.GenerateSimplePlaceable(
+              GauntletDungeon.GauntletPedestalPrefab.ClonePrefab().Attach<GauntletPedestal>(p => p.targetRoom = warpHub.overrideExactRoom.name)
+            ), offset: new Vector2(-1f, 3f)
+          );
         }
-        // flow.AddWarpNode(warpTargetB, warpHub);
         flow.FirstNode = warpHub;
 
         return flow;
     }
+}
+
+public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
+{
+    public string targetRoom;
+
+    private SpeculativeRigidbody _body;
+    private tk2dSprite _sprite;
+
+    private void Start()
+    {
+      this._body = base.gameObject.GetComponent<SpeculativeRigidbody>();
+      this._sprite = base.gameObject.GetComponent<tk2dSprite>();
+    }
+
+    public void Interact(PlayerController interactor)
+    {
+      foreach (RoomHandler room in GameManager.Instance.Dungeon.data.rooms)
+      {
+        if (room.GetRoomName() != this.targetRoom)
+          continue;
+        interactor.WarpToPoint(room.area.Center + new Vector2(-0.75f, 0.0f));
+        return;
+      }
+      Lazy.DebugConsoleLog($"could not find warp target");
+    }
+
+    public void OnEnteredRange(PlayerController interactor)
+    {
+      SpriteOutlineManager.AddOutlineToSprite(this._sprite, Color.white, 1f);
+      this._sprite.UpdateZDepth();
+    }
+
+    public void OnExitRange(PlayerController interactor)
+    {
+      SpriteOutlineManager.AddOutlineToSprite(this._sprite, Color.black, 1f);
+    }
+
+    public string GetAnimationState(PlayerController interactor, out bool shouldBeFlipped)
+    {
+      shouldBeFlipped = false;
+      return string.Empty;
+    }
+
+    public float GetDistanceToPoint(Vector2 point)
+    {
+      if (!this._body)
+        return 999f;
+      return Vector2.Distance(point, point.ClosestPointOnCollider(this._body.PrimaryPixelCollider));
+    }
+
+    public float GetOverrideMaxDistance() => -1f;
+}
+
+public static class GauntletDungeonFlowHelpers {
+
 }

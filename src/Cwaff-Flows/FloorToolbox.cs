@@ -175,24 +175,6 @@ public static class FloorToolbox
     room.AddPlaceable(placeable: GenerateSimplePlaceable(prefab: prefab, width: width, height: height), offset: offset);
   }
 
-  public class TeleporterPlaceable : MonoBehaviour, IPlaceConfigurable
-  {
-    public RoomHandler sourceRoom;
-    public RoomHandler destinationRoom;
-
-    public void ConfigureOnPlacement(RoomHandler room)
-    {
-      if (room == null)
-        return;
-      this.sourceRoom = room;
-      this.destinationRoom = room.parentRoom;
-      if (this.destinationRoom != null)
-        Lazy.DebugConsoleLog($"placing teleporter in room {room.GetRoomName()} from room {this.destinationRoom.GetRoomName()} at {base.transform.position}");
-      else
-        Lazy.DebugConsoleLog($"placing teleporter in room {room.GetRoomName()} at {base.transform.position}");
-    }
-  }
-
   public class PlayerSpawnPointPlaceable : MonoBehaviour, IPlaceConfigurable
   {
     public Vector2 offset;
@@ -203,11 +185,6 @@ public static class FloorToolbox
     }
   }
 
-  public static DungeonPlaceable GetTeleporterPlaceable()
-  {
-    return GenerateSimplePlaceable(new GameObject("teleporter", typeof(TeleporterPlaceable)));
-  }
-
   public static void AddWarpNode(this DungeonFlow parentFlow, DungeonFlowNode targetNode, DungeonFlowNode parentNode)
   {
     List<DungeonFlowNode> nodes = [targetNode, parentNode];
@@ -215,8 +192,6 @@ public static class FloorToolbox
     {
       node.isWarpWingEntrance = true;
       node.handlesOwnWarping = true;
-      PrototypeDungeonRoom room = node.overrideExactRoom;
-      room.AddPlaceable(GetTeleporterPlaceable());
     }
     parentFlow.AddNodeToFlow(targetNode, parentNode);
   }
