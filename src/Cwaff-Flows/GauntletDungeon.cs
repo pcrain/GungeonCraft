@@ -277,6 +277,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     public string targetRoom;
     public int index;
 
+    private RoomHandler _room;
     private SpeculativeRigidbody _body;
     private tk2dSprite _sprite;
     private tk2dSprite _gunSprite;
@@ -284,6 +285,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     private Vector2 _baseContentsPosition;
     private bool _isInMainHub;
     private GauntletPathData _gpd;
+    private GauntletPedestal _pairedPedestal;
 
     private void Start()
     {
@@ -292,6 +294,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       // reset for new floor
       _InteractedWithAnyPedestals = false;
 
+      this._room = this._baseContentsPosition.GetAbsoluteRoom();
       this._body = base.gameObject.GetComponent<SpeculativeRigidbody>();
       this._sprite = base.gameObject.GetComponent<tk2dSprite>();
       this._baseContentsPosition = this._sprite.WorldTopCenter;
@@ -304,15 +307,14 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       this._gunSprite.gameObject.transform.position = this._baseContentsPosition;
       this._gunSprite.gameObject.transform.parent = base.transform;
       this._gunSprite.HeightOffGround = 8f;
-      this._gunSprite.SetUpConduitGunShaders(!this._isInMainHub,
-        accentColor: GauntletPathData.Data[(int)GauntletPath.FEROCITY].color, conduitColor: this._gpd.conduitColor, timeOffset: this.index * 0.1f);
+      this.ActivateConduit(!this._isInMainHub);
 
       if (this._isInMainHub)
       {
         const float CENTER_OFFSET = 2.0f;
         this._conduitSprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName("conduit"));
         this._conduitSprite.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
-        Vector2 startPos = this._baseContentsPosition.GetAbsoluteRoom().area.Center;
+        Vector2 startPos = this._room.area.Center;
         Vector2 endPos = this._sprite.WorldCenter;
         Vector2 delta = endPos - startPos;
         float angle = delta.ToAngle();
@@ -331,7 +333,36 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
         mat.SetColor("_BaseColor", baseColor);
         mat.SetFloat("_AmpStrength", 25.0f);
         mat.SetFloat("_TimeOffset", this.index * 0.1f);
+        mat.SetFloat("_EmissionStrength", 0.0f);
       }
+
+      List<GauntletPedestal> unpairedPedestals = GauntletChallengeController.Instance._unpairedPedestals;
+      if (unpairedPedestals.Find(p => p.index == this.index) is GauntletPedestal match)
+      {
+        this._pairedPedestal = match;
+        match._pairedPedestal = this;
+        unpairedPedestals.Remove(match);
+      }
+      else
+        unpairedPedestals.Add(this);
+    }
+
+    private void ActivateConduit(bool visible)
+    {
+      this._gunSprite.SetUpConduitGunShaders(visible,
+        accentColor: GauntletPathData.Data[(int)GauntletPath.FEROCITY].color, conduitColor: this._gpd.conduitColor, timeOffset: this.index * 0.1f);
+      if (visible && this._conduitSprite)
+      {
+        Material mat = this._conduitSprite.renderer.material;
+        mat.SetFloat("_EmissionStrength", 10.0f);
+      }
+    }
+
+    private void MarkPathCompleted()
+    {
+      this.ActivateConduit(true);
+      this._room.DeregisterInteractable(this);
+
     }
 
     private void Update()
@@ -353,6 +384,8 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       {
         if (room.GetRoomName() != this.targetRoom)
           continue;
+        if (!this._isInMainHub && this._pairedPedestal)
+          this._pairedPedestal.MarkPathCompleted();
         interactor.StartCoroutine(DoFancyWarp(interactor, room.area.Center + new Vector2(-0.75f, 0.0f)));
         return;
       }
@@ -457,7 +490,7 @@ public class GauntletPathData
     /* yellow  */ new(GauntletPath.TENACITY,  "Make Every Shot Count",       Lazy.IntColor(255, 191,   0), Lazy.IntColor(255, 191,  32)),
     /* green   */ new(GauntletPath.DUPLICITY, "Trust Instincts, Not Senses", Lazy.IntColor( 80, 255,  60)),
     /* blue    */ new(GauntletPath.ALACRITY,  "Waste Not a Second",          Lazy.IntColor( 57, 202, 219)),
-    /* purple  */ new(GauntletPath.ACUITY,    "Let Memory Guide the Way",    Lazy.IntColor( 92,  92, 255)),
+    /* purple  */ new(GauntletPath.ACUITY,    "Let Memory Guide You",        Lazy.IntColor( 92,  92, 255)),
   ];
 
   public GauntletPath path;

@@ -18,6 +18,8 @@ public class GauntletChallengeController : MonoBehaviour
     }
   }
 
+  internal List<GauntletPedestal> _unpairedPedestals = new();
+
   private static GauntletChallengeController _Instance;
 
   private GauntletPath _activeChallenge = GauntletPath.NONE;
@@ -29,6 +31,15 @@ public class GauntletChallengeController : MonoBehaviour
     Lazy.DebugLog($"beginning gauntlet challenge {this._activeChallenge}");
     switch (this._activeChallenge)
     {
+      case GauntletPath.TENACITY:
+      {
+        for (int i = 0; i < GameManager.Instance.AllPlayers.Length; i++)
+        {
+          GameManager.Instance.AllPlayers[i].PostProcessProjectile -= DontMissYourShots;
+          GameManager.Instance.AllPlayers[i].PostProcessProjectile += DontMissYourShots;
+        }
+        break;
+      }
       case GauntletPath.DUPLICITY:
       {
         StaticReferenceManager.ProjectileAdded -= CheckFromDuplicitousOwner;
@@ -60,6 +71,12 @@ public class GauntletChallengeController : MonoBehaviour
     Lazy.DebugLog($"ending gauntlet challenge {this._activeChallenge}");
     switch (this._activeChallenge)
     {
+      case GauntletPath.TENACITY:
+      {
+        for (int i = 0; i < GameManager.Instance.AllPlayers.Length; i++)
+          GameManager.Instance.AllPlayers[i].PostProcessProjectile -= DontMissYourShots;
+        break;
+      }
       case GauntletPath.DUPLICITY:
       {
         StaticReferenceManager.ProjectileAdded -= CheckFromDuplicitousOwner;
@@ -83,6 +100,62 @@ public class GauntletChallengeController : MonoBehaviour
   {
     if (p && p.isActiveAndEnabled && p.Owner && p.Owner.gameObject.GetComponent<DuplicitousEnemy>())
       p.StopCollidingWithPlayers(); // BUG: an earlier version of the above check caused a Null Deref for a GiGi once, keep an eye on it
+  }
+
+  private bool CellIsValid(IntVector2 cellPos)
+  {
+    if (!GameManager.Instance.Dungeon.data.CheckInBoundsAndValid(cellPos))
+      return false;
+    CellData cellData = GameManager.Instance.Dungeon.data[cellPos];
+    if (cellData != null && cellData.parentRoom != null && cellData.parentRoom.GetActiveEnemiesCount(RoomHandler.ActiveEnemyType.RoomClear) == 0)
+      return false;
+    if (cellData != null && cellData.type == CellType.FLOOR && cellData.IsPassable && cellData.parentRoom == GameManager.Instance.BestActivePlayer.CurrentRoom && !cellData.isExitCell)
+      return true;
+    return false;
+  }
+
+  private void DontMissYourShots(Projectile proj, float unused)
+  {
+    if (proj && proj.Owner is PlayerController && !proj.SpawnedFromNonChallengeItem && !proj.TreatedAsNonProjectileForChallenge && !(proj is InstantDamageOneEnemyProjectile) && !(proj is InstantlyDamageAllProjectile))
+      proj.OnDestruction += SeriouslyDontMiss;
+  }
+
+  private void SeriouslyDontMiss(Projectile proj)
+  {
+    if (!this || !proj || proj.HasImpactedEnemy || proj.HasDiedInAir)
+      return;
+    if (proj.Owner is not PlayerController pc || !pc.IsInCombat)
+      return;
+
+    IntVector2 spawnPos = proj.specRigidbody.UnitCenter.ToIntVector2();
+    if (GameManager.Instance.Dungeon.data.isFaceWallHigher(spawnPos.x, spawnPos.y))
+      spawnPos += new IntVector2(0, -2);
+    else if (GameManager.Instance.Dungeon.data.isFaceWallLower(spawnPos.x, spawnPos.y))
+      spawnPos += new IntVector2(0, -1);
+    if (CellIsValid(spawnPos))
+    {
+      WelpYouMissed(spawnPos);
+      return;
+    }
+    for (int i = -1; i < 2; i++)
+    {
+      for (int j = -1; j < 2; j++)
+      {
+        IntVector2 offsetPos = spawnPos + new IntVector2(i, j);
+        if (!CellIsValid(offsetPos))
+          continue;
+        WelpYouMissed(offsetPos);
+        return;
+      }
+    }
+    IntVector2? nearestAvailableCell = GameManager.Instance.PrimaryPlayer.CurrentRoom.GetNearestAvailableCell(proj.specRigidbody.UnitCenter, IntVector2.One, CellTypes.FLOOR);
+    if (nearestAvailableCell.HasValue)
+      WelpYouMissed(nearestAvailableCell.Value);
+  }
+
+  private void WelpYouMissed(IntVector2 spawnPos)
+  {
+    AIActor.Spawn(EnemyDatabase.GetOrLoadByGuid(Enemies.BulletKin), spawnPos, GameManager.Instance.Dungeon.data.GetAbsoluteRoomFromPosition(spawnPos), true);
   }
 
   private void MakeEnemyProjectilesInvisible(Projectile p)
@@ -212,7 +285,8 @@ internal static class GauntletChallengeControllerPatches
   [HarmonyPrefix]
   private static void AIActorOnEngagedPrefix(AIActor __instance, bool isReinforcement, ref bool __state)
   {
-    __state = __instance.m_hasBeenEngaged;
+    // __state indicates the enemy should not be duplicated
+    __state = __instance.m_hasBeenEngaged || GauntletChallengeController.ActiveChallenge != GauntletPath.DUPLICITY;
   }
 
   [HarmonyPatch(typeof(AIActor), nameof(AIActor.OnEngaged))]
