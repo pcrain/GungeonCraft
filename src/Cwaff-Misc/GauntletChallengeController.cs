@@ -286,18 +286,34 @@ internal static class GauntletChallengeControllerPatches
   private static void AIActorOnEngagedPrefix(AIActor __instance, bool isReinforcement, ref bool __state)
   {
     // __state indicates the enemy should not be duplicated
-    __state = __instance.m_hasBeenEngaged || GauntletChallengeController.ActiveChallenge != GauntletPath.DUPLICITY;
+    __state = __instance.m_hasBeenEngaged;
   }
 
   [HarmonyPatch(typeof(AIActor), nameof(AIActor.OnEngaged))]
   [HarmonyPostfix]
   private static void AIActorOnEngagedPostfix(AIActor __instance, bool isReinforcement, ref bool __state)
   {
-    if (__state || _ProcessingDuplicitousCopy || __instance.gameObject.GetComponent<DuplicitousEnemy>())
-      return; // was already engaged or was already a duplicate
+    if (GauntletChallengeController.ActiveChallenge == GauntletPath.NONE)
+      return;
     if (__instance.healthHaver is not HealthHaver hh || hh.IsBoss || hh.IsSubboss)
-      return; // no bosses
-    GameManager.Instance.StartCoroutine(BecomeDuplicitous(__instance));
+      return; // don't affect bosses
+    switch (GauntletChallengeController.ActiveChallenge)
+    {
+      case GauntletPath.DUPLICITY:
+      {
+        if (__state || _ProcessingDuplicitousCopy || __instance.gameObject.GetComponent<DuplicitousEnemy>())
+          return; // was already engaged or was already a duplicate
+        GameManager.Instance.StartCoroutine(BecomeDuplicitous(__instance));
+        break;
+      }
+      case GauntletPath.ALACRITY:
+      {
+        __instance.LocalTimeScale *= 2.0f;
+        break;
+      }
+      default:
+        break;
+    }
   }
 
   private static IEnumerator BecomeDuplicitous(AIActor actor)

@@ -19,7 +19,7 @@ public class Commands
 
         ETGModConsole.Commands.AddGroup("cc", delegate (string[] args)
         {
-            GauntletChallengeController.Instance.BeginChallenge(GauntletPath.TENACITY);
+            GauntletChallengeController.Instance.BeginChallenge(GauntletPath.ALACRITY);
             GameManager.Instance.PrimaryPlayer.gameObject.Play("gauntlet_warp_sound");
         });
         ETGModConsole.Commands.AddGroup("gg", delegate (string[] args)
