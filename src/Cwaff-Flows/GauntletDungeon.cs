@@ -363,7 +363,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     {
       const float WARP_TIME = 0.85f;
 
-      interactor.SetInputOverride("gauntled_warp");
+      interactor.SetInputOverride("gauntlet_warp");
       if (!_ScreenTransitionMaterial)
         _ScreenTransitionMaterial = new Material(CwaffShaders.ScreenWiggleShader);
       if (Pixelator.HasInstance)
@@ -401,7 +401,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       }
       if (Pixelator.HasInstance)
           Pixelator.Instance.DeregisterAdditionalRenderPass(_ScreenTransitionMaterial);
-      interactor.ClearInputOverride("gauntled_warp");
+      interactor.ClearInputOverride("gauntlet_warp");
 
       if (this._isInMainHub)
         FloorToolbox.ShowCustomLevelName($"Path of {this._gpd.pathName}", this._gpd.pathSubtitle);

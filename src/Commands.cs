@@ -17,6 +17,11 @@ public class Commands
         if (!C.DEBUG_BUILD)
             return; // do nothing in non-debug builds
 
+        ETGModConsole.Commands.AddGroup("cc", delegate (string[] args)
+        {
+            GauntletChallengeController.Instance.BeginChallenge(GauntletPath.ACUITY);
+            GameManager.Instance.PrimaryPlayer.gameObject.Play("gauntlet_warp_sound");
+        });
         ETGModConsole.Commands.AddGroup("gg", delegate (string[] args)
         {
             DebrisObject debris = LootEngine.SpawnItem(
