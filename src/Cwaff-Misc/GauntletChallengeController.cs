@@ -10,18 +10,33 @@ public class GauntletChallengeController : MonoBehaviour
     }
   }
 
+  public static GauntletPath ActiveChallenge {
+    get {
+      if (_Instance)
+        return _Instance._activeChallenge;
+      return GauntletPath.NONE;
+    }
+  }
+
   private static GauntletChallengeController _Instance;
 
   private GauntletPath _activeChallenge = GauntletPath.NONE;
 
   public void BeginChallenge(GauntletPath challenge)
   {
-    if (this._activeChallenge != GauntletPath.NONE)
-      EndChallenge();
+    EndChallenge();
     this._activeChallenge = challenge;
     Lazy.DebugLog($"beginning gauntlet challenge {this._activeChallenge}");
     switch (this._activeChallenge)
     {
+      case GauntletPath.DUPLICITY:
+      {
+        StaticReferenceManager.ProjectileAdded -= CheckFromDuplicitousOwner;
+        StaticReferenceManager.ProjectileAdded += CheckFromDuplicitousOwner;
+        CwaffEvents.OnBankBulletOwnerAssigned -= CheckFromDuplicitousOwner;
+        CwaffEvents.OnBankBulletOwnerAssigned += CheckFromDuplicitousOwner;
+        break;
+      }
       case GauntletPath.ACUITY:
       {
         StaticReferenceManager.ProjectileAdded -= MakeEnemyProjectilesInvisible;
@@ -40,9 +55,17 @@ public class GauntletChallengeController : MonoBehaviour
 
   public void EndChallenge()
   {
+    if (this._activeChallenge == GauntletPath.NONE)
+      return;
     Lazy.DebugLog($"ending gauntlet challenge {this._activeChallenge}");
     switch (this._activeChallenge)
     {
+      case GauntletPath.DUPLICITY:
+      {
+        StaticReferenceManager.ProjectileAdded -= CheckFromDuplicitousOwner;
+        CwaffEvents.OnBankBulletOwnerAssigned -= CheckFromDuplicitousOwner;
+        break;
+      }
       case GauntletPath.ACUITY:
       {
         StaticReferenceManager.ProjectileAdded -= MakeEnemyProjectilesInvisible;
@@ -54,6 +77,12 @@ public class GauntletChallengeController : MonoBehaviour
         break;
       }
     }
+  }
+
+  private static void CheckFromDuplicitousOwner(Projectile p)
+  {
+    if (p && p.isActiveAndEnabled && p.Owner && p.Owner.gameObject.GetComponent<DuplicitousEnemy>())
+      p.StopCollidingWithPlayers(); // BUG: an earlier version of the above check caused a Null Deref for a GiGi once, keep an eye on it
   }
 
   private void MakeEnemyProjectilesInvisible(Projectile p)
@@ -81,7 +110,7 @@ public class GauntletChallengeController : MonoBehaviour
 
   private void OnDestroy()
   {
-
+    EndChallenge();
   }
 
   private class EnemyProjectileHider : MonoBehaviour
@@ -134,5 +163,153 @@ public class GauntletChallengeController : MonoBehaviour
     {
       DoCleanup();
     }
+  }
+}
+
+public class DuplicitousEnemy : MonoBehaviour
+{
+  private AIActor _original;
+  private HealthHaver _originalHH;
+  private AIActor _enemy;
+  private bool _setup;
+
+  public void Setup(AIActor original)
+  {
+    if (this._setup)
+      return;
+    this._original = original;
+    this._originalHH = original.healthHaver;
+    this._setup = true;
+    this._enemy = base.gameObject.GetComponent<AIActor>();
+    if (!this._enemy)
+      return;
+    this._enemy.IgnoreForRoomClear = true;
+    if (this._enemy.specRigidbody)
+      this._enemy.specRigidbody.AddCollisionLayerIgnoreOverride(CollisionMask.LayerToMask(CollisionLayer.Projectile));
+  }
+
+  private void Update()
+  {
+    if (!this._setup)
+      return;
+    if (GameManager.Instance.BestActivePlayer.IsInCombat && this._original.healthHaver && this._original.healthHaver.IsAlive)
+      return;
+    if (this._enemy.sprite)
+      this._enemy.sprite.DuplicateInWorldAsMesh(optionalPalette: this._enemy.optionalPalette).Dissipate(time: 1.5f, amplitudeEnd: 5f, progressive: true);
+    if (this._enemy.healthHaver)
+      this._enemy.healthHaver.vulnerable = false;
+    this._enemy.EraseFromExistence(suppressDeathSounds: true);
+    UnityEngine.Object.Destroy(this);
+  }
+}
+
+[HarmonyPatch]
+internal static class GauntletChallengeControllerPatches
+{
+  private static bool _ProcessingDuplicitousCopy = false;
+
+  [HarmonyPatch(typeof(AIActor), nameof(AIActor.OnEngaged))]
+  [HarmonyPrefix]
+  private static void AIActorOnEngagedPrefix(AIActor __instance, bool isReinforcement, ref bool __state)
+  {
+    __state = __instance.m_hasBeenEngaged;
+  }
+
+  [HarmonyPatch(typeof(AIActor), nameof(AIActor.OnEngaged))]
+  [HarmonyPostfix]
+  private static void AIActorOnEngagedPostfix(AIActor __instance, bool isReinforcement, ref bool __state)
+  {
+    if (__state || _ProcessingDuplicitousCopy || __instance.gameObject.GetComponent<DuplicitousEnemy>())
+      return; // was already engaged or was already a duplicate
+    if (__instance.healthHaver is not HealthHaver hh || hh.IsBoss || hh.IsSubboss)
+      return; // no bosses
+    GameManager.Instance.StartCoroutine(BecomeDuplicitous(__instance));
+  }
+
+  private static IEnumerator BecomeDuplicitous(AIActor actor)
+  {
+    const int NUM_COPIES = 2;
+    const float SPREAD_TIME = 0.5f;
+
+    RoomHandler room = actor.ParentRoom;
+    if (room == null)
+    {
+      Lazy.DebugConsoleLog($"tried to duplicate in invalid room!");
+      yield break;
+    }
+
+    while (actor.State != AIActor.ActorState.Normal)
+      yield return null;
+
+    List<AIActor> allTheClones = new(NUM_COPIES + 1);
+    List<tk2dBaseSprite> allTheSprites = new(NUM_COPIES + 1);
+    List<Vector2> allThePositions = new(NUM_COPIES + 1);
+    allTheClones.Add(actor);
+    allThePositions.Add(actor.sprite.WorldBottomCenter);
+
+    _ProcessingDuplicitousCopy = true;
+    for (int i = 0; i < NUM_COPIES; ++i)
+    {
+      IntVector2 bestSpawnLocation = room.GetRandomVisibleClearSpot(2, 2);
+      AIActor clone = AIActor.Spawn(
+          prefabActor     : EnemyDatabase.GetOrLoadByGuid(actor.EnemyGuid),
+          position        : bestSpawnLocation,
+          source          : room,
+          correctForWalls : true, //NOTE: could possibly be false, Chain Gunners don't have good offsets when spawned like this
+          awakenAnimType  : AIActor.AwakenAnimationType.Spawn
+          );
+      if (!clone)
+        continue;
+
+      // TODO: a lot of this was stripped from Replicant.Create() and should probably be reunified
+      clone.PreventBlackPhantom = true;
+      clone.gameObject.AddComponent<DuplicitousEnemy>().Setup(actor);
+      clone.SkipOnEngaged();
+      clone.SpawnInInstantly();
+      if (GameManager.Instance.PrimaryPlayer is PlayerController p1 && p1.specRigidbody)
+          clone.specRigidbody.RegisterSpecificCollisionException(p1.specRigidbody);
+      if (GameManager.Instance.CurrentGameType == GameManager.GameType.COOP_2_PLAYER)
+          if (GameManager.Instance.SecondaryPlayer is PlayerController p2 && p2.specRigidbody)
+              clone.specRigidbody.RegisterSpecificCollisionException(p2.specRigidbody);
+      clone.specRigidbody.CollideWithOthers = false;
+      clone.specRigidbody.Initialize();
+      if (clone.healthHaver)
+      {
+        clone.healthHaver.SetHealthMaximum(999999f);
+        clone.healthHaver.FullHeal();
+        clone.healthHaver.vulnerable = false;
+      }
+
+      allTheClones.Add(clone);
+      allThePositions.Add(clone.sprite.WorldBottomCenter);
+    }
+    _ProcessingDuplicitousCopy = false;
+
+    for (int i = 0; i <= NUM_COPIES; ++i)
+      allTheSprites.Add(actor.sprite.DuplicateInWorld(actor.optionalPalette, true));
+
+    foreach (AIActor clone in allTheClones)
+    {
+      clone.SetOutlines(false);
+      clone.gameObject.SetActive(false);
+    }
+
+    for (float elapsed = 0f; elapsed < SPREAD_TIME; elapsed += BraveTime.DeltaTime)
+    {
+      float percentDone = elapsed / SPREAD_TIME;
+      float ease = Ease.OutQuad(percentDone);
+      for (int i = 1; i <= NUM_COPIES; ++i)
+        allTheSprites[i].PlaceAtPositionByAnchor(Vector2.Lerp(allTheSprites[0].WorldBottomCenter, allThePositions[i], ease), Anchor.LowerCenter);
+      yield return null;
+    }
+
+    for (int i = 0; i <= NUM_COPIES; ++i)
+    {
+      allTheClones[i].gameObject.SetActive(true);
+      allTheClones[i].SetOutlines(true);
+      UnityEngine.Object.Destroy(allTheSprites[i].gameObject);
+    }
+
+    yield break;
   }
 }
