@@ -280,6 +280,7 @@ public class DuplicitousEnemy : MonoBehaviour
 internal static class GauntletChallengeControllerPatches
 {
   private static bool _ProcessingDuplicitousCopy = false;
+  private static bool _HandlingProjectileDamage = false;
 
   [HarmonyPatch(typeof(AIActor), nameof(AIActor.OnEngaged))]
   [HarmonyPrefix]
@@ -314,6 +315,72 @@ internal static class GauntletChallengeControllerPatches
       default:
         break;
     }
+  }
+
+  /// <summary>Make projectiles undodgeable</summary>
+  [HarmonyPatch(typeof(Projectile), nameof(Projectile.OnPreCollision))]
+  [HarmonyILManipulator]
+  private static void ProjectileOnPreCollisionPatchIL(ILContext il)
+  {
+      ILCursor cursor = new ILCursor(il);
+      for (int i = 0; i < 2; ++i) // we want the second instance
+        if (!cursor.TryGotoNext(MoveType.After,
+          instr => instr.MatchCallvirt<tk2dSpriteAnimator>(nameof(tk2dSpriteAnimator.QueryInvulnerabilityFrame))
+          ))
+            return;
+
+      cursor.Emit(OpCodes.Ldarg_3);
+      cursor.CallPrivate(typeof(GauntletChallengeControllerPatches), nameof(CheckUndodgeableProjectile));
+  }
+
+  [HarmonyPatch(typeof(Projectile), nameof(Projectile.HandleDamage))]
+  [HarmonyPrefix]
+  private static void ProjectileHandleDamagePrefix(Projectile __instance)
+  {
+      _HandlingProjectileDamage = true;
+  }
+
+  [HarmonyPatch(typeof(Projectile), nameof(Projectile.HandleDamage))]
+  [HarmonyPostfix]
+  private static void ProjectileHandleDamagePostfix(Projectile __instance)
+  {
+      _HandlingProjectileDamage = false;
+  }
+
+  /// <summary>Make projectiles undodgeable</summary>
+  [HarmonyPatch(typeof(tk2dSpriteAnimator), nameof(tk2dSpriteAnimator.QueryInvulnerabilityFrame))]
+  [HarmonyPostfix]
+  private static void tk2dSpriteAnimatorQueryInvulnerabilityFramePatchIL(tk2dSpriteAnimator __instance, ref bool __result)
+  {
+    if (__result && _HandlingProjectileDamage && GauntletChallengeController.ActiveChallenge == GauntletPath.TEMERITY
+      && __instance.gameObject.transform.parent is Transform t && t.gameObject.GetComponent<PlayerController>())
+    {
+      __result = false;
+    }
+  }
+
+  [HarmonyPatch(typeof(SilencerInstance), nameof(SilencerInstance.DestroyBulletsInRange))]
+  [HarmonyPrefix]
+  private static bool DestroyBulletsInRangePrefix()
+  {
+      if (GauntletChallengeController.ActiveChallenge == GauntletPath.TEMERITY)
+        return false; // blanks don't work
+      return true;
+  }
+
+  [HarmonyPatch(typeof(SilencerInstance), nameof(SilencerInstance.TriggerSilencer))]
+  [HarmonyPrefix]
+  private static void TriggerSilencerPrefix(SilencerInstance __instance, ref float maxRadius)
+  {
+      if (GauntletChallengeController.ActiveChallenge == GauntletPath.TEMERITY && maxRadius > 10f)
+        maxRadius = 10f; // a maxRadius of 10 or less doesn't destroy projectiles immediately, only via DestroyBulletsInRange
+  }
+
+  private static bool CheckUndodgeableProjectile(bool skipCollision, SpeculativeRigidbody body)
+  {
+    if (GauntletChallengeController.ActiveChallenge == GauntletPath.TEMERITY && body.gameActor is PlayerController)
+      return false;
+    return skipCollision;
   }
 
   private static IEnumerator BecomeDuplicitous(AIActor actor)
@@ -351,7 +418,7 @@ internal static class GauntletChallengeControllerPatches
       if (!clone)
         continue;
 
-      // TODO: a lot of this was stripped from Replicant.Create() and should probably be reunified
+      // REFACTOR: a lot of this was stripped from Replicant.Create() and should probably be reunified
       clone.PreventBlackPhantom = true;
       clone.gameObject.AddComponent<DuplicitousEnemy>().Setup(actor);
       clone.SkipOnEngaged();
