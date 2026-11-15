@@ -22,7 +22,8 @@ public class Ferocity : CwaffGun
           return;
 
         this._mat = this.gun.sprite.renderer.material;
-        this.gun.sprite.SetUpConduitGunShaders(true);
+        GauntletPathData gpd = GauntletPathData.Data[(int)GauntletPath.FEROCITY];
+        this.gun.sprite.SetUpConduitGunShaders(true, accentColor: gpd.color, conduitColor: gpd.conduitColor);
     }
 
     private void Start()

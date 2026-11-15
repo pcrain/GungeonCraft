@@ -271,6 +271,9 @@ public class GauntletDungeonFlow {
 
 public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
 {
+    private static Material _ScreenTransitionMaterial = null;
+    private static bool _InteractedWithAnyPedestals = false;
+
     public string targetRoom;
     public int index;
 
@@ -280,26 +283,35 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     private tk2dSprite _conduitSprite;
     private Vector2 _baseContentsPosition;
     private bool _isInMainHub;
+    private GauntletPathData _gpd;
 
     private void Start()
     {
       const float _BASE_SCALE = 0.1f;
+
+      // reset for new floor
+      _InteractedWithAnyPedestals = false;
+
       this._body = base.gameObject.GetComponent<SpeculativeRigidbody>();
       this._sprite = base.gameObject.GetComponent<tk2dSprite>();
       this._baseContentsPosition = this._sprite.WorldTopCenter;
 
       this._isInMainHub = !this.targetRoom.Contains("hub");
 
+      this._gpd = GauntletPathData.Data[this.index];
+
       this._gunSprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName("gun_ferocity"));
       this._gunSprite.gameObject.transform.position = this._baseContentsPosition;
       this._gunSprite.gameObject.transform.parent = base.transform;
       this._gunSprite.HeightOffGround = 8f;
-      this._gunSprite.SetUpConduitGunShaders(!this._isInMainHub);
+      this._gunSprite.SetUpConduitGunShaders(!this._isInMainHub,
+        accentColor: GauntletPathData.Data[(int)GauntletPath.FEROCITY].color, conduitColor: this._gpd.conduitColor, timeOffset: this.index * 0.1f);
 
       if (this._isInMainHub)
       {
         const float CENTER_OFFSET = 2.0f;
         this._conduitSprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName("conduit"));
+        this._conduitSprite.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
         Vector2 startPos = this._baseContentsPosition.GetAbsoluteRoom().area.Center;
         Vector2 endPos = this._sprite.WorldCenter;
         Vector2 delta = endPos - startPos;
@@ -310,7 +322,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
         this._conduitSprite.transform.localScale = new(scale, scale, 1.0f);
         this._conduitSprite.PlaceAtRotatedPositionByAnchor(startPos, Anchor.MiddleLeft);
         this._conduitSprite.usesOverrideMaterial = true;
-        Color emissiveColor = GauntletPathData.Data[this.index].conduitColor;
+        Color emissiveColor = this._gpd.conduitColor;
         Color baseColor = new Color(_BASE_SCALE * emissiveColor.r, _BASE_SCALE * emissiveColor.g, _BASE_SCALE * emissiveColor.b);
         Material mat = this._conduitSprite.renderer.material;
         mat.shader = CwaffShaders.ConduitShader;
@@ -329,18 +341,71 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       this._gunSprite.UpdateZDepth();
     }
 
+    private static void StartMusic()
+    {
+      GameManager.Instance.DungeonMusicController.LoopMusic(musicName: "gauntlet_music",
+        loopPoint: 155970, rewindAmount: (155970 - 5570));
+    }
+
     public void Interact(PlayerController interactor)
     {
       foreach (RoomHandler room in GameManager.Instance.Dungeon.data.rooms)
       {
         if (room.GetRoomName() != this.targetRoom)
           continue;
-        interactor.WarpToPoint(room.area.Center + new Vector2(-0.75f, 0.0f));
-        if (this._isInMainHub)
-          FloorToolbox.ShowCustomLevelName("Path of ???", "Cursed");
+        interactor.StartCoroutine(DoFancyWarp(interactor, room.area.Center + new Vector2(-0.75f, 0.0f)));
         return;
       }
       Lazy.DebugConsoleLog($"could not find warp target");
+    }
+
+    private IEnumerator DoFancyWarp(PlayerController interactor, Vector2 destination)
+    {
+      const float WARP_TIME = 0.85f;
+
+      interactor.SetInputOverride("gauntled_warp");
+      if (!_ScreenTransitionMaterial)
+        _ScreenTransitionMaterial = new Material(CwaffShaders.ScreenWiggleShader);
+      if (Pixelator.HasInstance)
+          Pixelator.Instance.RegisterAdditionalRenderPass(_ScreenTransitionMaterial);
+      _ScreenTransitionMaterial.SetFloat("_Speed", 100.0f);
+      _ScreenTransitionMaterial.SetFloat("_Tearing", 0.0f);
+      _ScreenTransitionMaterial.SetFloat("_Distortion", 0.0f);
+      interactor.gameObject.Play("gauntlet_warp_sound");
+
+      bool didWarp = false;
+      for (float elapsed = 0f; elapsed < WARP_TIME; elapsed += BraveTime.DeltaTime)
+      {
+          float percentDone = elapsed / WARP_TIME;
+          if (percentDone < 0.5f)
+          {
+            percentDone *= 2f;
+          }
+          else
+          {
+            if (!didWarp)
+            {
+              didWarp = true;
+              interactor.WarpToPoint(destination);
+              if (!_InteractedWithAnyPedestals)
+              {
+                StartMusic();
+                _InteractedWithAnyPedestals = true;
+              }
+            }
+            percentDone *= (1f - percentDone) * 2f;
+          }
+          float ease = Ease.InOutQuad(percentDone);
+          _ScreenTransitionMaterial.SetFloat("_Amplitude", 0.5f * ease);
+          yield return null;
+      }
+      if (Pixelator.HasInstance)
+          Pixelator.Instance.DeregisterAdditionalRenderPass(_ScreenTransitionMaterial);
+      interactor.ClearInputOverride("gauntled_warp");
+
+      if (this._isInMainHub)
+        FloorToolbox.ShowCustomLevelName($"Path of {this._gpd.pathName}", this._gpd.pathSubtitle);
+      yield break;
     }
 
     public void OnEnteredRange(PlayerController interactor)
@@ -367,7 +432,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       return Vector2.Distance(point, point.ClosestPointOnCollider(this._body.PrimaryPixelCollider));
     }
 
-    public float GetOverrideMaxDistance() => -1f;
+    public float GetOverrideMaxDistance() => 2f;
 }
 
 public enum GauntletPath
@@ -385,38 +450,44 @@ public enum GauntletPath
 public class GauntletPathData
 {
   public static readonly List<GauntletPathData> Data = [
-    /*         */ new(GauntletPath.NONE,      Lazy.IntColor(255, 255, 255)),
-    /* pink    */ new(GauntletPath.DEXTERITY, Lazy.IntColor(255, 160, 192)),
-    /* red     */ new(GauntletPath.TEMERITY,  Lazy.IntColor(255,   0,   0), Lazy.IntColor(255,  40,  64)),
-    /* orange  */ new(GauntletPath.FEROCITY,  Lazy.IntColor(255,  90,   0)),
-    /* yellow  */ new(GauntletPath.TENACITY,  Lazy.IntColor(255, 191,   0), Lazy.IntColor(255, 191,  32)),
-    /* green   */ new(GauntletPath.DUPLICITY, Lazy.IntColor( 80, 255,  60)),
-    /* blue    */ new(GauntletPath.ALACRITY,  Lazy.IntColor( 57, 202, 219)),
-    /* purple  */ new(GauntletPath.ACUITY,    Lazy.IntColor( 92,  92, 255)),
+    /*         */ new(GauntletPath.NONE,      "???",                         Lazy.IntColor(255, 255, 255)),
+    /* pink    */ new(GauntletPath.DEXTERITY, "Watch Every Step",            Lazy.IntColor(255, 160, 192)),
+    /* red     */ new(GauntletPath.TEMERITY,  "Look Death in the Eyes",      Lazy.IntColor(255,   0,   0), Lazy.IntColor(255,  24,  40)),
+    /* orange  */ new(GauntletPath.FEROCITY,  "Hold Nothing Back",           Lazy.IntColor(255,  90,   0)),
+    /* yellow  */ new(GauntletPath.TENACITY,  "Make Every Shot Count",       Lazy.IntColor(255, 191,   0), Lazy.IntColor(255, 191,  32)),
+    /* green   */ new(GauntletPath.DUPLICITY, "Trust Instincts, Not Senses", Lazy.IntColor( 80, 255,  60)),
+    /* blue    */ new(GauntletPath.ALACRITY,  "Waste Not a Second",          Lazy.IntColor( 57, 202, 219)),
+    /* purple  */ new(GauntletPath.ACUITY,    "Let Memory Guide the Way",    Lazy.IntColor( 92,  92, 255)),
   ];
 
   public GauntletPath path;
+  public string pathName;
+  public string pathSubtitle;
   public Color color;
   public Color conduitColor;
 
-  public GauntletPathData(GauntletPath path, Color color, Color? conduitColor = null)
+  public GauntletPathData(GauntletPath path, string pathSubtitle, Color color, Color? conduitColor = null)
   {
     this.path = path;
+    this.pathName = path.ToString().ToLowerInvariant().ToTitleCaseInvariant();
+    this.pathSubtitle = pathSubtitle;
     this.color = color;
     this.conduitColor = conduitColor ?? color;
   }
 }
 
 public static class GauntletDungeonFlowHelpers {
-    public static void SetUpConduitGunShaders(this tk2dBaseSprite sprite, bool visible/*, Color accentColor*/)
+    public static void SetUpConduitGunShaders(this tk2dBaseSprite sprite, bool visible, Color accentColor, Color conduitColor, float timeOffset = 0.0f)
     {
         sprite.usesOverrideMaterial = true;
         Material mat = sprite.renderer.material;
         mat.shader = CwaffShaders.ConduitGunShader;
-        // mat.SetColor("_EmissiveColor", accentColor); //TODO: should match highlight color of gun exactly
+        mat.SetColor("_EmissiveColor", accentColor); //TODO: should match highlight color of gun exactly
+        mat.SetColor("_ConduitColor", conduitColor); //TODO: should match highlight color of gun exactly
         mat.SetFloat("_StrobeSpacing", sprite.GetBounds().size.x + 1.25f);
         mat.SetFloat("_StrobeWidth", 0.75f);
         mat.SetFloat("_StrobeInterval", 1.5f);
+        mat.SetFloat("_TimeOffset", timeOffset);
         if (visible)
         {
           mat.SetFloat("_EmissionPower", 200.0f);

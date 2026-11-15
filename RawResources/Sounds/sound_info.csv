@@ -513,3 +513,5 @@ steel_drum_note_23_b5,-3.0,1,sound,0
 steel_drum_note_24_c6,-3.0,1,sound,0
 steel_drum_note_25_c6s,-3.0,1,sound,0
 steel_drum_note_26_d6,-3.0,1,sound,0
+gauntlet_warp_sound,4.0,1,sound,0
+gauntlet_music,5.0,0,music,0
