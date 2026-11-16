@@ -293,6 +293,7 @@ public static class HeckedMode
         // (int)Items.Disintegrator, // charge phase never finishes
     };
 
+    public readonly static int _FirstVeryStrongGun = HeckedModeGunWhiteList.IndexOf((int)Items.Railgun);
     public readonly static int _FirstWeakGun = HeckedModeGunWhiteList.IndexOf((int)Items.MakeshiftCannon);
     public readonly static int _FirstNonBeam = HeckedModeGunWhiteList.IndexOf((int)Items.PrototypeRailgun);
     public readonly static int _FirstFairGun = HeckedModeGunWhiteList.IndexOf((int)Items.ZillaShotgun);

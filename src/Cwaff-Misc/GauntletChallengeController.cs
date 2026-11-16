@@ -22,6 +22,8 @@ public class GauntletChallengeController : MonoBehaviour
 
   private static GauntletChallengeController _Instance;
 
+  private const float FEROCITY_HEALTH_MULT = 2.0f;
+
   private GauntletPath _activeChallenge = GauntletPath.NONE;
 
   public void BeginChallenge(GauntletPath challenge)
@@ -31,6 +33,11 @@ public class GauntletChallengeController : MonoBehaviour
     Lazy.DebugLog($"beginning gauntlet challenge {this._activeChallenge}");
     switch (this._activeChallenge)
     {
+      case GauntletPath.FEROCITY:
+      {
+        AIActor.HealthModifier *= FEROCITY_HEALTH_MULT;
+        break;
+      }
       case GauntletPath.TENACITY:
       {
         for (int i = 0; i < GameManager.Instance.AllPlayers.Length; i++)
@@ -71,6 +78,11 @@ public class GauntletChallengeController : MonoBehaviour
     Lazy.DebugLog($"ending gauntlet challenge {this._activeChallenge}");
     switch (this._activeChallenge)
     {
+      case GauntletPath.FEROCITY:
+      {
+        AIActor.HealthModifier /= FEROCITY_HEALTH_MULT;
+        break;
+      }
       case GauntletPath.TENACITY:
       {
         for (int i = 0; i < GameManager.Instance.AllPlayers.Length; i++)
@@ -94,6 +106,12 @@ public class GauntletChallengeController : MonoBehaviour
         break;
       }
     }
+  }
+
+  internal static int DetermineGunForEnemy(AIActor enemy)
+  {
+    // return HeckedMode.HeckedModeGunWhiteList[UnityEngine.Random.Range(HeckedMode._FirstVeryStrongGun, HeckedMode._FirstFairGun)];
+    return HeckedMode.HeckedModeGunWhiteList[UnityEngine.Random.Range(HeckedMode._FirstFairGun, HeckedMode._FirstWeakGun)];
   }
 
   private static void CheckFromDuplicitousOwner(Projectile p)
@@ -298,8 +316,20 @@ internal static class GauntletChallengeControllerPatches
       return;
     if (__instance.healthHaver is not HealthHaver hh || hh.IsBoss || hh.IsSubboss)
       return; // don't affect bosses
+    __instance.ApplyGauntletShader(GauntletChallengeController.ActiveChallenge);
     switch (GauntletChallengeController.ActiveChallenge)
     {
+      case GauntletPath.FEROCITY:
+      {
+        if (__instance.aiShooter is AIShooter shooter && shooter.CurrentGun)
+        {
+          int gunId = GauntletChallengeController.DetermineGunForEnemy(__instance);
+          Gun gun = ((Items)gunId).AsGun();
+          __instance.ReplaceGun((Items)gunId); // actually handle the replacement for an AIActor that has already called Awake()
+          shooter.ArmToTheTeeth(gun); // update stats to be more violent
+        }
+        break;
+      }
       case GauntletPath.DUPLICITY:
       {
         if (__state || _ProcessingDuplicitousCopy || __instance.gameObject.GetComponent<DuplicitousEnemy>())
@@ -443,7 +473,7 @@ internal static class GauntletChallengeControllerPatches
     _ProcessingDuplicitousCopy = false;
 
     for (int i = 0; i <= NUM_COPIES; ++i)
-      allTheSprites.Add(actor.sprite.DuplicateInWorld(actor.optionalPalette, true));
+      allTheSprites.Add(actor.sprite.DuplicateInWorld(actor.optionalPalette, copyShader: true));
 
     foreach (AIActor clone in allTheClones)
     {
@@ -464,6 +494,7 @@ internal static class GauntletChallengeControllerPatches
     {
       allTheClones[i].gameObject.SetActive(true);
       allTheClones[i].SetOutlines(true);
+      allTheClones[i].ApplyGauntletShader(GauntletPath.DUPLICITY);
       UnityEngine.Object.Destroy(allTheSprites[i].gameObject);
     }
 
