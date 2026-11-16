@@ -471,13 +471,13 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
 public enum GauntletPath
 {
   NONE,
+  DEXTERITY,
+  TEMERITY,
+  FEROCITY,
+  TENACITY,
+  DUPLICITY,
   ALACRITY,
   ACUITY,
-  FEROCITY,
-  TEMERITY,
-  TENACITY,
-  DEXTERITY,
-  DUPLICITY
 }
 
 public class GauntletPathData
@@ -509,7 +509,7 @@ public class GauntletPathData
   }
 }
 
-public static class GauntletDungeonFlowHelpers {
+public static class GauntletHelpers {
     public static void SetUpConduitGunShaders(this tk2dBaseSprite sprite, bool visible, Color accentColor, Color conduitColor, float timeOffset = 0.0f)
     {
         sprite.usesOverrideMaterial = true;
@@ -531,6 +531,27 @@ public static class GauntletDungeonFlowHelpers {
           mat.SetFloat("_EmissionPower", 20.0f);
           mat.SetFloat("_Visible", 0f);
         }
+    }
+
+    public static void ApplyGauntletShader(this AIActor enemy, GauntletPath path)
+    {
+      Color conduitColor = GauntletPathData.Data[(int)path].conduitColor;
+      enemy.ApplyShader(includeHands: true, includeGun: true, shaderFunc: sprite => {
+        sprite.usesOverrideMaterial = true;
+        float width = sprite.GetBounds().size.x;
+        Material mat = sprite.renderer.material;
+        mat.shader = CwaffShaders.ConduitGunShader;
+        mat.SetFloat("_Visible", 0.75f);
+        mat.SetFloat("_IsOverlay", 1f);
+        mat.SetFloat("_StrobeSpacing", width * 2);
+        mat.SetFloat("_StrobeWidth", width * 1.25f);
+        mat.SetFloat("_StrobeInterval", 1.25f);
+        mat.SetFloat("_EmissionPower", 10.0f);
+        mat.SetFloat("_TimeOffset", 2f * UnityEngine.Random.value);
+        mat.SetTexture("_CircuitTexture", CwaffShaders.CircuitTexture);
+        mat.SetColor("_ConduitColor", conduitColor);
+      });
+      SpriteOutlineManager.AddOutlineToSprite(enemy.sprite, Color.black);
     }
 }
 

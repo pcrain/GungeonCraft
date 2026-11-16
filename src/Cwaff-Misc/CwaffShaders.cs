@@ -32,6 +32,7 @@ public static class CwaffShaders
     public static Texture2D PowerdownTexture = null;
     public static Texture2D PowerupTexture = null;
     public static Texture2D GrayNoiseTexture = null;
+    public static Texture2D CircuitTexture = null;
 
     private static string GetShaderBundleNameForPlatform()
     {
@@ -78,6 +79,7 @@ public static class CwaffShaders
             CosmicShader = shaderBundle.LoadAsset<Shader>("assets/cosmicshader.shader");
             StarsTexture = shaderBundle.LoadAsset<Texture2D>("assets/startexture_cropped.png");
             GrayNoiseTexture = shaderBundle.LoadAsset<Texture2D>("assets/graynoise.png");
+            CircuitTexture = shaderBundle.LoadAsset<Texture2D>("assets/circuitboard.png");
             EmissiveAlphaShader = shaderBundle.LoadAsset<Shader>("assets/emissivealphashader.shader");
             CorruptShader = shaderBundle.LoadAsset<Shader>("assets/corruptshader.shader");
             ChromaShader = shaderBundle.LoadAsset<Shader>("assets/chromashiftshader.shader");

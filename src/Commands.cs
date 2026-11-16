@@ -17,6 +17,11 @@ public class Commands
         if (!C.DEBUG_BUILD)
             return; // do nothing in non-debug builds
 
+        ETGModConsole.Commands.AddGroup("xx", delegate (string[] args)
+        {
+          foreach(AIActor enemy in GameManager.Instance.PrimaryPlayer.CurrentRoom.GetActiveEnemies(RoomHandler.ActiveEnemyType.All))
+            enemy.ApplyGauntletShader(GauntletPath.ALACRITY);
+        });
         ETGModConsole.Commands.AddGroup("cc", delegate (string[] args)
         {
             GauntletChallengeController.Instance.BeginChallenge(GauntletPath.TEMERITY);
