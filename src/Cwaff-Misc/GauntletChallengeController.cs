@@ -10,6 +10,8 @@ public class GauntletChallengeController : MonoBehaviour
     }
   }
 
+  public static bool HasInstance => Instance != null;
+
   public static GauntletPath ActiveChallenge {
     get {
       if (_Instance)

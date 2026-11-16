@@ -585,3 +585,24 @@ internal static class LoopFlowBuilderAttachWarpCanvasToLayoutPatch
       return originalSpacing;
     }
 }
+
+[HarmonyPatch(typeof(Minimap), nameof(Minimap.MinimapMode), MethodType.Getter)]
+internal static class MinimapMinimapModePatch
+{
+    private static void Postfix(Minimap __instance, ref Minimap.MinimapDisplayMode __result)
+    {
+        if (GauntletChallengeController.HasInstance)
+          __result = Minimap.MinimapDisplayMode.NEVER; // completely prevent the minimap from displaying in the gauntlet
+    }
+}
+
+
+[HarmonyPatch(typeof(Minimap), nameof(Minimap.ToggleMinimap))]
+internal static class MinimapToggleMinimapPatch
+{
+    private static void Postfix(Minimap __instance)
+    {
+        if (GauntletChallengeController.HasInstance)
+          __instance.cameraRef.cullingMask = 0; // don't show anything on the main map in the gauntlet
+    }
+}
