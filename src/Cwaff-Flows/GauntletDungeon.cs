@@ -294,10 +294,10 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       // reset for new floor
       _InteractedWithAnyPedestals = false;
 
-      this._room = this._baseContentsPosition.GetAbsoluteRoom();
       this._body = base.gameObject.GetComponent<SpeculativeRigidbody>();
       this._sprite = base.gameObject.GetComponent<tk2dSprite>();
-      this._baseContentsPosition = this._sprite.WorldTopCenter;
+      this._baseContentsPosition = this._sprite.WorldTopCenter.Quantize(C.PIXEL_SIZE);
+      this._room = this._baseContentsPosition.GetAbsoluteRoom();
 
       this._isInMainHub = !this.targetRoom.Contains("hub");
 
@@ -351,6 +351,11 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     {
       this._gunSprite.SetUpConduitGunShaders(visible,
         accentColor: GauntletPathData.Data[(int)GauntletPath.FEROCITY].color, conduitColor: this._gpd.conduitColor, timeOffset: this.index * 0.1f);
+      if (visible)
+      {
+        this._gunSprite.IsPerpendicular = true;
+        SpriteOutlineManager.AddOutlineToSprite(this._gunSprite, Color.black, zOffset: 0.1f);
+      }
       if (visible && this._conduitSprite)
       {
         Material mat = this._conduitSprite.renderer.material;
@@ -367,8 +372,9 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
 
     private void Update()
     {
-      float y = 0.125f * Mathf.Sin(4.0f * BraveTime.ScaledTimeSinceStartup);
+      float y = (0.125f * Mathf.Sin(4.0f * BraveTime.ScaledTimeSinceStartup)).Quantize(C.PIXEL_SIZE);
       this._gunSprite.PlaceAtPositionByAnchor(this._baseContentsPosition + new Vector2(0.0f, y), Anchor.LowerCenter);
+      this._gunSprite.m_transform.position = this._gunSprite.m_transform.position.Quantize(C.PIXEL_SIZE);
       this._gunSprite.UpdateZDepth();
     }
 

@@ -25,6 +25,7 @@ public static class CwaffShaders
     public static Shader RadialTimestopShader = null;
     public static Shader ConduitShader = null;
     public static Shader ConduitGunShader = null;
+    public static Shader GauntletStrongBulletShader = null;
     public static Texture2D DigitizeTexture = null;
     public static Texture2D StarsTexture = null;
     public static Texture2D NoiseTexture = null;
@@ -90,6 +91,7 @@ public static class CwaffShaders
             ScreenWiggleShader = shaderBundle.LoadAsset<Shader>("assets/screenwiggleshader.shader");
             ScreenBasicShader = shaderBundle.LoadAsset<Shader>("assets/screenbasicshader.shader");
             ShatterShader = shaderBundle.LoadAsset<Shader>("assets/scattershader.shader");
+            GauntletStrongBulletShader = shaderBundle.LoadAsset<Shader>("assets/gauntletstrongbulletshader.shader");
             // ShatterShader = shaderBundle.LoadAsset<Shader>("assets/scattershaderunlit.shader");
             GlassShader = shaderBundle.LoadAsset<Shader>("assets/glassshader.shader");
             StarNoiseTexture = shaderBundle.LoadAsset<Texture2D>("assets/starnoise.png");

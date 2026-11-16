@@ -63,6 +63,14 @@ public class GauntletChallengeController : MonoBehaviour
         CwaffEvents.OnBankBulletOwnerAssigned += MakeEnemyProjectilesInvisible;
         break;
       }
+      case GauntletPath.TEMERITY:
+      {
+        StaticReferenceManager.ProjectileAdded -= MakeEnemyProjectilesStrong;
+        StaticReferenceManager.ProjectileAdded += MakeEnemyProjectilesStrong;
+        CwaffEvents.OnBankBulletOwnerAssigned -= MakeEnemyProjectilesStrong;
+        CwaffEvents.OnBankBulletOwnerAssigned += MakeEnemyProjectilesStrong;
+        break;
+      }
       default:
       {
         Lazy.DebugWarn("attempted to initiate an unknown gauntlet challenge, whoops");
@@ -99,6 +107,12 @@ public class GauntletChallengeController : MonoBehaviour
       {
         StaticReferenceManager.ProjectileAdded -= MakeEnemyProjectilesInvisible;
         CwaffEvents.OnBankBulletOwnerAssigned -= MakeEnemyProjectilesInvisible;
+        break;
+      }
+      case GauntletPath.TEMERITY:
+      {
+        StaticReferenceManager.ProjectileAdded -= MakeEnemyProjectilesStrong;
+        CwaffEvents.OnBankBulletOwnerAssigned -= MakeEnemyProjectilesStrong;
         break;
       }
       default:
@@ -182,6 +196,12 @@ public class GauntletChallengeController : MonoBehaviour
       p.gameObject.GetOrAddComponent<EnemyProjectileHider>();
   }
 
+  private void MakeEnemyProjectilesStrong(Projectile p)
+  {
+    if (p && p.Owner is not PlayerController)
+      p.gameObject.GetOrAddComponent<EnemyProjectileTemerifier>();
+  }
+
   private void Start()
   {
     if (_Instance == null)
@@ -206,10 +226,13 @@ public class GauntletChallengeController : MonoBehaviour
 
   private class EnemyProjectileHider : MonoBehaviour
   {
-    private bool _wasRendering = false;
+    private const float _HIDE_TIME = 0.35f;
+
     private Projectile _proj;
     private tk2dBaseSprite _sprite;
-    private Renderer _renderer;
+    private Shader _oldShader;
+    private Material _mat;
+    private float _timer;
 
     private void Start()
     {
@@ -219,29 +242,80 @@ public class GauntletChallengeController : MonoBehaviour
         UnityEngine.Object.Destroy(this);
         return;
       }
-      Lazy.DebugConsoleLog($"proj cretaed");
+      this._timer = _HIDE_TIME;
       this._sprite = this._proj.sprite;
       if (this._sprite)
       {
-        this._wasRendering = true;
-        this._renderer = this._sprite.renderer;
-        this._renderer.enabled = false;
+        this._sprite.usesOverrideMaterial = true;
+        this._mat = this._sprite.renderer.material;
+        this._oldShader = this._mat.shader;
+        this._mat.shader = ShaderCache.Acquire("Brave/Internal/SimpleAlphaFadeUnlit");
+        // this._mat.SetFloat(CwaffVFX._EmissivePowerId, 1.0f);
+        this._mat.SetFloat(CwaffVFX._FadeId, 1.0f);
       }
     }
 
     private void Update()
     {
-      if (this._renderer.enabled)
-      {
-        this._wasRendering = true;
-        this._renderer.enabled = false;
-      }
+      this._timer -= BraveTime.DeltaTime;
+      if (this._timer < 0)
+        this._timer = 0.0f;
+      this._mat.SetFloat(CwaffVFX._FadeId, this._timer / _HIDE_TIME);
     }
 
     private void DoCleanup()
     {
-      if (this._wasRendering && this._renderer)
-        this._renderer.enabled = true;
+      if (this._mat)
+        this._mat.shader = this._oldShader;
+    }
+
+    private void OnDisable()
+    {
+      DoCleanup();
+      UnityEngine.Object.Destroy(this);
+    }
+
+    private void OnDestroy()
+    {
+      DoCleanup();
+    }
+  }
+
+  private class EnemyProjectileTemerifier : MonoBehaviour
+  {
+    private Projectile _proj;
+    private tk2dBaseSprite _sprite;
+    private Shader _oldShader;
+    private Material _mat;
+
+    private void Start()
+    {
+      this._proj = base.gameObject.GetComponent<Projectile>();
+      if (!this._proj)
+      {
+        UnityEngine.Object.Destroy(this);
+        return;
+      }
+      this._sprite = this._proj.sprite;
+      if (this._sprite)
+      {
+        this._sprite.usesOverrideMaterial = true;
+        this._mat = this._sprite.renderer.material;
+        this._oldShader = this._mat.shader;
+        this._mat.shader = CwaffShaders.GauntletStrongBulletShader;
+      }
+    }
+
+    private void Update()
+    {
+      if (this._mat && this._mat.shader != CwaffShaders.GauntletStrongBulletShader)
+        this._mat.shader = CwaffShaders.GauntletStrongBulletShader;
+    }
+
+    private void DoCleanup()
+    {
+      if (this._mat)
+        this._mat.shader = this._oldShader;
     }
 
     private void OnDisable()
