@@ -1,5 +1,16 @@
 namespace CwaffingTheGungy;
 
+/* TODO:
+    - add teleport to alacrity enemies
+    - fix placement wonkiness for duplicity enemies
+    - add nicer vfx for duplicity enemies
+    - consider adding a more prominent tell for duplicity enemies
+    - balance and tweak guns for ferocity enemies
+    - add vfx for spawning tenacity enemies
+    - balance pool and mechanics for tenacity enemy spawning
+    - ban enemy swaps / procedural enemies from the gauntlet
+*/
+
 public class GauntletChallengeController : MonoBehaviour
 {
   public static GauntletChallengeController Instance {

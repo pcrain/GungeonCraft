@@ -521,8 +521,8 @@ public static class GauntletHelpers {
         sprite.usesOverrideMaterial = true;
         Material mat = sprite.renderer.material;
         mat.shader = CwaffShaders.ConduitGunShader;
-        mat.SetColor("_EmissiveColor", accentColor); //TODO: should match highlight color of gun exactly
-        mat.SetColor("_ConduitColor", conduitColor); //TODO: should match highlight color of gun exactly
+        mat.SetColor("_EmissiveColor", accentColor);
+        mat.SetColor("_ConduitColor", conduitColor);
         mat.SetFloat("_StrobeSpacing", sprite.GetBounds().size.x + 1.25f);
         mat.SetFloat("_StrobeWidth", 0.75f);
         mat.SetFloat("_StrobeInterval", 1.5f);
@@ -547,17 +547,25 @@ public static class GauntletHelpers {
         float width = sprite.GetBounds().size.x;
         Material mat = sprite.renderer.material;
         mat.shader = CwaffShaders.ConduitGunShader;
-        mat.SetFloat("_Visible", 0.75f);
+        mat.SetFloat("_Visible", 1.0f);
         mat.SetFloat("_IsOverlay", 1f);
+        mat.SetFloat("_OverlayVisibility", 0.125f);
         mat.SetFloat("_StrobeSpacing", width * 2);
         mat.SetFloat("_StrobeWidth", width * 1.25f);
         mat.SetFloat("_StrobeInterval", 1.25f);
-        mat.SetFloat("_EmissionPower", 10.0f);
+        mat.SetFloat("_EmissionPower", 5.0f);
         mat.SetFloat("_TimeOffset", 2f * UnityEngine.Random.value);
         mat.SetTexture("_CircuitTexture", CwaffShaders.CircuitTexture);
         mat.SetColor("_ConduitColor", conduitColor);
       });
-      SpriteOutlineManager.AddOutlineToSprite(enemy.sprite, Color.black);
+
+      enemy.StartCoroutine(DelayedOutline(enemy.sprite));
+
+      static IEnumerator DelayedOutline(tk2dBaseSprite sprite)
+      {
+        yield return null; // avoids a bug where the initial wave of enemies in a room don't have outlines
+        SpriteOutlineManager.AddOutlineToSprite(sprite, Color.black);
+      }
     }
 }
 
