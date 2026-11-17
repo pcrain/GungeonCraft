@@ -544,10 +544,10 @@ public static class GauntletHelpers {
         }
     }
 
-    public static void ApplyGauntletShader(this AIActor enemy, GauntletPath path)
+    internal static Color _CurrentGauntletShaderColor;
+
+    internal static void ApplyGauntletShaderInternal(this tk2dBaseSprite sprite)
     {
-      Color conduitColor = GauntletPathData.Data[(int)path].conduitColor;
-      enemy.ApplyShader(includeHands: true, includeGun: true, shaderFunc: sprite => {
         sprite.usesOverrideMaterial = true;
         float width = sprite.GetBounds().size.x;
         Material mat = sprite.renderer.material;
@@ -561,17 +561,53 @@ public static class GauntletHelpers {
         mat.SetFloat("_EmissionPower", 5.0f);
         mat.SetFloat("_TimeOffset", 2f * UnityEngine.Random.value);
         mat.SetTexture("_CircuitTexture", CwaffShaders.CircuitTexture);
-        mat.SetColor("_ConduitColor", conduitColor);
-      });
+        mat.SetColor("_ConduitColor", _CurrentGauntletShaderColor);
+    }
 
+    public static void ApplyGauntletShader(this AIActor enemy, GauntletPath path)
+    {
+      _CurrentGauntletShaderColor = GauntletPathData.Data[(int)path].conduitColor;
+      enemy.ApplyShader(includeHands: true, includeGun: true, shaderFunc: ApplyGauntletShaderInternal);
       enemy.StartCoroutine(DelayedOutline(enemy.sprite));
-
       static IEnumerator DelayedOutline(tk2dBaseSprite sprite)
       {
         yield return null; // avoids a bug where the initial wave of enemies in a room don't have outlines
         SpriteOutlineManager.AddOutlineToSprite(sprite, Color.black);
       }
     }
+
+    public static void DuplicitousAfterImageTrail(this tk2dBaseSprite sprite, Vector2 start, Vector2 end, Anchor anchor = Anchor.LowerCenter, Texture2D optionalPalette = null)
+    {
+      const float LIFETIME = 0.5f;
+
+      float spriteWidth = sprite.GetBounds().size.x;
+      Vector2 delta = end - start;
+      float mag = delta.magnitude;
+      int numSprites = Mathf.FloorToInt(mag / spriteWidth);
+      Vector2 gap = delta / numSprites;
+      for (int i = 0; i < numSprites; ++i)
+      {
+        float alpha = (float)(i + 1) / numSprites;
+        tk2dBaseSprite newSprite = sprite.DuplicateInWorld(optionalPalette: optionalPalette, copyShader: true);
+        newSprite.ApplyGauntletShaderInternal();
+        newSprite.PlaceAtPositionByAnchor(start + i * gap, anchor);
+        newSprite.StartCoroutine(Flicker(newSprite, alpha * LIFETIME, alpha));
+      }
+
+      static IEnumerator Flicker(tk2dBaseSprite sprite, float fadeTime, float startAlpha)
+      {
+          Material mat = sprite.renderer.material;
+          // mat.SetFloat("_EmissionPower", 0.0f);
+          for (float timer = fadeTime; timer >= 0; timer -= BraveTime.DeltaTime)
+          {
+              mat.SetFloat(CwaffVFX._FadeId, (timer / fadeTime) * startAlpha);
+              yield return null;
+          }
+          UnityEngine.Object.Destroy(sprite.gameObject);
+          yield break;
+      }
+    }
+
 }
 
 /// <summary>Adjusting the spacing between paths in the Gauntlet</summary>

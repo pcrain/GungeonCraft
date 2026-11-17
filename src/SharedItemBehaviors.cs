@@ -1185,18 +1185,18 @@ public static class AfterImageHelpers
         sprite.StartCoroutine(Fade(sprite, _LIFETIME));
     }
 
-    public static void SpriteAfterImage(this tk2dBaseSprite sprite)
+    public static void SpriteAfterImage(this tk2dBaseSprite sprite, float lifetime, float offset = 0.0f)
     {
-        sprite.StartCoroutine(Fade(sprite.DuplicateInWorld(), _LIFETIME));
+        sprite.StartCoroutine(Fade(sprite.DuplicateInWorld(), lifetime, offset));
     }
 
-    private static IEnumerator Fade(tk2dBaseSprite sprite, float fadeTime, float flickerRate = 0.05f)
+    private static IEnumerator Fade(tk2dBaseSprite sprite, float fadeTime, float offset = 0.0f, float flickerRate = 0.05f)
     {
         sprite.renderer.material.shader = ShaderCache.Acquire("Brave/LitBlendUber");
         sprite.renderer.material.SetFloat("_VertexColor", 1f);
 
         bool flickerOn = true;
-        float flickerTimer = 0.0f;
+        float flickerTimer = offset;
         for (float timer = 0.0f; timer < fadeTime; )
         {
             timer += BraveTime.DeltaTime;

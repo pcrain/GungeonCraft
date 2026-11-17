@@ -118,7 +118,7 @@ public partial class ArmisticeBoss : AIActor
 
       if (now >= this._nextAfterimage)
       {
-        this.m_aiActor.sprite.SpriteAfterImage();
+        this.m_aiActor.sprite.SpriteAfterImage(0.5f);
         this._nextAfterimage = now + _AFTERIMAGE_RATE;
       }
       float t = (now - this._travelStartTime) / this._travelDeltaTime;

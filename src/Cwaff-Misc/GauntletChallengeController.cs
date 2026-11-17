@@ -2,9 +2,6 @@ namespace CwaffingTheGungy;
 
 /* TODO:
     - add teleport to alacrity enemies
-    - fix placement wonkiness for duplicity enemies
-    - add nicer vfx for duplicity enemies
-    - consider adding a more prominent tell for duplicity enemies
     - balance and tweak guns for ferocity enemies
     - add vfx for spawning tenacity enemies
     - balance pool and mechanics for tenacity enemy spawning
@@ -502,7 +499,6 @@ internal static class GauntletChallengeControllerPatches
   private static IEnumerator BecomeDuplicitous(AIActor actor)
   {
     const int NUM_COPIES = 2;
-    const float SPREAD_TIME = 0.5f;
 
     RoomHandler room = actor.ParentRoom;
     if (room == null)
@@ -513,12 +509,6 @@ internal static class GauntletChallengeControllerPatches
 
     while (actor.State != AIActor.ActorState.Normal)
       yield return null;
-
-    List<AIActor> allTheClones = new(NUM_COPIES + 1);
-    List<tk2dBaseSprite> allTheSprites = new(NUM_COPIES + 1);
-    List<Vector2> allThePositions = new(NUM_COPIES + 1);
-    allTheClones.Add(actor);
-    allThePositions.Add(actor.sprite.WorldBottomCenter);
 
     _ProcessingDuplicitousCopy = true;
     for (int i = 0; i < NUM_COPIES; ++i)
@@ -553,37 +543,11 @@ internal static class GauntletChallengeControllerPatches
         clone.healthHaver.vulnerable = false;
       }
 
-      allTheClones.Add(clone);
-      allThePositions.Add(clone.sprite.WorldBottomCenter);
+      clone.ApplyGauntletShader(GauntletPath.DUPLICITY);
+      actor.sprite.DuplicitousAfterImageTrail(actor.sprite.WorldBottomCenter, clone.sprite.WorldBottomCenter, optionalPalette: actor.optionalPalette);
     }
+
     _ProcessingDuplicitousCopy = false;
-
-    for (int i = 0; i <= NUM_COPIES; ++i)
-      allTheSprites.Add(actor.sprite.DuplicateInWorld(actor.optionalPalette, copyShader: true));
-
-    foreach (AIActor clone in allTheClones)
-    {
-      clone.SetOutlines(false);
-      clone.gameObject.SetActive(false);
-    }
-
-    for (float elapsed = 0f; elapsed < SPREAD_TIME; elapsed += BraveTime.DeltaTime)
-    {
-      float percentDone = elapsed / SPREAD_TIME;
-      float ease = Ease.OutQuad(percentDone);
-      for (int i = 1; i <= NUM_COPIES; ++i)
-        allTheSprites[i].PlaceAtPositionByAnchor(Vector2.Lerp(allTheSprites[0].WorldBottomCenter, allThePositions[i], ease), Anchor.LowerCenter);
-      yield return null;
-    }
-
-    for (int i = 0; i <= NUM_COPIES; ++i)
-    {
-      allTheClones[i].gameObject.SetActive(true);
-      allTheClones[i].SetOutlines(true);
-      allTheClones[i].ApplyGauntletShader(GauntletPath.DUPLICITY);
-      UnityEngine.Object.Destroy(allTheSprites[i].gameObject);
-    }
-
     yield break;
   }
 }
