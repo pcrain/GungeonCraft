@@ -27,7 +27,7 @@ public class GauntletChallengeController : MonoBehaviour
   private static GauntletChallengeController _Instance;
   private static GameObject _TenaciousRevengeProjectile;
 
-  private const float FEROCITY_HEALTH_MULT = 2.0f;
+  private const float FEROCITY_HEALTH_MULT = 3.0f;
 
   internal List<GauntletPedestal> _unpairedPedestals = new();
   private GauntletPath _activeChallenge = GauntletPath.NONE;
@@ -434,6 +434,27 @@ internal static class GauntletChallengeControllerPatches
     __state = __instance.m_hasBeenEngaged;
   }
 
+  private static void FerocifyBehavior(AttackBehaviorBase behavior)
+  {
+    if (behavior is AttackBehaviorGroup agb)
+    {
+      foreach (var agi in agb.AttackBehaviors)
+        FerocifyBehavior(agi.Behavior);
+      return;
+    }
+    if (behavior is not BasicAttackBehavior bab)
+      return;
+    bab.AttackCooldown = 0.0f;
+    bab.Cooldown = 0.0f;
+    bab.CooldownVariance = 0.0f;
+    bab.GroupCooldown = 0.0f;
+    bab.GlobalCooldown = 0.0f;
+    bab.InitialCooldown = 0.0f;
+    bab.InitialCooldownVariance = 0.0f;
+    bab.m_cooldownTimer = 0.0f;
+    bab.m_ignoreGlobalCooldown = true;
+  }
+
   [HarmonyPatch(typeof(AIActor), nameof(AIActor.OnEngaged))]
   [HarmonyPostfix]
   private static void AIActorOnEngagedPostfix(AIActor __instance, bool isReinforcement, ref bool __state)
@@ -447,13 +468,23 @@ internal static class GauntletChallengeControllerPatches
     {
       case GauntletPath.FEROCITY:
       {
-        if (__instance.aiShooter is AIShooter shooter && shooter.CurrentGun)
+        if (__instance.knockbackDoer is KnockbackDoer kb)
+          kb.SetImmobile(true, "ferocity");
+        if (__instance.behaviorSpeculator is BehaviorSpeculator bs)
         {
-          int gunId = GauntletChallengeController.DetermineGunForEnemy(__instance);
-          Gun gun = ((Items)gunId).AsGun();
-          __instance.ReplaceGun((Items)gunId); // actually handle the replacement for an AIActor that has already called Awake()
-          shooter.ArmToTheTeeth(gun); // update stats to be more violent
+          bs.ImmuneToStun = true;
+          bs.AttackCooldown = 0.0f;
+          bs.GlobalCooldown = 0.0f;
+          foreach (AttackBehaviorBase behavior in bs.AttackBehaviors)
+            FerocifyBehavior(behavior);
         }
+        if (__instance.aiAnimator is AIAnimator anim)
+        {
+          anim.SuppressHitStates = true;
+          anim.HitReactChance = 0.0f;
+        }
+        __instance.ImmuneToAllEffects = true;
+        hh.flashesOnDamage = false;
         break;
       }
       case GauntletPath.DUPLICITY:
