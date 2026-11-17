@@ -624,3 +624,13 @@ internal static class DungeonHandleAGDInjectionPatch
         return !__instance.name.StartsWith(GauntletDungeon.INTERNAL_NAME);
     }
 }
+
+[HarmonyPatch(typeof(PickupObject), nameof(PickupObject.ShouldBeTakenByRat))]
+internal static class PickupObjectShouldBeTakenByRatPatch
+{
+    private static void Postfix(PickupObject __instance, Vector2 point, ref bool __result)
+    {
+      if (__result && GameManager.Instance.Dungeon.name.StartsWith(GauntletDungeon.INTERNAL_NAME))
+        __result = false;
+    }
+}
