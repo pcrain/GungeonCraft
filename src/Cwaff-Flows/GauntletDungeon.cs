@@ -516,6 +516,11 @@ public class GauntletPathData
 }
 
 public static class GauntletHelpers {
+    public static bool IsInGauntlet(this GameManager gm)
+    {
+      return gm && gm.Dungeon is Dungeon dungeon && dungeon.name.StartsWith(GauntletDungeon.INTERNAL_NAME);
+    }
+
     public static void SetUpConduitGunShaders(this tk2dBaseSprite sprite, bool visible, Color accentColor, Color conduitColor, float timeOffset = 0.0f)
     {
         sprite.usesOverrideMaterial = true;
@@ -594,23 +599,24 @@ internal static class LoopFlowBuilderAttachWarpCanvasToLayoutPatch
     }
 }
 
+/// <summary>Disable the minimap in the Gauntlet</summary>
 [HarmonyPatch(typeof(Minimap), nameof(Minimap.MinimapMode), MethodType.Getter)]
 internal static class MinimapMinimapModePatch
 {
     private static void Postfix(Minimap __instance, ref Minimap.MinimapDisplayMode __result)
     {
-        if (GauntletChallengeController.HasInstance)
+        if (GameManager.Instance.IsInGauntlet())
           __result = Minimap.MinimapDisplayMode.NEVER; // completely prevent the minimap from displaying in the gauntlet
     }
 }
 
-
+/// <summary>Don't show stuff on the main map in the Gauntlet</summary>
 [HarmonyPatch(typeof(Minimap), nameof(Minimap.ToggleMinimap))]
 internal static class MinimapToggleMinimapPatch
 {
     private static void Postfix(Minimap __instance)
     {
-        if (GauntletChallengeController.HasInstance)
+        if (GameManager.Instance.IsInGauntlet())
           __instance.cameraRef.cullingMask = 0; // don't show anything on the main map in the gauntlet
     }
 }
@@ -621,16 +627,27 @@ internal static class DungeonHandleAGDInjectionPatch
 {
     private static bool Prefix(Dungeon __instance)
     {
-        return !__instance.name.StartsWith(GauntletDungeon.INTERNAL_NAME);
+        return !GameManager.Instance.IsInGauntlet();
     }
 }
 
+/// <summary>Prevent the Rat from stealing items in the Gauntlet</summary>
 [HarmonyPatch(typeof(PickupObject), nameof(PickupObject.ShouldBeTakenByRat))]
 internal static class PickupObjectShouldBeTakenByRatPatch
 {
     private static void Postfix(PickupObject __instance, Vector2 point, ref bool __result)
     {
-      if (__result && GameManager.Instance.Dungeon.name.StartsWith(GauntletDungeon.INTERNAL_NAME))
+      if (__result && GameManager.Instance.IsInGauntlet())
         __result = false;
+    }
+}
+
+/// <summary>Disable procedural teleporter generation in the Gauntlet</summary>
+[HarmonyPatch(typeof(DungeonData), nameof(DungeonData.AddProceduralTeleporters))]
+internal static class DungeonDataAddProceduralTeleportersPatch
+{
+    private static bool Prefix(DungeonData __instance)
+    {
+        return !GameManager.Instance.IsInGauntlet();
     }
 }
