@@ -70,6 +70,8 @@ public class ChewToy : CwaffCompanion
           if (UnityEngine.Random.value > _SPAWN_CHANCE)
             return;
           // #endif
+          if (GauntletChallengeController.HasInstance)
+            return; // ban from the Gauntlet // TODO: ban from other custom floors / areas, maybe?
           RoomHandler room = __instance.CenterPosition.GetAbsoluteRoom();
           PlayerController bestPlayer = GameManager.Instance.BestActivePlayer;
           if (room == null || bestPlayer == null || room != bestPlayer.CurrentRoom)

@@ -614,3 +614,13 @@ internal static class MinimapToggleMinimapPatch
           __instance.cameraRef.cullingMask = 0; // don't show anything on the main map in the gauntlet
     }
 }
+
+/// <summary>Prevent the Gauntlet from randomly replacing enemies in rooms.</summary>
+[HarmonyPatch(typeof(Dungeon), nameof(Dungeon.HandleAGDInjection))]
+internal static class DungeonHandleAGDInjectionPatch
+{
+    private static bool Prefix(Dungeon __instance)
+    {
+        return !__instance.name.StartsWith(GauntletDungeon.INTERNAL_NAME);
+    }
+}

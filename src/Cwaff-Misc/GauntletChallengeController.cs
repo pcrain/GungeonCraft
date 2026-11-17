@@ -8,7 +8,6 @@ namespace CwaffingTheGungy;
     - balance and tweak guns for ferocity enemies
     - add vfx for spawning tenacity enemies
     - balance pool and mechanics for tenacity enemy spawning
-    - ban enemy swaps / procedural enemies from the gauntlet
 */
 
 public class GauntletChallengeController : MonoBehaviour
