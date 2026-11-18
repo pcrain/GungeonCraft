@@ -333,8 +333,9 @@ public class Commands
                 // PrototypeDungeonRoom room = winchesterRooms.elements[1].room;
                 if (room != null)
                 {
-                    System.Console.WriteLine($"generating debug flow with room {room.name}");
-                    OneOffDebugDungeonFlow.TestSingleRoom(room);
+                    // System.Console.WriteLine($"generating debug flow with room {room.name}");
+                    // OneOffDebugDungeonFlow.TestSingleRoom(room);
+                    GameManager.Instance.LoadCustomLevel(GauntletDungeon.INTERNAL_NAME);
                 }
                 else
                     System.Console.WriteLine($"attempted to generate null room");

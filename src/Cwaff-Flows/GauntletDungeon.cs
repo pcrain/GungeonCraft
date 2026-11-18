@@ -10,6 +10,10 @@ public class GauntletDungeon
 
     public static GameLevelDefinition FloorNameDefinition;
     public static GameObject GauntletPedestalPrefab;
+    public static List<PrototypeDungeonRoom> Rooms = new();
+    public static List<List<PrototypeDungeonRoom>> PathRooms = new();
+    public static List<string> PathNames = new();
+    public static DungeonFlow MainGauntletDungeonFlow;
 
     public static void Init()
     {
@@ -27,7 +31,7 @@ public class GauntletDungeon
         };
 
         GauntletPedestalPrefab = Alexandria.DungeonAPI.SetupExoticObjects.Golden_Boss_Pedestal.ClonePrefab();
-        UnityEngine.Object.Destroy(GauntletPedestalPrefab.GetComponent<RewardPedestal>());
+        UnityEngine.Object.DestroyImmediate(GauntletPedestalPrefab.GetComponent<RewardPedestal>());
         GauntletPedestalPrefab.AddComponent<GauntletPedestal>();
 
         CwaffDungeons.Register(
@@ -35,6 +39,37 @@ public class GauntletDungeon
             dungeonGenerator: GauntletGeon, dungeonPrefabTemplate: PREFAB_TEMPLATE, gameLevelDefinition: FloorNameDefinition);
 
         Ferocity.Init(); // TODO: relocate
+
+        string[] resourceNames = Assembly.GetExecutingAssembly().GetManifestResourceNames();
+        PathNames = Enum.GetNames(typeof(GauntletPath)).Select(p => p.ToLowerInvariant()).ToList();
+        foreach (string gp in PathNames)
+          PathRooms.Add(new());
+        foreach (string resourceName in resourceNames)
+        {
+          if (!resourceName.EndsWith(".newroom"))
+            continue;
+          int gauntletPos = resourceName.IndexOf(".gauntlet_");
+          if (gauntletPos == -1)
+            continue;
+          PrototypeDungeonRoom room = RoomFactory.BuildNewRoomFromResource(resourceName).room;
+          room.name = resourceName.Substring(gauntletPos + 1, resourceName.IndexOf(".newroom") - gauntletPos);
+          bool added = false;
+          for (int i = 0; i < PathNames.Count; ++i)
+          {
+            if (!resourceName.Contains(PathNames[i]))
+              continue;
+            Lazy.DebugConsoleLog($"added {PathNames[i]} room {room.name}");
+            PathRooms[i].Add(room);
+            added = true;
+            break;
+          }
+          if (added)
+            continue;
+          Rooms.Add(room);
+          Lazy.DebugConsoleLog($"added miscellaneous gauntlet room {room.name}");
+        }
+
+        MainGauntletDungeonFlow = GauntletDungeonFlow.Init();
     }
 
     public static Dungeon GauntletGeon(Dungeon dungeon)
@@ -148,7 +183,7 @@ public class GauntletDungeon
         dungeon.PatternSettings = new SemioticDungeonGenSettings()
         {
             flows = new List<DungeonFlow>() {
-                GauntletDungeonFlow.Init(),
+                MainGauntletDungeonFlow,
             },
             mandatoryExtraRooms = new List<ExtraIncludedRoomData>(0),
             optionalExtraRooms = new List<ExtraIncludedRoomData>(0),
@@ -200,7 +235,8 @@ public class GauntletDungeon
         dungeon.StripPlayerOnArrival = false;
         dungeon.SuppressEmergencyCrates = false;
         dungeon.SetTutorialFlag = false;
-        dungeon.PlayerIsLight = true;
+        // dungeon.PlayerIsLight = true;
+        dungeon.PlayerIsLight = false;
         dungeon.PlayerLightColor = CatacombsPrefab.PlayerLightColor;
         dungeon.PlayerLightIntensity = 4;
         dungeon.PlayerLightRadius = 4;
@@ -218,10 +254,24 @@ public class GauntletDungeon
     }
 }
 
-public class GauntletDungeonFlow {
+public class GauntletDungeonFlow
+{
+    private const int _PATH_LENGTH = 7;
 
-    public static DungeonFlow Init() {
-        PrototypeDungeonRoom hubRoom = RoomFactory.BuildNewRoomFromResource($"{C.MOD_INT_NAME}/Resources/Rooms/gauntlet_hub.newroom").room;
+    private static PrototypeDungeonRoom CreateEmptyNorthboundRoom(int width, int height)
+    {
+        PrototypeDungeonRoom room = Alexandria.DungeonAPI.RoomFactory.CreateEmptyRoom(width, height);
+        room.exitData.exits.Clear();
+        Alexandria.DungeonAPI.RoomFactory.AddExit(room, new Vector2(room.Width / 2, 0),
+          DungeonData.Direction.SOUTH, PrototypeRoomExit.ExitType.ENTRANCE_ONLY);
+        Alexandria.DungeonAPI.RoomFactory.AddExit(room, new Vector2(room.Width / 2, room.Height),
+          DungeonData.Direction.NORTH, PrototypeRoomExit.ExitType.EXIT_ONLY);
+        return room;
+    }
+
+    public static DungeonFlow Init()
+    {
+        PrototypeDungeonRoom hubRoom = GauntletDungeon.Rooms.Find(room => room.name.Contains("gauntlet_hub"));
 
         DungeonFlow flow = ScriptableObject.CreateInstance<DungeonFlow>();
 
@@ -240,21 +290,45 @@ public class GauntletDungeonFlow {
         flow.AddNodeToFlow(warpHub, null);
         for (int i = 1; i <= 7; ++i)
         {
-          PrototypeDungeonRoom emptyWarpRoom = Alexandria.DungeonAPI.RoomFactory.CreateEmptyRoom(12, 12);
-            emptyWarpRoom.name = $"gauntlet_path_start_{i}";
-          DungeonFlowNode warpTarget = flow.CreateNode(
+          List<PrototypeDungeonRoom> rooms = GauntletDungeon.PathRooms[i];
+          Lazy.DebugConsoleLog($"assembling {rooms.Count} rooms for path of {GauntletDungeon.PathNames[i]}");
+
+          PrototypeDungeonRoom emptyPathStartRoom = CreateEmptyNorthboundRoom(12, 12);
+            emptyPathStartRoom.name = $"gauntlet_path_start_{i}";
+
+          DungeonFlowNode pathStart = flow.CreateNode(
             roomCategory       : PrototypeDungeonRoom.RoomCategory.CONNECTOR,
-            overrideExactRoom  : emptyWarpRoom);
-          flow.AddWarpNode(warpTarget, warpHub);
+            overrideExactRoom  : emptyPathStartRoom);
+
+          PrototypeDungeonRoom emptyPathEndRoom = CreateEmptyNorthboundRoom(12, 12);
+            emptyPathEndRoom.name = $"gauntlet_path_end_{i}";
+
+          DungeonFlowNode pathEnd = flow.CreateNode(
+            roomCategory       : PrototypeDungeonRoom.RoomCategory.CONNECTOR,
+            overrideExactRoom  : emptyPathEndRoom);
+
+          flow.AddWarpNode(pathStart, warpHub);
+          DungeonFlowNode lastNode = pathStart;
+          foreach (PrototypeDungeonRoom room in rooms)
+          {
+            DungeonFlowNode newNode = flow.CreateNode(
+              roomCategory       : PrototypeDungeonRoom.RoomCategory.NORMAL,
+              overrideExactRoom  : room);
+            flow.AddNodeToFlow(newNode, lastNode);
+            lastNode = newNode;
+          }
+          flow.AddNodeToFlow(pathEnd, lastNode);
+          // pathEnd.handlesOwnWarping = true;
+
           warpHub.overrideExactRoom.AddPlaceable(
             FloorToolbox.GenerateSimplePlaceable(
               GauntletDungeon.GauntletPedestalPrefab.ClonePrefab().Attach<GauntletPedestal>(p => {
-                p.targetRoom = emptyWarpRoom.name;
+                p.targetRoom = emptyPathStartRoom.name;
                 p.index = i;
               })
             ), offset: (((i + 2) % 8) * 45f).ToVector(12f) + new Vector2(-1f, 0f)
           );
-          emptyWarpRoom.AddPlaceable(
+          emptyPathEndRoom.AddPlaceable(
             FloorToolbox.GenerateSimplePlaceable(
               GauntletDungeon.GauntletPedestalPrefab.ClonePrefab().Attach<GauntletPedestal>(p => {
                 p.targetRoom = warpHub.overrideExactRoom.name;
@@ -367,7 +441,6 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     {
       this.ActivateConduit(true);
       this._room.DeregisterInteractable(this);
-
     }
 
     private void Update()
@@ -401,6 +474,8 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     private IEnumerator DoFancyWarp(PlayerController interactor, Vector2 destination)
     {
       const float WARP_TIME = 0.85f;
+
+      GauntletChallengeController.Instance.EndChallenge();
 
       interactor.SetInputOverride("gauntlet_warp");
       if (!_ScreenTransitionMaterial)
@@ -443,7 +518,10 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       interactor.ClearInputOverride("gauntlet_warp");
 
       if (this._isInMainHub)
+      {
+        GauntletChallengeController.Instance.BeginChallenge(this._gpd.path);
         FloorToolbox.ShowCustomLevelName($"Path of {this._gpd.pathName}", this._gpd.pathSubtitle);
+      }
       yield break;
     }
 
@@ -519,6 +597,11 @@ public static class GauntletHelpers {
     public static bool IsInGauntlet(this GameManager gm)
     {
       return gm && gm.Dungeon is Dungeon dungeon && dungeon.name.StartsWith(GauntletDungeon.INTERNAL_NAME);
+    }
+
+    public static bool IsBuildingGauntlet(this LoopFlowBuilder builder)
+    {
+      return (builder.m_flow != null && builder.m_flow.name != null && builder.m_flow.name.Contains(GauntletDungeon.INTERNAL_NAME));
     }
 
     public static void SetUpConduitGunShaders(this tk2dBaseSprite sprite, bool visible, Color accentColor, Color conduitColor, float timeOffset = 0.0f)
@@ -629,7 +712,7 @@ internal static class LoopFlowBuilderAttachWarpCanvasToLayoutPatch
     private static int AdjustSpacing(int originalSpacing, LoopFlowBuilder builder)
     {
       const int GAUNTLET_PATH_SPACING = 30;
-      if (builder.m_flow != null && builder.m_flow.name != null && builder.m_flow.name.Contains(GauntletDungeon.INTERNAL_NAME))
+      if (builder.IsBuildingGauntlet())
         return originalSpacing + GAUNTLET_PATH_SPACING; // space the individual paths far apart on the gauntlet floor
       return originalSpacing;
     }
@@ -683,6 +766,59 @@ internal static class PickupObjectShouldBeTakenByRatPatch
 internal static class DungeonDataAddProceduralTeleportersPatch
 {
     private static bool Prefix(DungeonData __instance)
+    {
+        return !GameManager.Instance.IsInGauntlet();
+    }
+}
+
+// BUG: the barter shop and Don's other pizza shop both apparently attempt to be injected on this floor...I should probably remove them from this tileset
+/// <summary>Prevent any procedural room injections from happening in the Gauntlet</summary>
+[HarmonyPatch(typeof(LoopFlowBuilder), nameof(LoopFlowBuilder.HandleNodeInjection), typeof(BuilderFlowNode), typeof(RuntimeInjectionMetadata), typeof(RuntimeInjectionFlags), typeof(FlowCompositeMetastructure))]
+internal static class LoopFlowBuilderHandleNodeInjectionPatch1
+{
+    private static bool Prefix(LoopFlowBuilder __instance, BuilderFlowNode root, RuntimeInjectionMetadata sourceMetadata, RuntimeInjectionFlags injectionFlags, FlowCompositeMetastructure metastructure)
+    {
+        if (!__instance.IsBuildingGauntlet())
+          return true;
+        // if ((sourceMetadata.injectionData?.InjectionData?.Count ?? -1) < 1)
+        //   return false;
+        // UnityEngine.Debug.LogWarning($"injectifying a count {sourceMetadata.injectionData.InjectionData.Count} from {sourceMetadata.injectionData.name ?? "unnamed"}");
+        // Lazy.DebugConsoleLog($"injectifying a count {sourceMetadata.injectionData.InjectionData.Count} from {sourceMetadata.injectionData.name ?? "unnamed"}");
+        return false;
+    }
+}
+
+/// <summary>Prevent any procedural room injections from happening in the Gauntlet</summary>
+[HarmonyPatch(typeof(LoopFlowBuilder), nameof(LoopFlowBuilder.HandleNodeInjection), typeof(BuilderFlowNode), typeof(List<ProceduralFlowModifierData>), typeof(RuntimeInjectionFlags), typeof(FlowCompositeMetastructure))]
+internal static class LoopFlowBuilderHandleNodeInjectionPatch2
+{
+    private static bool Prefix(LoopFlowBuilder __instance, BuilderFlowNode root, List<ProceduralFlowModifierData> flowInjectionData, RuntimeInjectionFlags injectionFlags, FlowCompositeMetastructure metastructure)
+    {
+        if (!__instance.IsBuildingGauntlet())
+          return true;
+        // if ((flowInjectionData?.Count ?? -1) < 1)
+        //   return false;
+        // UnityEngine.Debug.LogWarning($"injectifying b count {flowInjectionData.Count} from {flowInjectionData[0].annotation}");
+        // Lazy.DebugConsoleLog($"injectifying b count {flowInjectionData.Count} from {flowInjectionData[0].annotation}");
+        return false;
+    }
+}
+
+/// <summary>Prevent enemies from dropping casings in the Gauntlet</summary>
+[HarmonyPatch(typeof(AIActor), nameof(AIActor.HandleLootPinata))]
+internal static class AIActorHandleLootPinataPatch
+{
+    private static bool Prefix(AIActor __instance)
+    {
+        return !GameManager.Instance.IsInGauntlet();
+    }
+}
+
+/// <summary>Prevent room clear rewards from spawning in the Gauntlet</summary>
+[HarmonyPatch(typeof(RoomHandler), nameof(RoomHandler.HandleRoomClearReward))]
+internal static class RoomHandlerHandleRoomClearRewardPatch
+{
+    private static bool Prefix(RoomHandler __instance)
     {
         return !GameManager.Instance.IsInGauntlet();
     }

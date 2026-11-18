@@ -1,7 +1,7 @@
 namespace CwaffingTheGungy;
 
-/* TODO:
-    - balance and tweak guns for ferocity enemies
+/* NOTE:
+    - enemies apparently drop absurd amounts of casings if there aren't a lot of enemies on the floor
 */
 
 public class GauntletChallengeController : MonoBehaviour
@@ -126,6 +126,7 @@ public class GauntletChallengeController : MonoBehaviour
         break;
       }
     }
+    this._activeChallenge = GauntletPath.NONE;
   }
 
   internal static int DetermineGunForEnemy(AIActor enemy)
