@@ -1286,15 +1286,15 @@ public static class Lazy
     /// <summary>Dissipate a mesh sprite object over a period of time.</summary>
     public static void Dissipate(this tk2dMeshSprite ms, float time, float amplitudeStart = 0f, float amplitudeEnd = -1f, bool progressive = false,
       float emissionStart = 0f, float emissionEnd = -1f, Func<float, float> easeEmit = null, Func<float, float> easeAmp = null, Func<float, float> easeFade = null,
-      string sound = null, float soundTime = 0.0f)
+      string sound = null, float soundTime = 0.0f, float lightness = 1.0f)
     {
         ms.StartCoroutine(Dissipate_CR(ms: ms, time: time, amplitudeStart: amplitudeStart, amplitudeEnd: amplitudeEnd,
           emissionStart: emissionStart, emissionEnd: emissionEnd, progressive: progressive, easeEmit: easeEmit, easeAmp: easeAmp, easeFade: easeFade,
-          sound: sound, soundTime: soundTime));
+          sound: sound, soundTime: soundTime, lightness: lightness));
 
         static IEnumerator Dissipate_CR(tk2dMeshSprite ms, float time, float amplitudeStart = 0f, float amplitudeEnd = -1f, bool progressive = false,
           float emissionStart = 0f, float emissionEnd = -1f, Func<float, float> easeEmit = null, Func<float, float> easeAmp = null, Func<float, float> easeFade = null,
-          string sound = null, float soundTime = 0.0f)
+          string sound = null, float soundTime = 0.0f, float lightness = 1.0f)
         {
             if (easeEmit == null)
               easeEmit = Ease.OutQuad;
@@ -1305,6 +1305,7 @@ public static class Lazy
             Material mat = ms.renderer.material;
             mat.shader = CwaffShaders.ShatterShader;
             mat.SetFloat("_Emission", emissionStart);
+            mat.SetFloat("_Lightness", lightness);
             mat.SetFloat("_Progressive", progressive ? 1f : 0f);
             mat.SetFloat("_Amplitude", amplitudeStart);
             mat.SetFloat("_RandomSeed", UnityEngine.Random.value);
