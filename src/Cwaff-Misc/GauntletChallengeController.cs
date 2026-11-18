@@ -7,6 +7,7 @@ namespace CwaffingTheGungy;
 /* TODO:
     - prevent enemies from dashing (alacrity) / projecting (duplicitiy) into walls
     - make temerity projectiles pierce invincibility (maybe)
+    - prevent gun fairies, mimics, and wall mimics from spawning
 
     - design the reward rooms
       - choice of 2 items at the end of the first path, 3 for the 2nd, 4 for the 3rd, etc.
@@ -875,5 +876,17 @@ internal static class GauntletChallengeControllerPatches
 
     _ProcessingDuplicitousCopy = false;
     yield break;
+  }
+
+  /// <summary>Prevent duplicitous enemies' beams from hitting the player</summary>
+  [HarmonyPatch(typeof(AIBeamShooter), nameof(AIBeamShooter.LateUpdate))]
+  internal static class AIBeamShooterLateUpdatePatch
+  {
+      private static void Postfix(AIBeamShooter __instance)
+      {
+        if (__instance.m_laserBeam && GauntletChallengeController.ActiveChallenge == GauntletPath.DUPLICITY && __instance.m_laserBeam.HitsPlayers)
+          if (__instance.gameObject.GetComponent<DuplicitousEnemy>())
+            __instance.m_laserBeam.HitsPlayers = false;
+      }
   }
 }

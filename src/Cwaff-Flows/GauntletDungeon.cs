@@ -68,6 +68,13 @@ public class GauntletDungeon
           Rooms.Add(room);
           Lazy.DebugConsoleLog($"added miscellaneous gauntlet room {room.name}");
         }
+        for (int i = 0; i < PathNames.Count; ++i)
+        {
+          PathRooms[i].Sort((a, b) => a.name.CompareTo(b.name));
+          #if DEBUG
+          PathRooms[i].Reverse(); // makes it easier to test later rooms
+          #endif
+        }
 
         MainGauntletDungeonFlow = GauntletDungeonFlow.Init();
     }
@@ -78,16 +85,16 @@ public class GauntletDungeon
         Dungeon CatacombsPrefab = CwaffDungeons.GetOrLoadByName_Orig("Base_Catacombs");
         // Dungeon RatDungeonPrefab = CwaffDungeons.GetOrLoadByName_Orig("Base_ResourcefulRat");
         Dungeon AbbeyDungeonPrefab = CwaffDungeons.GetOrLoadByName_Orig("Base_Cathedral");
-        DungeonMaterial FinalScenario_MainMaterial = UnityEngine.Object.Instantiate(AbbeyDungeonPrefab.roomMaterialDefinitions[0]);
-        FinalScenario_MainMaterial.supportsPits = true;
-        FinalScenario_MainMaterial.doPitAO = false;
-        // FinalScenario_MainMaterial.pitsAreOneDeep = true;
-        FinalScenario_MainMaterial.useLighting = true;
-        // FinalScenario_MainMaterial.supportsLavaOrLavalikeSquares = true;
-        FinalScenario_MainMaterial.lightPrefabs.elements[0].rawGameObject = MinesDungeonPrefab.roomMaterialDefinitions[0].lightPrefabs.elements[0].rawGameObject;
-        FinalScenario_MainMaterial.roomFloorBorderGrid = MinesDungeonPrefab.roomMaterialDefinitions[0].roomFloorBorderGrid;
-        FinalScenario_MainMaterial.pitLayoutGrid = MinesDungeonPrefab.roomMaterialDefinitions[0].pitLayoutGrid;
-        FinalScenario_MainMaterial.pitBorderFlatGrid = MinesDungeonPrefab.roomMaterialDefinitions[0].pitBorderFlatGrid;
+        // DungeonMaterial FinalScenario_MainMaterial = UnityEngine.Object.Instantiate(AbbeyDungeonPrefab.roomMaterialDefinitions[0]);
+        // FinalScenario_MainMaterial.supportsPits = true;
+        // FinalScenario_MainMaterial.doPitAO = false;
+        // // FinalScenario_MainMaterial.pitsAreOneDeep = true;
+        // FinalScenario_MainMaterial.useLighting = true;
+        // // FinalScenario_MainMaterial.supportsLavaOrLavalikeSquares = true;
+        // FinalScenario_MainMaterial.lightPrefabs.elements[0].rawGameObject = MinesDungeonPrefab.roomMaterialDefinitions[0].lightPrefabs.elements[0].rawGameObject;
+        // FinalScenario_MainMaterial.roomFloorBorderGrid = MinesDungeonPrefab.roomMaterialDefinitions[0].roomFloorBorderGrid;
+        // FinalScenario_MainMaterial.pitLayoutGrid = MinesDungeonPrefab.roomMaterialDefinitions[0].pitLayoutGrid;
+        // FinalScenario_MainMaterial.pitBorderFlatGrid = MinesDungeonPrefab.roomMaterialDefinitions[0].pitBorderFlatGrid;
 
         DungeonTileStampData m_FloorNameStampData = ScriptableObject.CreateInstance<DungeonTileStampData>();
         m_FloorNameStampData.name = "ENV_FloorName_STAMP_DATA";
@@ -150,16 +157,20 @@ public class GauntletDungeon
             edgeDecorationTiles = null
         };
         dungeon.tileIndices.dungeonCollection.name = "ENV_FloorName_Collection";
-        dungeon.roomMaterialDefinitions = new DungeonMaterial[] {
-            FinalScenario_MainMaterial,
-            FinalScenario_MainMaterial,
-            FinalScenario_MainMaterial,
-            FinalScenario_MainMaterial,
-            FinalScenario_MainMaterial,
-            FinalScenario_MainMaterial,
-            FinalScenario_MainMaterial
-        };
+
+        // NOTE: this breaks pits...for now
+        // dungeon.roomMaterialDefinitions = new DungeonMaterial[] {
+        //     FinalScenario_MainMaterial,
+        //     FinalScenario_MainMaterial,
+        //     FinalScenario_MainMaterial,
+        //     FinalScenario_MainMaterial,
+        //     FinalScenario_MainMaterial,
+        //     FinalScenario_MainMaterial,
+        //     FinalScenario_MainMaterial
+        // };
+        dungeon.roomMaterialDefinitions = AbbeyDungeonPrefab.roomMaterialDefinitions;
         dungeon.dungeonWingDefinitions = new DungeonWingDefinition[0];
+        dungeon.decoSettings = AbbeyDungeonPrefab.decoSettings;
 
         //This section can be used to take parts from other floors and use them as our own.
         //we can make the running dust from one floor our own, the tables from another our own,
