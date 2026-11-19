@@ -2,6 +2,14 @@ namespace CwaffingTheGungy;
 
 public static class CwaffShaders
 {
+    /* How to make a truly unlit shader in Shader Forge:
+      - make sure final desired color is connected to `Emission` main output node and nothing is connected to `Custom Lighting`
+      - make sure texture alpha is connected to `Opacity` and nothing is connected to `Opacity Clip`
+      - make sure blend mode is `Alpha Blended` (NOT premultiplied)
+      - make sure face culling is double-sided (or flipped gun sprites will break)
+      - make sure Auto Sort is on and the Order resolves to `Transparent (3000)` and Write to Depth Buffer is unchecked
+    */
+
     public static Shader PlayerShader = null;
     public static Shader UberEmissiveShader = null;
 
