@@ -1,0 +1,210 @@
+namespace CwaffingTheGungy;
+
+public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
+{
+    private static Material _ScreenTransitionMaterial = null;
+    private static bool _InteractedWithAnyPedestals = false;
+
+    public string targetRoom;
+    public int index;
+
+    private RoomHandler _room;
+    private SpeculativeRigidbody _body;
+    private tk2dSprite _sprite;
+    private tk2dSprite _gunSprite;
+    private tk2dSprite _conduitSprite;
+    private Vector2 _baseContentsPosition;
+    private bool _isInMainHub;
+    private GauntletPathData _gpd;
+    private GauntletPedestal _pairedPedestal;
+
+    private void Start()
+    {
+      const float _BASE_SCALE = 0.1f;
+
+      // reset for new floor
+      _InteractedWithAnyPedestals = false;
+
+      this._body = base.gameObject.GetComponent<SpeculativeRigidbody>();
+      this._sprite = base.gameObject.GetComponent<tk2dSprite>();
+      this._baseContentsPosition = this._sprite.WorldTopCenter.Quantize(C.PIXEL_SIZE);
+      this._room = this._baseContentsPosition.GetAbsoluteRoom();
+
+      this._isInMainHub = !this.targetRoom.Contains("hub");
+
+      this._gpd = GauntletPathData.Data[this.index];
+
+      this._gunSprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName("gun_ferocity"));
+      this._gunSprite.gameObject.transform.position = this._baseContentsPosition;
+      this._gunSprite.gameObject.transform.parent = base.transform;
+      this._gunSprite.HeightOffGround = 8f;
+      this.ActivateConduit(!this._isInMainHub);
+
+      if (this._isInMainHub)
+      {
+        const float CENTER_OFFSET = 2.0f;
+        this._conduitSprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName("conduit"));
+        this._conduitSprite.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
+        Vector2 startPos = this._room.area.Center;
+        Vector2 endPos = this._sprite.WorldCenter;
+        Vector2 delta = endPos - startPos;
+        float angle = delta.ToAngle();
+        startPos += angle.ToVector(CENTER_OFFSET);
+        float scale = (delta.magnitude - CENTER_OFFSET) / 16.0f;
+        this._conduitSprite.transform.eulerAngles = new(0.0f, 0.0f, angle);
+        this._conduitSprite.transform.localScale = new(scale, scale, 1.0f);
+        this._conduitSprite.PlaceAtRotatedPositionByAnchor(startPos, Anchor.MiddleLeft);
+        this._conduitSprite.usesOverrideMaterial = true;
+        Color emissiveColor = this._gpd.conduitColor;
+        Color baseColor = new Color(_BASE_SCALE * emissiveColor.r, _BASE_SCALE * emissiveColor.g, _BASE_SCALE * emissiveColor.b);
+        Material mat = this._conduitSprite.renderer.material;
+        mat.shader = CwaffShaders.ConduitShader;
+        mat.SetTexture("_NoiseTex", CwaffShaders.NoiseTexture);
+        mat.SetColor("_EmissiveColor", emissiveColor);
+        mat.SetColor("_BaseColor", baseColor);
+        mat.SetFloat("_AmpStrength", 25.0f);
+        mat.SetFloat("_TimeOffset", this.index * 0.1f);
+        mat.SetFloat("_EmissionStrength", 0.0f);
+      }
+
+      List<GauntletPedestal> unpairedPedestals = GauntletChallengeController.Instance._unpairedPedestals;
+      if (unpairedPedestals.Find(p => p.index == this.index) is GauntletPedestal match)
+      {
+        this._pairedPedestal = match;
+        match._pairedPedestal = this;
+        unpairedPedestals.Remove(match);
+      }
+      else
+        unpairedPedestals.Add(this);
+    }
+
+    private void ActivateConduit(bool visible)
+    {
+      this._gunSprite.SetUpConduitGunShaders(visible,
+        accentColor: GauntletPathData.Data[(int)GauntletPath.FEROCITY].color, conduitColor: this._gpd.conduitColor, timeOffset: this.index * 0.1f);
+      if (visible)
+      {
+        this._gunSprite.IsPerpendicular = true;
+        SpriteOutlineManager.AddOutlineToSprite(this._gunSprite, Color.black, zOffset: 0.1f);
+      }
+      if (visible && this._conduitSprite)
+      {
+        Material mat = this._conduitSprite.renderer.material;
+        mat.SetFloat("_EmissionStrength", 10.0f);
+      }
+    }
+
+    private void MarkPathCompleted()
+    {
+      this.ActivateConduit(true);
+      this._room.DeregisterInteractable(this);
+    }
+
+    private void Update()
+    {
+      float y = (0.125f * Mathf.Sin(4.0f * BraveTime.ScaledTimeSinceStartup)).Quantize(C.PIXEL_SIZE);
+      this._gunSprite.PlaceAtPositionByAnchor(this._baseContentsPosition + new Vector2(0.0f, y), Anchor.LowerCenter);
+      this._gunSprite.m_transform.position = this._gunSprite.m_transform.position.Quantize(C.PIXEL_SIZE);
+      this._gunSprite.UpdateZDepth();
+    }
+
+    private static void StartMusic()
+    {
+      GameManager.Instance.DungeonMusicController.LoopMusic(musicName: "gauntlet_music",
+        loopPoint: 155970, rewindAmount: (155970 - 5570));
+    }
+
+    public void Interact(PlayerController interactor)
+    {
+      foreach (RoomHandler room in GameManager.Instance.Dungeon.data.rooms)
+      {
+        if (room.GetRoomName() != this.targetRoom)
+          continue;
+        if (!this._isInMainHub && this._pairedPedestal)
+          this._pairedPedestal.MarkPathCompleted();
+        interactor.StartCoroutine(DoFancyWarp(interactor, room.area.Center + new Vector2(-0.75f, 0.0f)));
+        return;
+      }
+      Lazy.DebugConsoleLog($"could not find warp target");
+    }
+
+    private IEnumerator DoFancyWarp(PlayerController interactor, Vector2 destination)
+    {
+      const float WARP_TIME = 0.85f;
+
+      GauntletChallengeController.Instance.EndChallenge();
+
+      interactor.SetInputOverride("gauntlet_warp");
+      if (!_ScreenTransitionMaterial)
+        _ScreenTransitionMaterial = new Material(CwaffShaders.ScreenWiggleShader);
+      if (Pixelator.HasInstance)
+          Pixelator.Instance.RegisterAdditionalRenderPass(_ScreenTransitionMaterial);
+      _ScreenTransitionMaterial.SetFloat("_Speed", 100.0f);
+      _ScreenTransitionMaterial.SetFloat("_Tearing", 0.0f);
+      _ScreenTransitionMaterial.SetFloat("_Distortion", 0.0f);
+      interactor.gameObject.Play("gauntlet_warp_sound");
+
+      bool didWarp = false;
+      for (float elapsed = 0f; elapsed < WARP_TIME; elapsed += BraveTime.DeltaTime)
+      {
+          float percentDone = elapsed / WARP_TIME;
+          if (percentDone < 0.5f)
+          {
+            percentDone *= 2f;
+          }
+          else
+          {
+            if (!didWarp)
+            {
+              didWarp = true;
+              interactor.WarpToPoint(destination);
+              if (!_InteractedWithAnyPedestals)
+              {
+                StartMusic();
+                _InteractedWithAnyPedestals = true;
+              }
+            }
+            percentDone *= (1f - percentDone) * 2f;
+          }
+          float ease = Ease.InOutQuad(percentDone);
+          _ScreenTransitionMaterial.SetFloat("_Amplitude", 0.5f * ease);
+          yield return null;
+      }
+      if (Pixelator.HasInstance)
+          Pixelator.Instance.DeregisterAdditionalRenderPass(_ScreenTransitionMaterial);
+      interactor.ClearInputOverride("gauntlet_warp");
+
+      if (this._isInMainHub)
+      {
+        GauntletChallengeController.Instance.BeginChallenge(this._gpd.path);
+        FloorToolbox.ShowCustomLevelName($"Path of {this._gpd.pathName}", this._gpd.pathSubtitle);
+      }
+      yield break;
+    }
+
+    public void OnEnteredRange(PlayerController interactor)
+    {
+      SpriteOutlineManager.AddOutlineToSprite(this._sprite, Color.white, 1f);
+      this._sprite.UpdateZDepth();
+    }
+
+    public void OnExitRange(PlayerController interactor)
+    {
+      SpriteOutlineManager.AddOutlineToSprite(this._sprite, Color.black, 1f);
+    }
+
+    public string GetAnimationState(PlayerController interactor, out bool shouldBeFlipped)
+    {
+      shouldBeFlipped = false;
+      return string.Empty;
+    }
+
+    public float GetDistanceToPoint(Vector2 point)
+    {
+      if (!this._body)
+        return 999f;
+      return Vector2.Distance(point, point.ClosestPointOnCollider(this._body.PrimaryPixelCollider));
+    }
+
+    public float GetOverrideMaxDistance() => 2f;
+}

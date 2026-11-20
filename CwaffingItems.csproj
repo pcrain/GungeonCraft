@@ -284,6 +284,14 @@
     <Compile Include="src\Cwaff-Guns\Uppskeruvel.cs"/>
     <Compile Include="src\Cwaff-Guns\Alyx.cs"/>
     <Compile Include="src\Cwaff-Guns\Telefragger.cs"/>
+    <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletPatches.cs"/>
+    <Compile Include="src\Cwaff-Flows\GauntletClasses\EnemyProjectileTemerifier.cs"/>
+    <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletPath.cs"/>
+    <Compile Include="src\Cwaff-Flows\GauntletClasses\DextrousShadow.cs"/>
+    <Compile Include="src\Cwaff-Flows\GauntletClasses\DuplicitousEnemy.cs"/>
+    <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletHelpers.cs"/>
+    <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletPedestal.cs"/>
+    <Compile Include="src\Cwaff-Flows\GauntletClasses\AlacritousEnemy.cs"/>
     <Compile Include="src\Cwaff-Flows\CwaffDungeons.cs"/>
     <Compile Include="src\Cwaff-Flows\FloorToolbox.cs"/>
     <Compile Include="src\Cwaff-Flows\OneOffDebugDungeonFlow.cs"/>
@@ -351,6 +359,7 @@
     <EmbeddedResource Include="Resources\Rooms\gauntlet_duplicity_004.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_duplicity_001.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\shuffle_puzzle.newroom"/>
+    <EmbeddedResource Include="Resources\Rooms\gauntlet_duplicity_005.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\floor_puzzle.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_duplicity_002.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\barter.newroom"/>

@@ -1,0 +1,362 @@
+namespace CwaffingTheGungy;
+
+[HarmonyPatch]
+internal static class GauntletPatches
+{
+  private static bool _ProcessingDuplicitousCopy = false;
+  private static bool _HandlingProjectileDamage = false;
+
+  [HarmonyPatch(typeof(AIActor), nameof(AIActor.OnEngaged))]
+  [HarmonyPrefix]
+  private static void AIActorOnEngagedPrefix(AIActor __instance, bool isReinforcement, ref bool __state)
+  {
+    // __state indicates the enemy should not be duplicated
+    __state = __instance.m_hasBeenEngaged;
+  }
+
+  private static void FerocifyBehavior(AttackBehaviorBase behavior)
+  {
+    if (behavior is AttackBehaviorGroup agb)
+    {
+      foreach (var agi in agb.AttackBehaviors)
+        FerocifyBehavior(agi.Behavior);
+      return;
+    }
+    if (behavior is not BasicAttackBehavior bab)
+      return;
+    bab.AttackCooldown = 0.0f;
+    bab.Cooldown = 0.0f;
+    bab.CooldownVariance = 0.0f;
+    bab.GroupCooldown = 0.0f;
+    bab.GlobalCooldown = 0.0f;
+    bab.InitialCooldown = 0.0f;
+    bab.InitialCooldownVariance = 0.0f;
+    bab.m_cooldownTimer = 0.0f;
+    bab.m_ignoreGlobalCooldown = true;
+  }
+
+  [HarmonyPatch(typeof(AIActor), nameof(AIActor.OnEngaged))]
+  [HarmonyPostfix]
+  private static void AIActorOnEngagedPostfix(AIActor __instance, bool isReinforcement, ref bool __state)
+  {
+    if (GauntletChallengeController.ActiveChallenge == GauntletPath.NONE)
+      return;
+    if (__instance.healthHaver is not HealthHaver hh || hh.IsBoss || hh.IsSubboss)
+      return; // don't affect bosses
+    __instance.ApplyGauntletShader(GauntletChallengeController.ActiveChallenge);
+    switch (GauntletChallengeController.ActiveChallenge)
+    {
+      case GauntletPath.FEROCITY:
+      {
+        if (__instance.knockbackDoer is KnockbackDoer kb)
+          kb.SetImmobile(true, "ferocity");
+        if (__instance.behaviorSpeculator is BehaviorSpeculator bs)
+        {
+          bs.ImmuneToStun = true;
+          bs.AttackCooldown = 0.0f;
+          bs.GlobalCooldown = 0.0f;
+          foreach (AttackBehaviorBase behavior in bs.AttackBehaviors)
+            FerocifyBehavior(behavior);
+        }
+        if (__instance.aiAnimator is AIAnimator anim)
+        {
+          anim.SuppressHitStates = true;
+          anim.HitReactChance = 0.0f;
+        }
+        __instance.ImmuneToAllEffects = true;
+        hh.flashesOnDamage = false;
+        break;
+      }
+      case GauntletPath.DUPLICITY:
+      {
+        if (__state || _ProcessingDuplicitousCopy || __instance.gameObject.GetComponent<DuplicitousEnemy>())
+          return; // was already engaged or was already a duplicate
+        GameManager.Instance.StartCoroutine(BecomeDuplicitous(__instance));
+        break;
+      }
+      case GauntletPath.ALACRITY:
+      {
+        __instance.LocalTimeScale *= 2.0f;
+        __instance.gameObject.AddComponent<AlacritousEnemy>().Setup();
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  /// <summary>Make projectiles undodgeable</summary>
+  [HarmonyPatch(typeof(Projectile), nameof(Projectile.OnPreCollision))]
+  [HarmonyILManipulator]
+  private static void ProjectileOnPreCollisionPatchIL(ILContext il)
+  {
+      ILCursor cursor = new ILCursor(il);
+      for (int i = 0; i < 2; ++i) // we want the second instance
+        if (!cursor.TryGotoNext(MoveType.After,
+          instr => instr.MatchCallvirt<tk2dSpriteAnimator>(nameof(tk2dSpriteAnimator.QueryInvulnerabilityFrame))
+          ))
+            return;
+
+      cursor.Emit(OpCodes.Ldarg_3);
+      cursor.CallPrivate(typeof(GauntletPatches), nameof(CheckUndodgeableProjectile));
+  }
+
+  [HarmonyPatch(typeof(Projectile), nameof(Projectile.HandleDamage))]
+  [HarmonyPrefix]
+  private static void ProjectileHandleDamagePrefix(Projectile __instance)
+  {
+      _HandlingProjectileDamage = true;
+  }
+
+  [HarmonyPatch(typeof(Projectile), nameof(Projectile.HandleDamage))]
+  [HarmonyPostfix]
+  private static void ProjectileHandleDamagePostfix(Projectile __instance)
+  {
+      _HandlingProjectileDamage = false;
+  }
+
+  /// <summary>Make projectiles undodgeable</summary>
+  [HarmonyPatch(typeof(tk2dSpriteAnimator), nameof(tk2dSpriteAnimator.QueryInvulnerabilityFrame))]
+  [HarmonyPostfix]
+  private static void tk2dSpriteAnimatorQueryInvulnerabilityFramePatchIL(tk2dSpriteAnimator __instance, ref bool __result)
+  {
+    if (__result && _HandlingProjectileDamage && GauntletChallengeController.ActiveChallenge == GauntletPath.TEMERITY
+      && __instance.gameObject.transform.parent is Transform t && t.gameObject.GetComponent<PlayerController>())
+    {
+      __result = false;
+    }
+  }
+
+  [HarmonyPatch(typeof(SilencerInstance), nameof(SilencerInstance.DestroyBulletsInRange))]
+  [HarmonyPrefix]
+  private static bool DestroyBulletsInRangePrefix()
+  {
+      if (GauntletChallengeController.ActiveChallenge == GauntletPath.TEMERITY)
+        return false; // blanks don't work
+      return true;
+  }
+
+  [HarmonyPatch(typeof(SilencerInstance), nameof(SilencerInstance.TriggerSilencer))]
+  [HarmonyPrefix]
+  private static void TriggerSilencerPrefix(SilencerInstance __instance, ref float maxRadius)
+  {
+      if (GauntletChallengeController.ActiveChallenge == GauntletPath.TEMERITY && maxRadius > 10f)
+        maxRadius = 10f; // a maxRadius of 10 or less doesn't destroy projectiles immediately, only via DestroyBulletsInRange
+  }
+
+  private static bool CheckUndodgeableProjectile(bool skipCollision, SpeculativeRigidbody body)
+  {
+    if (GauntletChallengeController.ActiveChallenge == GauntletPath.TEMERITY && body.gameActor is PlayerController)
+      return false;
+    return skipCollision;
+  }
+
+  private static IEnumerator BecomeDuplicitous(AIActor actor)
+  {
+    const int NUM_COPIES = 2;
+
+    RoomHandler room = actor.ParentRoom;
+    if (room == null)
+    {
+      Lazy.DebugConsoleLog($"tried to duplicate in invalid room!");
+      yield break;
+    }
+
+    while (actor.State != AIActor.ActorState.Normal)
+      yield return null;
+
+    _ProcessingDuplicitousCopy = true;
+    for (int i = 0; i < NUM_COPIES; ++i)
+    {
+      IntVector2 bestSpawnLocation = room.GetRandomVisibleClearSpot(2, 2);
+      AIActor clone = AIActor.Spawn(
+          prefabActor     : EnemyDatabase.GetOrLoadByGuid(actor.EnemyGuid),
+          position        : bestSpawnLocation,
+          source          : room,
+          correctForWalls : true, //NOTE: could possibly be false, Chain Gunners don't have good offsets when spawned like this
+          awakenAnimType  : AIActor.AwakenAnimationType.Spawn
+          );
+      if (!clone)
+        continue;
+
+      // REFACTOR: a lot of this was stripped from Replicant.Create() and should probably be reunified
+      clone.PreventBlackPhantom = true;
+      clone.gameObject.AddComponent<DuplicitousEnemy>().Setup(actor);
+      clone.SkipOnEngaged();
+      clone.SpawnInInstantly();
+      if (GameManager.Instance.PrimaryPlayer is PlayerController p1 && p1.specRigidbody)
+          clone.specRigidbody.RegisterSpecificCollisionException(p1.specRigidbody);
+      if (GameManager.Instance.CurrentGameType == GameManager.GameType.COOP_2_PLAYER)
+          if (GameManager.Instance.SecondaryPlayer is PlayerController p2 && p2.specRigidbody)
+              clone.specRigidbody.RegisterSpecificCollisionException(p2.specRigidbody);
+      clone.specRigidbody.CollideWithOthers = false;
+      clone.specRigidbody.Initialize();
+      if (clone.healthHaver)
+      {
+        clone.healthHaver.SetHealthMaximum(999999f);
+        clone.healthHaver.FullHeal();
+        clone.healthHaver.vulnerable = false;
+      }
+
+      clone.ApplyGauntletShader(GauntletPath.DUPLICITY);
+      actor.sprite.DuplicitousAfterImageTrail(actor.sprite.WorldBottomCenter, clone.sprite.WorldBottomCenter, optionalPalette: actor.optionalPalette);
+    }
+
+    _ProcessingDuplicitousCopy = false;
+    yield break;
+  }
+
+  /// <summary>Prevent duplicitous enemies' beams from hitting the player</summary>
+  [HarmonyPatch(typeof(AIBeamShooter), nameof(AIBeamShooter.LateUpdate))]
+  internal static class AIBeamShooterLateUpdatePatch
+  {
+      private static void Postfix(AIBeamShooter __instance)
+      {
+        if (__instance.m_laserBeam && GauntletChallengeController.ActiveChallenge == GauntletPath.DUPLICITY && __instance.m_laserBeam.HitsPlayers)
+          if (__instance.gameObject.GetComponent<DuplicitousEnemy>())
+            __instance.m_laserBeam.HitsPlayers = false;
+      }
+  }
+}
+
+/// <summary>Adjusting the spacing between paths in the Gauntlet</summary>
+[HarmonyPatch(typeof(LoopFlowBuilder), nameof(LoopFlowBuilder.AttachWarpCanvasToLayout), MethodType.Enumerator)]
+internal static class LoopFlowBuilderAttachWarpCanvasToLayoutPatch
+{
+    [HarmonyILManipulator]
+    private static void OnSpewContentsOntoGroundIL(ILContext il, MethodBase original)
+    {
+        ILCursor cursor = new ILCursor(il);
+        Type ot = original.DeclaringType;
+        if (!cursor.TryGotoNext(MoveType.Before, instr => instr.MatchStfld(ot, ot.GetEnumeratorFieldName("canvasDistanceApart"))))
+            return;
+        cursor.Emit(OpCodes.Ldarg_0); // LoopFlowBuilder IEnumerator class
+        cursor.Emit(OpCodes.Ldfld, original.DeclaringType.GetEnumeratorField("$this")); // load actual "$this" field / LoopFlowBuilder itself
+        cursor.CallPrivate(typeof(LoopFlowBuilderAttachWarpCanvasToLayoutPatch), nameof(AdjustSpacing));
+    }
+
+    private static int AdjustSpacing(int originalSpacing, LoopFlowBuilder builder)
+    {
+      const int GAUNTLET_PATH_SPACING = 30;
+      if (builder.IsBuildingGauntlet())
+        return originalSpacing + GAUNTLET_PATH_SPACING; // space the individual paths far apart on the gauntlet floor
+      return originalSpacing;
+    }
+}
+
+/// <summary>Disable the minimap in the Gauntlet</summary>
+[HarmonyPatch(typeof(Minimap), nameof(Minimap.MinimapMode), MethodType.Getter)]
+internal static class MinimapMinimapModePatch
+{
+    private static void Postfix(Minimap __instance, ref Minimap.MinimapDisplayMode __result)
+    {
+        if (GameManager.Instance.IsInGauntlet())
+          __result = Minimap.MinimapDisplayMode.NEVER; // completely prevent the minimap from displaying in the gauntlet
+    }
+}
+
+/// <summary>Don't show stuff on the main map in the Gauntlet</summary>
+[HarmonyPatch(typeof(Minimap), nameof(Minimap.ToggleMinimap))]
+internal static class MinimapToggleMinimapPatch
+{
+    private static void Postfix(Minimap __instance)
+    {
+        if (GameManager.Instance.IsInGauntlet())
+          __instance.cameraRef.cullingMask = 0; // don't show anything on the main map in the gauntlet
+    }
+}
+
+/// <summary>Prevent the Gauntlet from randomly replacing enemies in rooms.</summary>
+[HarmonyPatch(typeof(Dungeon), nameof(Dungeon.HandleAGDInjection))]
+internal static class DungeonHandleAGDInjectionPatch
+{
+    private static bool Prefix(Dungeon __instance)
+    {
+        return !GameManager.Instance.IsInGauntlet();
+    }
+}
+
+/// <summary>Prevent the Rat from stealing items in the Gauntlet</summary>
+[HarmonyPatch(typeof(PickupObject), nameof(PickupObject.ShouldBeTakenByRat))]
+internal static class PickupObjectShouldBeTakenByRatPatch
+{
+    private static void Postfix(PickupObject __instance, Vector2 point, ref bool __result)
+    {
+      if (__result && GameManager.Instance.IsInGauntlet())
+        __result = false;
+    }
+}
+
+/// <summary>Disable procedural teleporter generation in the Gauntlet</summary>
+[HarmonyPatch(typeof(DungeonData), nameof(DungeonData.AddProceduralTeleporters))]
+internal static class DungeonDataAddProceduralTeleportersPatch
+{
+    private static bool Prefix(DungeonData __instance)
+    {
+        return !GameManager.Instance.IsInGauntlet();
+    }
+}
+
+// BUG: the barter shop and Don's other pizza shop both apparently attempt to be injected on this floor...I should probably remove them from this tileset
+/// <summary>Prevent any procedural room injections from happening in the Gauntlet</summary>
+[HarmonyPatch(typeof(LoopFlowBuilder), nameof(LoopFlowBuilder.HandleNodeInjection), typeof(BuilderFlowNode), typeof(RuntimeInjectionMetadata), typeof(RuntimeInjectionFlags), typeof(FlowCompositeMetastructure))]
+internal static class LoopFlowBuilderHandleNodeInjectionPatch1
+{
+    private static bool Prefix(LoopFlowBuilder __instance, BuilderFlowNode root, RuntimeInjectionMetadata sourceMetadata, RuntimeInjectionFlags injectionFlags, FlowCompositeMetastructure metastructure)
+    {
+        if (!__instance.IsBuildingGauntlet())
+          return true;
+        // if ((sourceMetadata.injectionData?.InjectionData?.Count ?? -1) < 1)
+        //   return false;
+        // UnityEngine.Debug.LogWarning($"injectifying a count {sourceMetadata.injectionData.InjectionData.Count} from {sourceMetadata.injectionData.name ?? "unnamed"}");
+        // Lazy.DebugConsoleLog($"injectifying a count {sourceMetadata.injectionData.InjectionData.Count} from {sourceMetadata.injectionData.name ?? "unnamed"}");
+        return false;
+    }
+}
+
+/// <summary>Prevent any procedural room injections from happening in the Gauntlet</summary>
+[HarmonyPatch(typeof(LoopFlowBuilder), nameof(LoopFlowBuilder.HandleNodeInjection), typeof(BuilderFlowNode), typeof(List<ProceduralFlowModifierData>), typeof(RuntimeInjectionFlags), typeof(FlowCompositeMetastructure))]
+internal static class LoopFlowBuilderHandleNodeInjectionPatch2
+{
+    private static bool Prefix(LoopFlowBuilder __instance, BuilderFlowNode root, List<ProceduralFlowModifierData> flowInjectionData, RuntimeInjectionFlags injectionFlags, FlowCompositeMetastructure metastructure)
+    {
+        if (!__instance.IsBuildingGauntlet())
+          return true;
+        // if ((flowInjectionData?.Count ?? -1) < 1)
+        //   return false;
+        // UnityEngine.Debug.LogWarning($"injectifying b count {flowInjectionData.Count} from {flowInjectionData[0].annotation}");
+        // Lazy.DebugConsoleLog($"injectifying b count {flowInjectionData.Count} from {flowInjectionData[0].annotation}");
+        return false;
+    }
+}
+
+/// <summary>Prevent enemies from dropping casings in the Gauntlet</summary>
+[HarmonyPatch(typeof(AIActor), nameof(AIActor.HandleLootPinata))]
+internal static class AIActorHandleLootPinataPatch
+{
+    private static bool Prefix(AIActor __instance)
+    {
+        return !GameManager.Instance.IsInGauntlet();
+    }
+}
+
+/// <summary>Prevent room clear rewards from spawning in the Gauntlet</summary>
+[HarmonyPatch(typeof(RoomHandler), nameof(RoomHandler.HandleRoomClearReward))]
+internal static class RoomHandlerHandleRoomClearRewardPatch
+{
+    private static bool Prefix(RoomHandler __instance)
+    {
+        return !GameManager.Instance.IsInGauntlet();
+    }
+}
+
+/// <summary>Destroy other Gauntlet reward pedestals when one has been selected</summary>
+[HarmonyPatch(typeof(RewardPedestal), nameof(RewardPedestal.Interact))]
+internal static class RewardPedestalInteractPatch
+{
+    private static void Prefix(RewardPedestal __instance, PlayerController player)
+    {
+        if (!__instance.pickedUp && __instance.gameObject.GetComponent<YouMayChooseOnlyOne>() is YouMayChooseOnlyOne ymcoo)
+          ymcoo.OneHasBeenChosen();
+    }
+}
