@@ -35,7 +35,9 @@ public class AlacritousEnemy : MonoBehaviour
     RoomHandler room = oldPosition.GetAbsoluteRoom();
     if (room == null)
       return; // shouldn't happen, but you never know
-    Vector2 playerPos = GameManager.Instance.BestActivePlayer.CenterPosition;
+    if (GameManager.Instance.BestActivePlayer is not PlayerController player)
+      return;
+    Vector2 playerPos = player.CenterPosition;
     Vector2 spritePosition = sprite.WorldBottomCenter;
     Vector2 newPosition = oldPosition;
     for (int i = 0; i < 5; ++i)

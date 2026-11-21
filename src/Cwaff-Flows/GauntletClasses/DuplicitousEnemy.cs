@@ -26,7 +26,9 @@ public class DuplicitousEnemy : MonoBehaviour
   {
     if (!this._setup)
       return;
-    if (GameManager.Instance.BestActivePlayer.IsInCombat && this._original.healthHaver && this._original.healthHaver.IsAlive)
+    if (GameManager.Instance.BestActivePlayer is not PlayerController player)
+      return;
+    if (player.IsInCombat && this._original.healthHaver && this._original.healthHaver.IsAlive)
       return;
     if (this._enemy.sprite)
       this._enemy.sprite.DuplicateInWorldAsMesh(optionalPalette: this._enemy.optionalPalette).Dissipate(time: 1.5f, amplitudeEnd: 5f, progressive: true);

@@ -9,9 +9,9 @@ namespace CwaffingTheGungy;
 
     - add ability to take a gun from the main room to end gauntlet early, or continue along another path
     - design all the challenge rooms
-    - design all the guns
     - design loot pools for challenge paths
     - figure out how to enter the gauntlet
+    - design all the guns
 */
 
 public class GauntletChallengeController : MonoBehaviour
