@@ -101,6 +101,24 @@ internal static class GauntletPatches
       cursor.CallPrivate(typeof(GauntletPatches), nameof(CheckUndodgeableProjectile));
   }
 
+  /// <summary>Make beams undodgeable</summary>
+  /// <summary>Deactivate particles systems when the projectile transform is no longer active</summary>
+  [HarmonyPatch(typeof(BasicBeamController), nameof(BasicBeamController.HandleBeamFrame))]
+  [HarmonyILManipulator]
+  private static void BasicBeamControllerHandleBeamFramePatchIL(ILContext il)
+  {
+      ILCursor cursor = new ILCursor(il);
+      if (!cursor.TryGotoNext(MoveType.After,
+        instr => instr.MatchStloc(71),
+        instr => instr.MatchLdloc(71),
+        instr => instr.MatchCall<UnityEngine.Object>("op_Implicit")
+        ))
+        return;
+
+      cursor.Emit(OpCodes.Ldloc, 71); // PlayerController
+      cursor.CallPrivate(typeof(GauntletPatches), nameof(CheckUndodgeableBeam));
+  }
+
   [HarmonyPatch(typeof(Projectile), nameof(Projectile.HandleDamage))]
   [HarmonyPrefix]
   private static void ProjectileHandleDamagePrefix(Projectile __instance)
@@ -111,6 +129,20 @@ internal static class GauntletPatches
   [HarmonyPatch(typeof(Projectile), nameof(Projectile.HandleDamage))]
   [HarmonyPostfix]
   private static void ProjectileHandleDamagePostfix(Projectile __instance)
+  {
+      _HandlingProjectileDamage = false;
+  }
+
+  [HarmonyPatch(typeof(BasicBeamController), nameof(BasicBeamController.FrameUpdate))]
+  [HarmonyPrefix]
+  private static void BasicBeamControllerFrameUpdatePrefix(BasicBeamController __instance)
+  {
+      _HandlingProjectileDamage = true;
+  }
+
+  [HarmonyPatch(typeof(BasicBeamController), nameof(BasicBeamController.FrameUpdate))]
+  [HarmonyPostfix]
+  private static void BasicBeamControllerFrameUpdatePostfix(BasicBeamController __instance)
   {
       _HandlingProjectileDamage = false;
   }
@@ -147,6 +179,13 @@ internal static class GauntletPatches
   private static bool CheckUndodgeableProjectile(bool skipCollision, SpeculativeRigidbody body)
   {
     if (GauntletChallengeController.ActiveChallenge == GauntletPath.TEMERITY && body.gameActor is PlayerController)
+      return false;
+    return skipCollision;
+  }
+
+  private static bool CheckUndodgeableBeam(bool skipCollision, PlayerController player)
+  {
+    if (GauntletChallengeController.ActiveChallenge == GauntletPath.TEMERITY && player)
       return false;
     return skipCollision;
   }
