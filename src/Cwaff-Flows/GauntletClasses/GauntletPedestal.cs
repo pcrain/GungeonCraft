@@ -2,6 +2,9 @@ namespace CwaffingTheGungy;
 
 public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
 {
+    private const float _BASE_SCALE = 0.1f;
+    private const float _PEDESTAL_FUDGE_OFFSET = 2f / 16f;
+
     private static Material _ScreenTransitionMaterial = null;
     private static bool _InteractedWithAnyPedestals = false;
 
@@ -20,8 +23,6 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
 
     private void Start()
     {
-      const float _BASE_SCALE = 0.1f;
-
       // reset for new floor
       _InteractedWithAnyPedestals = false;
 
@@ -41,31 +42,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       this.ActivateConduit(!this._isInMainHub);
 
       if (this._isInMainHub)
-      {
-        const float CENTER_OFFSET = 2.0f;
-        this._conduitSprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName("conduit"));
-        this._conduitSprite.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
-        Vector2 startPos = this._room.area.Center;
-        Vector2 endPos = this._sprite.WorldCenter;
-        Vector2 delta = endPos - startPos;
-        float angle = delta.ToAngle();
-        startPos += angle.ToVector(CENTER_OFFSET);
-        float scale = (delta.magnitude - CENTER_OFFSET) / 16.0f;
-        this._conduitSprite.transform.eulerAngles = new(0.0f, 0.0f, angle);
-        this._conduitSprite.transform.localScale = new(scale, scale, 1.0f);
-        this._conduitSprite.PlaceAtRotatedPositionByAnchor(startPos, Anchor.MiddleLeft);
-        this._conduitSprite.usesOverrideMaterial = true;
-        Color emissiveColor = this._gpd.conduitColor;
-        Color baseColor = new Color(_BASE_SCALE * emissiveColor.r, _BASE_SCALE * emissiveColor.g, _BASE_SCALE * emissiveColor.b);
-        Material mat = this._conduitSprite.renderer.material;
-        mat.shader = CwaffShaders.ConduitShader;
-        mat.SetTexture("_NoiseTex", CwaffShaders.NoiseTexture);
-        mat.SetColor("_EmissiveColor", emissiveColor);
-        mat.SetColor("_BaseColor", baseColor);
-        mat.SetFloat("_AmpStrength", 25.0f);
-        mat.SetFloat("_TimeOffset", this.index * 0.1f);
-        mat.SetFloat("_EmissionStrength", 0.0f);
-      }
+        SetUpMainHubPedestal();
 
       List<GauntletPedestal> unpairedPedestals = GauntletChallengeController.Instance._unpairedPedestals;
       if (unpairedPedestals.Find(p => p.index == this.index) is GauntletPedestal match)
@@ -76,6 +53,74 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       }
       else
         unpairedPedestals.Add(this);
+    }
+
+    private void SetUpMainHubPedestal()
+    {
+      const float CENTER_OFFSET = 2.0f;
+      this._conduitSprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName("conduit"));
+      this._conduitSprite.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
+      Vector2 startPos = this._room.area.Center;
+      Vector2 endPos = this._sprite.WorldCenter;
+      Vector2 delta = endPos - startPos;
+      float angle = delta.ToAngle();
+      startPos += angle.ToVector(CENTER_OFFSET);
+      float scale = (delta.magnitude - CENTER_OFFSET) / 16.0f;
+      this._conduitSprite.transform.eulerAngles = new(0.0f, 0.0f, angle);
+      this._conduitSprite.transform.localScale = new(scale, scale, 1.0f);
+      this._conduitSprite.PlaceAtRotatedPositionByAnchor(startPos, Anchor.MiddleLeft);
+      this._conduitSprite.usesOverrideMaterial = true;
+      Color emissiveColor = this._gpd.conduitColor;
+      Color baseColor = new Color(_BASE_SCALE * emissiveColor.r, _BASE_SCALE * emissiveColor.g, _BASE_SCALE * emissiveColor.b);
+      Material mat = this._conduitSprite.renderer.material;
+      mat.shader = CwaffShaders.ConduitShader;
+      mat.SetTexture("_NoiseTex", CwaffShaders.NoiseTexture);
+      mat.SetColor("_EmissiveColor", emissiveColor);
+      mat.SetColor("_BaseColor", baseColor);
+      mat.SetFloat("_AmpStrength", 25.0f);
+      mat.SetFloat("_TimeOffset", this.index * 0.1f);
+      mat.SetFloat("_EmissionStrength", 0.0f);
+    }
+
+    private void SetUpRewardPedestal()
+    {
+      const float SPREAD = 180f;
+      const float BASE_DIR = 270f;
+      const float BASE_RADIUS = 8f;
+
+      int numPedestals = GauntletChallengeController.Instance.NumRewardChoicesForCurrentPath();
+      int slots = (numPedestals + 2);
+      float gap = SPREAD / (slots - 1);
+      float startAngle = -0.5f * SPREAD + gap;
+
+      Vector2 basePos = base.gameObject.transform.position.Quantize(0.0625f) + new Vector3(_PEDESTAL_FUDGE_OFFSET, 0, 0);
+      for (int i = 0; i < numPedestals; ++i)
+      {
+        Vector2 offset = (BASE_DIR + startAngle).ToVector(BASE_RADIUS).Quantize(0.0625f);
+        startAngle += gap;
+        GameObject rewardPedestalObject = UnityEngine.Object.Instantiate(
+          GameManager.Instance.Dungeon.sharedSettingsPrefab.ChestsForBosses.elements[0].rawGameObject,
+          // Alexandria.DungeonAPI.SetupExoticObjects.Golden_Boss_Pedestal,
+          basePos + offset, Quaternion.identity);
+        RewardPedestal rewardPedestal = rewardPedestalObject.GetComponent<RewardPedestal>();
+        rewardPedestal.m_room = this._room;
+        rewardPedestalObject.AddComponent<YouMayChooseOnlyOne>().Setup(this.index);
+        rewardPedestal.m_room.RegisterInteractable(rewardPedestal);
+        rewardPedestal.specRigidbody.enabled = true;
+
+        // rewardPedestal.DetermineContents(GameManager.Instance.PrimaryPlayer);
+        rewardPedestal.contents = Lazy.Pickup<Natascha>(); // TODO: use a proper loot table or pool or something here
+        GameObject displayObject = new GameObject("Display Sprite");
+        displayObject.transform.parent = rewardPedestal.spawnTransform;
+        tk2dBaseSprite displaySprite = rewardPedestal.m_itemDisplaySprite = tk2dSprite.AddComponent(displayObject, rewardPedestal.contents.sprite.Collection, rewardPedestal.contents.sprite.spriteId);
+        SpriteOutlineManager.AddOutlineToSprite(displaySprite, Color.black, 0.1f, 0.05f);
+        rewardPedestal.sprite.AttachRenderer(displaySprite);
+        displaySprite.HeightOffGround = 0.25f;
+        displaySprite.depthUsesTrimmedBounds = true;
+        displaySprite.PlaceAtPositionByAnchor(rewardPedestal.spawnTransform.position, tk2dBaseSprite.Anchor.LowerCenter);
+        displaySprite.transform.position = displaySprite.transform.position.Quantize(0.0625f);
+        rewardPedestal.sprite.UpdateZDepth();
+      }
     }
 
     private void ActivateConduit(bool visible)
@@ -177,6 +222,8 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       if (this._isInMainHub)
       {
         GauntletChallengeController.Instance.BeginChallenge(this._gpd.path);
+        if (this._pairedPedestal)
+          this._pairedPedestal.SetUpRewardPedestal();
         FloorToolbox.ShowCustomLevelName($"Path of {this._gpd.pathName}", this._gpd.pathSubtitle);
       }
       yield break;
@@ -207,4 +254,44 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     }
 
     public float GetOverrideMaxDistance() => 2f;
+}
+
+public class YouMayChooseOnlyOne : MonoBehaviour
+{
+  private static List<YouMayChooseOnlyOne> _Actives = new();
+  private static List<YouMayChooseOnlyOne> _Candidates = new();
+
+  private int index = -1;
+
+  public void Setup(int index)
+  {
+    this.index = index;
+    _Actives.Add(this);
+  }
+
+  public void OneHasBeenChosen()
+  {
+    _Candidates.Clear();
+    foreach (YouMayChooseOnlyOne ymcoo in _Actives)
+      if (ymcoo != this && ymcoo.index == this.index)
+        _Candidates.Add(ymcoo);
+    foreach (YouMayChooseOnlyOne ymcoo in _Candidates)
+    {
+      if (ymcoo.gameObject.GetComponent<RewardPedestal>() is RewardPedestal rw)
+      {
+        RoomHandler room = ymcoo.gameObject.transform.position.GetAbsoluteRoom();
+        room.DeregisterInteractable(rw);
+        if (rw.m_registeredIconRoom != null)
+          Minimap.Instance.DeregisterRoomIcon(rw.m_registeredIconRoom, rw.minimapIconInstance);
+      }
+      LootEngine.DoDefaultPurplePoof(ymcoo.gameObject.GetComponent<tk2dBaseSprite>().WorldCenter);
+      UnityEngine.Object.Destroy(ymcoo.gameObject);
+    }
+    _Candidates.Clear();
+  }
+
+  private void OnDestroy()
+  {
+    _Actives.Remove(this);
+  }
 }

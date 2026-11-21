@@ -5,18 +5,17 @@ namespace CwaffingTheGungy;
 */
 
 /* TODO:
+    - add proper loot pools to reward rooms
     - prevent enemies from dashing (alacrity) / projecting (duplicitiy) into walls
     - make temerity projectiles pierce invincibility (maybe)
     - prevent gun fairies, mimics, and wall mimics from spawning
+    - better VFX for reward pedestals appearing / disappearing
+    - add pulsing lights to gauntlet hub for each cleared path
 
-    - design the reward rooms
-      - choice of 2 items at the end of the first path, 3 for the 2nd, 4 for the 3rd, etc.
-      - path's gun appears on pedestal after a reward is chosen
-      - can choose to take a gun from the main room to end gauntlet early, or continue along another path
+    - add ability to take a gun from the main room to end gauntlet early, or continue along another path
     - design all the challenge rooms
     - design all the guns
     - figure out how to enter the gauntlet
-    - add pulsing lights to gauntlet hub for each cleared path
 */
 
 public class GauntletChallengeController : MonoBehaviour
@@ -47,6 +46,7 @@ public class GauntletChallengeController : MonoBehaviour
 
   internal List<GauntletPedestal> _unpairedPedestals = new();
   private GauntletPath _activeChallenge = GauntletPath.NONE;
+  private int _challengesCompleted = 0;
 
   public void BeginChallenge(GauntletPath challenge)
   {
@@ -168,7 +168,10 @@ public class GauntletChallengeController : MonoBehaviour
       }
     }
     this._activeChallenge = GauntletPath.NONE;
+    ++this._challengesCompleted;
   }
+
+  public int NumRewardChoicesForCurrentPath() => this._challengesCompleted + 2;
 
   internal static int DetermineGunForEnemy(AIActor enemy)
   {

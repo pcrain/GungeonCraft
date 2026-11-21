@@ -282,6 +282,8 @@ public class GauntletDungeonFlow
 
     public static DungeonFlow Init()
     {
+        const float PEDESTAL_FUDGE_PLACEMENT_OFFSET = -15f / 16f;
+
         PrototypeDungeonRoom hubRoom = GauntletDungeon.Rooms.Find(room => room.name.Contains("gauntlet_hub"));
 
         DungeonFlow flow = ScriptableObject.CreateInstance<DungeonFlow>();
@@ -315,7 +317,7 @@ public class GauntletDungeonFlow
             roomCategory       : PrototypeDungeonRoom.RoomCategory.CONNECTOR,
             overrideExactRoom  : emptyPathStartRoom);
 
-          PrototypeDungeonRoom emptyPathEndRoom = CreateEmptyNorthboundRoom(12, 12);
+          PrototypeDungeonRoom emptyPathEndRoom = CreateEmptyNorthboundRoom(24, 24);
             emptyPathEndRoom.name = $"gauntlet_path_end_{i}";
 
           DungeonFlowNode pathEnd = flow.CreateNode(
@@ -341,7 +343,7 @@ public class GauntletDungeonFlow
                 p.targetRoom = emptyPathStartRoom.name;
                 p.index = i;
               })
-            ), offset: (((i + 2) % 8) * 45f).ToVector(12f) + new Vector2(-1f, 0f)
+            ), offset: (((i + 2) % 8) * 45f).ToVector(12f) + new Vector2(PEDESTAL_FUDGE_PLACEMENT_OFFSET, 0f)
           );
           emptyPathEndRoom.AddPlaceable(
             FloorToolbox.GenerateSimplePlaceable(
@@ -349,7 +351,7 @@ public class GauntletDungeonFlow
                 p.targetRoom = warpHub.overrideExactRoom.name;
                 p.index = i;
               })
-            ), offset: new Vector2(-1f, 3f)
+            ), offset: new Vector2(PEDESTAL_FUDGE_PLACEMENT_OFFSET, 3f)
           );
         }
         flow.FirstNode = warpHub;
