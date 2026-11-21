@@ -237,7 +237,12 @@ public class GauntletDungeon
         dungeon.SecretRoomDoorSparkVFX = CatacombsPrefab.SecretRoomDoorSparkVFX;
         dungeon.SecretRoomHorizontalPoofVFX = CatacombsPrefab.SecretRoomHorizontalPoofVFX;
         dungeon.SecretRoomVerticalPoofVFX = CatacombsPrefab.SecretRoomVerticalPoofVFX;
-        dungeon.sharedSettingsPrefab = CatacombsPrefab.sharedSettingsPrefab;
+        SharedDungeonSettings sharedSettings = dungeon.sharedSettingsPrefab = CatacombsPrefab.sharedSettingsPrefab.gameObject.ClonePrefab().GetComponent<SharedDungeonSettings>();
+        sharedSettings.MimicChance = 0.0f;
+        sharedSettings.MimicChancePerCurseLevel = 0.0f;
+        sharedSettings.PedestalMimicChance = 0.0f;
+        sharedSettings.PedestalMimicChancePerCurseLevel = 0.0f;
+        sharedSettings.PotFairyChance = 0.0f;
         dungeon.NormalRatGUID = string.Empty;
         dungeon.BossMasteryTokenItemId = CatacombsPrefab.BossMasteryTokenItemId;
         dungeon.UsesOverrideTertiaryBossSets = false;

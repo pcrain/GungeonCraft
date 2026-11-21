@@ -360,3 +360,13 @@ internal static class RewardPedestalInteractPatch
           ymcoo.OneHasBeenChosen();
     }
 }
+
+/// <summary>Prevent wall mimcs from spawning in the Gauntlet</summary>
+[HarmonyPatch(typeof(Dungeon), nameof(Dungeon.PlaceWallMimics))]
+internal static class DungeonPlaceWallMimicsPatch
+{
+    private static bool Prefix(Dungeon __instance)
+    {
+      return !GameManager.Instance.IsInGauntlet();
+    }
+}

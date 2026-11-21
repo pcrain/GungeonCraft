@@ -8,9 +8,9 @@ namespace CwaffingTheGungy;
     - add proper loot pools to reward rooms
     - prevent enemies from dashing (alacrity) / projecting (duplicitiy) into walls
     - make temerity projectiles pierce invincibility (maybe)
-    - prevent gun fairies, mimics, and wall mimics from spawning
     - better VFX for reward pedestals appearing / disappearing
     - add pulsing lights to gauntlet hub for each cleared path
+    - fix shadows on duplicitous enemies
 
     - add ability to take a gun from the main room to end gauntlet early, or continue along another path
     - design all the challenge rooms
