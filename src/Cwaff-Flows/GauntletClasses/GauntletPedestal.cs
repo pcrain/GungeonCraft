@@ -16,6 +16,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     private tk2dSprite _sprite;
     private tk2dSprite _gunSprite;
     private tk2dSprite _conduitSprite;
+    private tk2dSprite _conduitOrbSprite;
     private Vector2 _baseContentsPosition;
     private bool _isInMainHub;
     private GauntletPathData _gpd;
@@ -42,7 +43,10 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       this.ActivateConduit(!this._isInMainHub);
 
       if (this._isInMainHub)
+      {
         SetUpMainHubPedestal();
+        // Commands._OnDebugKeyPressed += () => this.ActivateConduit(true);
+      }
 
       List<GauntletPedestal> unpairedPedestals = GauntletChallengeController.Instance._unpairedPedestals;
       if (unpairedPedestals.Find(p => p.index == this.index) is GauntletPedestal match)
@@ -58,6 +62,9 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     private void SetUpMainHubPedestal()
     {
       const float CENTER_OFFSET = 2.0f;
+      const float EXTRA_ORB_OFFSET = 0.5f;
+      const float INTERVAL = 1.4f;
+
       this._conduitSprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName("conduit"));
       this._conduitSprite.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
       Vector2 startPos = this._room.area.Center;
@@ -69,10 +76,27 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       this._conduitSprite.transform.eulerAngles = new(0.0f, 0.0f, angle);
       this._conduitSprite.transform.localScale = new(scale, scale, 1.0f);
       this._conduitSprite.PlaceAtRotatedPositionByAnchor(startPos, Anchor.MiddleLeft);
-      this._conduitSprite.usesOverrideMaterial = true;
+      this._conduitSprite.HeightOffGround = 7f;
+      this._conduitSprite.UpdateZDepth();
+      Material conduitMat = MakeSpriteConduity(this._conduitSprite);
+      conduitMat.SetFloat("_StrobeInterval", INTERVAL);
+
+      this._conduitOrbSprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName("conduit_orb"));
+      this._conduitOrbSprite.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
+      this._conduitOrbSprite.PlaceAtRotatedPositionByAnchor(startPos + angle.ToVector(EXTRA_ORB_OFFSET), Anchor.MiddleCenter);
+      Material orbMat = MakeSpriteConduity(this._conduitOrbSprite);
+      orbMat.SetFloat("_StrobeWidth", 0.375f);
+      orbMat.SetFloat("_AmpThreshold", 0.5f);
+      orbMat.SetFloat("_AmpStrength", 1.0f);
+      orbMat.SetFloat("_StrobeInterval", INTERVAL);
+    }
+
+    private Material MakeSpriteConduity(tk2dSprite sprite)
+    {
+      sprite.usesOverrideMaterial = true;
       Color emissiveColor = this._gpd.conduitColor;
       Color baseColor = new Color(_BASE_SCALE * emissiveColor.r, _BASE_SCALE * emissiveColor.g, _BASE_SCALE * emissiveColor.b);
-      Material mat = this._conduitSprite.renderer.material;
+      Material mat = sprite.renderer.material;
       mat.shader = CwaffShaders.ConduitShader;
       mat.SetTexture("_NoiseTex", CwaffShaders.NoiseTexture);
       mat.SetColor("_EmissiveColor", emissiveColor);
@@ -80,6 +104,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       mat.SetFloat("_AmpStrength", 25.0f);
       mat.SetFloat("_TimeOffset", this.index * 0.1f);
       mat.SetFloat("_EmissionStrength", 0.0f);
+      return mat;
     }
 
     private void SetUpRewardPedestal()
@@ -132,10 +157,12 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
         this._gunSprite.IsPerpendicular = true;
         SpriteOutlineManager.AddOutlineToSprite(this._gunSprite, Color.black, zOffset: 0.1f);
       }
-      if (visible && this._conduitSprite)
+      if (visible)
       {
-        Material mat = this._conduitSprite.renderer.material;
-        mat.SetFloat("_EmissionStrength", 10.0f);
+        if (this._conduitSprite)
+          this._conduitSprite.renderer.material.SetFloat("_EmissionStrength", 10.0f);
+        if (this._conduitOrbSprite)
+          this._conduitOrbSprite.renderer.material.SetFloat("_EmissionStrength", 10.0f);
       }
     }
 

@@ -6,9 +6,7 @@ namespace CwaffingTheGungy;
 
 /* TODO:
     - add proper loot pools to reward rooms
-    - make temerity projectiles pierce invincibility (maybe)
     - better VFX for reward pedestals appearing / disappearing
-    - add pulsing lights to gauntlet hub for each cleared path
 
     - add ability to take a gun from the main room to end gauntlet early, or continue along another path
     - design all the challenge rooms
