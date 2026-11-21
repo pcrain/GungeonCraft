@@ -55,7 +55,7 @@ public class DextrousShadow : MonoBehaviour
             yield break;
           if ((target.CenterPosition - enterPos).sqrMagnitude >= _SPAWN_SQR_DIST)
           {
-            Lazy.DebugConsoleLog($"sufficiently far");
+            // Lazy.DebugConsoleLog($"sufficiently far");
             break;
           }
           yield return null;
@@ -90,6 +90,34 @@ public class DextrousShadow : MonoBehaviour
   private void OnDestroy()
   {
     _ExtantShadows.Remove(this);
+    if (this._sprite)
+    {
+      tk2dBaseSprite dupeSprite = this._sprite.DuplicateInWorld(copyShader: true);
+      dupeSprite.StartCoroutine(ShimmerOut(dupeSprite, 0.5f));
+    }
+
+    static IEnumerator ShimmerOut(tk2dBaseSprite sprite, float shimmerTime)
+    {
+      Vector2 basePos = sprite.WorldBottomCenter;
+      Material mat = sprite.renderer.material;
+      mat.SetFloat("_Fade", 1.0f);
+      for (float elapsed = 0f; elapsed < shimmerTime; elapsed += BraveTime.DeltaTime)
+      {
+          float alpha = 1f - elapsed / shimmerTime;
+          mat.SetFloat("_Fade", alpha);
+          float amp = 0.25f * Ease.InQuad((1f - alpha));
+          sprite.PlaceAtRotatedPositionByAnchor(basePos + new Vector2(amp * Mathf.Sin(100f * BraveTime.ScaledTimeSinceStartup), 0.0f), Anchor.LowerCenter);
+          yield return null;
+      }
+      UnityEngine.Object.Destroy(sprite.gameObject);
+    }
+  }
+
+  private void ShimmerIn(float alpha)
+  {
+    float amp = 0.25f * Ease.InQuad((1f - alpha));
+    this._mat.SetFloat("_Fade", alpha);
+    this._sprite.PlaceAtRotatedPositionByAnchor(this._positions[0] + new Vector2(amp * Mathf.Sin(100f * BraveTime.ScaledTimeSinceStartup), 0.0f), Anchor.LowerCenter);
   }
 
   private void ShadowStep()
@@ -106,9 +134,7 @@ public class DextrousShadow : MonoBehaviour
       if (stepsToGo <= (int)_FADE_STEPS)
       {
         float alpha = 1f - (stepsToGo / _FADE_STEPS);
-        float amp = 0.25f * Ease.InQuad((1f - alpha));
-        this._mat.SetFloat("_Fade", alpha);
-        this._sprite.PlaceAtRotatedPositionByAnchor(this._positions[0] + new Vector2(amp * Mathf.Sin(100f * BraveTime.ScaledTimeSinceStartup), 0.0f), Anchor.LowerCenter);
+        ShimmerIn(alpha);
       }
       this._positions.Add(targetPos);
       return;
