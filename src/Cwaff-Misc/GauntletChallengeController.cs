@@ -1,16 +1,12 @@
 namespace CwaffingTheGungy;
 
-/* NOTE:
-    - enemies apparently drop absurd amounts of casings if there aren't a lot of enemies on the floor
-*/
-
 /* TODO:
-    - better VFX for reward pedestals appearing / disappearing
-
-    - add ability to take a gun from the main room to end gauntlet early, or continue along another path
     - design all the challenge rooms
     - design loot pools for challenge paths
-    - figure out how to enter the gauntlet
+    - design grand loot pool
+    - design gauntlet entrance
+
+    - better VFX for reward pedestals appearing / disappearing
     - design all the guns
 */
 
@@ -25,14 +21,7 @@ public class GauntletChallengeController : MonoBehaviour
   }
 
   public static bool HasInstance => Instance != null;
-
-  public static GauntletPath ActiveChallenge {
-    get {
-      if (_Instance)
-        return _Instance._activeChallenge;
-      return GauntletPath.NONE;
-    }
-  }
+  public static GauntletPath ActiveChallenge => _Instance ? _Instance._activeChallenge : GauntletPath.NONE;
 
   private static GauntletChallengeController _Instance;
   private static GameObject _TenaciousRevengeProjectile;

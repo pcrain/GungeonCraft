@@ -4313,4 +4313,53 @@ public static class Extensions
     }
     return Pathfinding.Pathfinder.GetClearanceOffset(randomAvailableCell.Value, aiActor.Clearance) - bodyOffset;
   }
+
+  /// <summary>Handle a yes / no dialogue for a player</summary>
+  public static void HandleChoiceDialogue(this PlayerController interactor, string optionA, string optionB,
+    Action<PlayerController> optionACallback, Action<PlayerController> optionBCallback, tk2dBaseSprite sprite = null)
+  {
+    interactor.StartCoroutine(HandleChoiceDialogue_CR(interactor, optionA, optionB, optionACallback, optionBCallback, sprite));
+
+    IEnumerator HandleChoiceDialogue_CR(PlayerController interactor, string optionA, string optionB,
+      Action<PlayerController> optionACallback, Action<PlayerController> optionBCallback, tk2dBaseSprite sprite)
+    {
+      if (sprite)
+        SpriteOutlineManager.AddOutlineToSprite(sprite, Color.black);
+      interactor.SetInputOverride("npcConversation");
+      Pixelator.Instance.LerpToLetterbox(0.35f, 0.25f);
+      Pixelator.Instance.DoFinalNonFadedLayer = true;
+      GameUIRoot.Instance.ToggleLowerPanels(false, false, "conversation");
+      GameUIRoot.Instance.HideCoreUI("conversation");
+      Minimap.Instance.TemporarilyPreventMinimap = true;
+
+      Vector2 screenBuffer = new Vector2(0.3f, 0.3f);
+      CameraController mainCameraController = GameManager.Instance.MainCameraController;
+      Vector2 minPos = CameraController.CameraToWorld(screenBuffer.x, screenBuffer.y);
+      Vector2 maxPos = CameraController.CameraToWorld(1f - screenBuffer.x, 1f - screenBuffer.y);
+      Vector2 deltaPos = maxPos - minPos;
+      mainCameraController.SetManualControl(true);
+      mainCameraController.OverridePosition = mainCameraController.transform.position;
+
+      int selectedResponse = -1;
+      GameUIRoot.Instance.DisplayPlayerConversationOptions(interactor, null, optionA, optionB);
+      while (!GameUIRoot.Instance.GetPlayerConversationResponse(out selectedResponse))
+        yield return null;
+      if (selectedResponse == 0)
+        optionACallback(interactor);
+      else
+        optionBCallback(interactor);
+
+      if (sprite)
+        SpriteOutlineManager.AddOutlineToSprite(sprite, Color.white);
+      interactor.ClearInputOverride("npcConversation");
+      Pixelator.Instance.LerpToLetterbox(0.5f, 0.25f);
+      Pixelator.Instance.DoFinalNonFadedLayer = false;
+      GameUIRoot.Instance.ToggleLowerPanels(true, false, "conversation");
+      GameUIRoot.Instance.ShowCoreUI("conversation");
+      Minimap.Instance.TemporarilyPreventMinimap = false;
+      GameManager.Instance.MainCameraController.SetManualControl(false, true);
+
+      yield break;
+    }
+  }
 }

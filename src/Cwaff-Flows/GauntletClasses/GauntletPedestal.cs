@@ -19,6 +19,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     private tk2dSprite _conduitOrbSprite;
     private Vector2 _baseContentsPosition;
     private bool _isInMainHub;
+    private bool _pathCompleted;
     private GauntletPathData _gpd;
     private GauntletPedestal _pairedPedestal;
 
@@ -169,7 +170,8 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     private void MarkPathCompleted()
     {
       this.ActivateConduit(true);
-      this._room.DeregisterInteractable(this);
+      this._pathCompleted = true;
+      // this._room.DeregisterInteractable(this);
     }
 
     private void Update()
@@ -186,8 +188,25 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
         loopPoint: 155970, rewindAmount: (155970 - 5570));
     }
 
+    private void TakeGun(PlayerController interactor)
+    {
+      LootEngine.GivePrefabToPlayer(Lazy.Pickup<Ferocity>().gameObject, interactor); // TODO: add actual reward guns
+      interactor.StartCoroutine(DoFancyWarp(interactor, interactor.transform.position, leavingGauntlet: true));
+    }
+
     public void Interact(PlayerController interactor)
     {
+      if (this._pathCompleted)
+      {
+        interactor.HandleChoiceDialogue(
+          optionA         : "Do nothing",
+          optionB         : $"Take {this._gpd.pathName} (leave the Gauntlet)",
+          optionACallback : (p) => {},
+          optionBCallback : (p) => TakeGun(p),
+          sprite          : this._sprite
+        );
+        return;
+      }
       foreach (RoomHandler room in GameManager.Instance.Dungeon.data.rooms)
       {
         if (room.GetRoomName() != this.targetRoom)
@@ -200,9 +219,10 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       Lazy.DebugConsoleLog($"could not find warp target");
     }
 
-    private IEnumerator DoFancyWarp(PlayerController interactor, Vector2 destination)
+    private IEnumerator DoFancyWarp(PlayerController interactor, Vector2 destination, bool leavingGauntlet = false)
     {
       const float WARP_TIME = 0.85f;
+      const float LEAVE_TIME = 1.25f;
 
       GauntletChallengeController.Instance.EndChallenge();
 
@@ -214,16 +234,18 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       _ScreenTransitionMaterial.SetFloat("_Speed", 100.0f);
       _ScreenTransitionMaterial.SetFloat("_Tearing", 0.0f);
       _ScreenTransitionMaterial.SetFloat("_Distortion", 0.0f);
+      _ScreenTransitionMaterial.SetFloat("_Brightness", 1.0f);
       interactor.gameObject.Play("gauntlet_warp_sound");
 
       bool didWarp = false;
-      for (float elapsed = 0f; elapsed < WARP_TIME; elapsed += BraveTime.DeltaTime)
+      float warpTime = leavingGauntlet ? LEAVE_TIME : WARP_TIME;
+      for (float elapsed = 0f; elapsed < warpTime; elapsed += BraveTime.DeltaTime)
       {
-          float percentDone = elapsed / WARP_TIME;
-          if (percentDone < 0.5f)
-          {
+          float percentDone = elapsed / warpTime;
+          if (leavingGauntlet)
+            _ScreenTransitionMaterial.SetFloat("_Brightness", Mathf.Clamp01(2f - (2f * percentDone)));
+          else if (percentDone < 0.5f)
             percentDone *= 2f;
-          }
           else
           {
             if (!didWarp)
@@ -242,9 +264,16 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
           _ScreenTransitionMaterial.SetFloat("_Amplitude", 0.5f * ease);
           yield return null;
       }
+      interactor.ClearInputOverride("gauntlet_warp");
+
+      if (leavingGauntlet)
+      {
+        GameManager.Instance.LoadNextLevel();
+        yield break;
+      }
+
       if (Pixelator.HasInstance)
           Pixelator.Instance.DeregisterAdditionalRenderPass(_ScreenTransitionMaterial);
-      interactor.ClearInputOverride("gauntlet_warp");
 
       if (this._isInMainHub)
       {
