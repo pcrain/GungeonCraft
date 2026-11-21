@@ -5,12 +5,12 @@ namespace CwaffingTheGungy;
 */
 
 /* TODO:
-    - add proper loot pools to reward rooms
     - better VFX for reward pedestals appearing / disappearing
 
     - add ability to take a gun from the main room to end gauntlet early, or continue along another path
     - design all the challenge rooms
     - design all the guns
+    - design loot pools for challenge paths
     - figure out how to enter the gauntlet
 */
 
@@ -245,6 +245,8 @@ public class GauntletChallengeController : MonoBehaviour
   {
     if (!_TenaciousRevengeProjectile)
       _TenaciousRevengeProjectile = EnemyDatabase.GetOrLoadByGuid(Enemies.RedShotgunKin).bulletBank.GetBullet("default").BulletObject;
+    foreach (GauntletPathData gpd in GauntletPathData.Data)
+      gpd.ResolveLootPool();
     if (_Instance == null)
       _Instance = this;
     else if (_Instance != this)

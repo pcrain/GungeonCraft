@@ -134,7 +134,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
         rewardPedestal.specRigidbody.enabled = true;
 
         // rewardPedestal.DetermineContents(GameManager.Instance.PrimaryPlayer);
-        rewardPedestal.contents = Lazy.Pickup<Natascha>(); // TODO: use a proper loot table or pool or something here
+        rewardPedestal.contents = this._gpd.resolvedLootPool.SelectByWeight().GetComponent<PickupObject>();
         GameObject displayObject = new GameObject("Display Sprite");
         displayObject.transform.parent = rewardPedestal.spawnTransform;
         tk2dBaseSprite displaySprite = rewardPedestal.m_itemDisplaySprite = tk2dSprite.AddComponent(displayObject, rewardPedestal.contents.sprite.Collection, rewardPedestal.contents.sprite.spriteId);

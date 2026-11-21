@@ -99,4 +99,16 @@ public static class GauntletHelpers
       }
     }
 
+    public static float GauntletRewardWeightFromQuality(this PickupObject pickup)
+    {
+      return (pickup.quality) switch // TODO: tweak these numbers
+      {
+        ItemQuality.S => 0.1f,
+        ItemQuality.A => 0.2f,
+        ItemQuality.B => 0.3f,
+        ItemQuality.C => 0.6f,
+        ItemQuality.D => 1.0f,
+        _ => 1.0f,
+      };
+    }
 }
