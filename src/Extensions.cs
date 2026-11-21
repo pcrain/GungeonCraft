@@ -2948,7 +2948,7 @@ public static class Extensions
   public static string AmmonomiconName(this AIActor enemy) => enemy.EnemyGuid.AmmonomiconName();
 
   /// <summary>Apply a shader to an enemy using a specific shader function</summary>
-  public static void ApplyShader(this AIActor enemy, Action<tk2dBaseSprite> shaderFunc, bool includeHands = true, bool includeGun = false)
+  public static void ApplyShader(this AIActor enemy, Action<tk2dBaseSprite> shaderFunc, bool includeHands = true, bool includeGun = false, bool includeShadow = false)
   {
     shaderFunc(enemy.sprite);
     if (includeGun && enemy.CurrentGun is Gun gun)
@@ -2956,7 +2956,10 @@ public static class Extensions
     if (includeHands)
       for (int i = 0; i < enemy.transform.childCount; ++i)
         if (enemy.transform.GetChild(i).GetComponent<tk2dSprite>() is tk2dSprite sprite)
-          shaderFunc(sprite);
+        {
+          if (includeShadow || sprite.gameObject != enemy.ShadowObject)
+            shaderFunc(sprite);
+        }
     if (enemy.optionalPalette != null)
     {
         Material mat = enemy.sprite.renderer.material;
