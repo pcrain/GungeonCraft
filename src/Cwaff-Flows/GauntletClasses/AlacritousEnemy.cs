@@ -36,18 +36,24 @@ public class AlacritousEnemy : MonoBehaviour
     if (room == null)
       return; // shouldn't happen, but you never know
     Vector2 playerPos = GameManager.Instance.BestActivePlayer.CenterPosition;
-    Vector2 newPosition = oldPosition;
-    for (int i = 0; i < 10; i++)
-    {
-      if ((newPosition - oldPosition).sqrMagnitude > SAFE_DIST_SQR && (newPosition - playerPos).sqrMagnitude > SAFE_DIST_SQR)
-        break;
-      newPosition = room.GetRandomVisibleClearSpot(2, 2).ToVector2();
-    }
     Vector2 spritePosition = sprite.WorldBottomCenter;
+    Vector2 newPosition = oldPosition;
+    for (int i = 0; i < 5; ++i)
+    {
+      Vector2? maybeNewPosition = this._enemy.GetRandomPositionForActor();
+      if (maybeNewPosition is not Vector2 validPosition)
+        continue;
+      if ((validPosition - oldPosition).sqrMagnitude < SAFE_DIST_SQR)
+        continue;
+      newPosition = validPosition;
+      break;
+    }
+    if (newPosition == oldPosition)
+      return;
+    this._enemy.transform.position = newPosition;
+    body.Reinitialize();
     Vector2 newSpritePosition = spritePosition + (newPosition - oldPosition);
     sprite.DuplicitousAfterImageTrail(spritePosition, newSpritePosition, optionalPalette: this._enemy.optionalPalette);
-    body.Position = new Position(newPosition);
-    body.CorrectForWalls();
     base.gameObject.Play("alacritous_dash");
   }
 }

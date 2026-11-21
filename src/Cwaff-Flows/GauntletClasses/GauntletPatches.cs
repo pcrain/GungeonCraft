@@ -166,12 +166,15 @@ internal static class GauntletPatches
       yield return null;
 
     _ProcessingDuplicitousCopy = true;
+    AIActor actorPrefab = EnemyDatabase.GetOrLoadByGuid(actor.EnemyGuid);
     for (int i = 0; i < NUM_COPIES; ++i)
     {
-      IntVector2 bestSpawnLocation = room.GetRandomVisibleClearSpot(2, 2);
+      IntVector2? bestSpawnLocation = null;
+      for (int j = 0; j < 10 && !bestSpawnLocation.HasValue; ++j)
+        bestSpawnLocation = room.GetRandomAvailableCell(actorPrefab.Clearance, actorPrefab.PathableTiles, false);
       AIActor clone = AIActor.Spawn(
-          prefabActor     : EnemyDatabase.GetOrLoadByGuid(actor.EnemyGuid),
-          position        : bestSpawnLocation,
+          prefabActor     : actorPrefab,
+          position        : bestSpawnLocation ?? room.GetRandomVisibleClearSpot(2, 2),
           source          : room,
           correctForWalls : true, //NOTE: could possibly be false, Chain Gunners don't have good offsets when spawned like this
           awakenAnimType  : AIActor.AwakenAnimationType.Spawn

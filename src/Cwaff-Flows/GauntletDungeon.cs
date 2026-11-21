@@ -308,11 +308,11 @@ public class GauntletDungeonFlow
         flow.AddNodeToFlow(warpHub, null);
         for (int i = 1; i <= 7; ++i)
         {
-        // #if DEBUG
-        //   List<PrototypeDungeonRoom> rooms = GauntletDungeon.PathRooms[(int)GauntletPath.DUPLICITY];
-        // #else
+        #if DEBUG
+          List<PrototypeDungeonRoom> rooms = GauntletDungeon.PathRooms[(int)GauntletPath.DUPLICITY];
+        #else
           List<PrototypeDungeonRoom> rooms = GauntletDungeon.PathRooms[i];
-        // #endif
+        #endif
           Lazy.DebugConsoleLog($"assembling {rooms.Count} rooms for path of {GauntletDungeon.PathNames[i]}");
 
           PrototypeDungeonRoom emptyPathStartRoom = CreateEmptyNorthboundRoom(12, 12);

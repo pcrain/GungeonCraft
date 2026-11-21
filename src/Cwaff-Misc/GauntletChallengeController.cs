@@ -6,7 +6,6 @@ namespace CwaffingTheGungy;
 
 /* TODO:
     - add proper loot pools to reward rooms
-    - prevent enemies from dashing (alacrity) / projecting (duplicitiy) into walls
     - make temerity projectiles pierce invincibility (maybe)
     - better VFX for reward pedestals appearing / disappearing
     - add pulsing lights to gauntlet hub for each cleared path

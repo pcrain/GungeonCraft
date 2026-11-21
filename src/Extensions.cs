@@ -4296,4 +4296,21 @@ public static class Extensions
       return index;
     return gun.Volley.projectiles.IndexOf(mod);
   }
+
+  /// <summary>Gets a random viable position for an AIActor, correcting for walls</summary>
+  public static Vector2? GetRandomPositionForActor(this AIActor aiActor, int attempts = 10)
+  {
+    if (aiActor.ParentRoom is not RoomHandler room)
+      return null;
+    Vector2 bodyOffset = aiActor.specRigidbody.UnitCenter - aiActor.transform.position.XY();
+    IntVector2? randomAvailableCell = null;
+    for (int i = 0; i < attempts && !randomAvailableCell.HasValue; ++i)
+      randomAvailableCell = room.GetRandomAvailableCell(aiActor.Clearance, aiActor.PathableTiles, false);
+    if (!randomAvailableCell.HasValue)
+    {
+      Lazy.DebugConsoleLog($"relocate failed!");
+      return null;
+    }
+    return Pathfinding.Pathfinder.GetClearanceOffset(randomAvailableCell.Value, aiActor.Clearance) - bodyOffset;
+  }
 }
