@@ -290,6 +290,7 @@
     <Compile Include="src\Cwaff-Flows\GauntletClasses\DextrousShadow.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\DuplicitousEnemy.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletHelpers.cs"/>
+    <Compile Include="src\Cwaff-Flows\GauntletClasses\EnemyProjectileAcuifier.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletPedestal.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\AlacritousEnemy.cs"/>
     <Compile Include="src\Cwaff-Flows\CwaffDungeons.cs"/>
