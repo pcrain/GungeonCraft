@@ -72,7 +72,7 @@ public class GauntletDungeon
         {
           PathRooms[i].Sort((a, b) => a.name.CompareTo(b.name));
           #if DEBUG
-          PathRooms[i].Reverse(); // makes it easier to test later rooms
+          // PathRooms[i].Reverse(); // makes it easier to test later rooms
           #endif
         }
 

@@ -25,7 +25,9 @@ public class AlacritousEnemy : MonoBehaviour
 
   private void Update()
   {
-    const float SAFE_DIST_SQR = 16.0f;
+    const float SAFE_DIST_SQR = 49.0f;
+    const int MAX_RETRIES = 20;
+
     if (!this._setup || this._didRelocate || this._hh.currentHealth > this._relocateHealth || this._hh.IsDead || this._enemy.IsGone)
       return;
     if (this._enemy.sprite is not tk2dSprite sprite || this._enemy.specRigidbody is not SpeculativeRigidbody body)
@@ -40,20 +42,26 @@ public class AlacritousEnemy : MonoBehaviour
     Vector2 playerPos = player.CenterPosition;
     Vector2 spritePosition = sprite.WorldBottomCenter;
     Vector2 newPosition = oldPosition;
-    for (int i = 0; i < 5; ++i)
+    float bestSqrDist = 0.0f;
+    for (int i = 0; i < MAX_RETRIES; ++i)
     {
       Vector2? maybeNewPosition = this._enemy.GetRandomPositionForActor();
       if (maybeNewPosition is not Vector2 validPosition)
         continue;
-      if ((validPosition - oldPosition).sqrMagnitude < SAFE_DIST_SQR)
+      // on the off chance we can't find a perfectly safe distance to the player, keep track of our best one
+      float sqrDistToPlayer = (validPosition - oldPosition).sqrMagnitude;
+      if (sqrDistToPlayer < bestSqrDist)
         continue;
+      bestSqrDist = sqrDistToPlayer;
       newPosition = validPosition;
-      break;
+      if (sqrDistToPlayer > SAFE_DIST_SQR)
+        break;
     }
     if (newPosition == oldPosition)
       return;
     this._enemy.transform.position = newPosition;
     body.Reinitialize();
+    body.CorrectForWalls(andRigidBodies: true);
     Vector2 newSpritePosition = spritePosition + (newPosition - oldPosition);
     sprite.DuplicitousAfterImageTrail(spritePosition, newSpritePosition, optionalPalette: this._enemy.optionalPalette);
     base.gameObject.Play("alacritous_dash");
