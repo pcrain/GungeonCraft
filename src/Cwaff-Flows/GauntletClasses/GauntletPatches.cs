@@ -412,3 +412,41 @@ internal static class DungeonPlaceWallMimicsPatch
       return !GameManager.Instance.IsInGauntlet();
     }
 }
+
+/// <summary>Make beams that collide with walls spawn projectiles during tenacity challenge.</summary>
+[HarmonyPatch(typeof(BasicBeamController), nameof(BasicBeamController.FindBeamTarget))]
+internal static class BasicBeamControllerFindBeamTargetPatch
+{
+    private const float _MIN_BEAM_PROJ_SPEED = 10.0f;
+    private const float _MAX_BEAM_PROJ_SPEED = 70.0f;
+
+    private static float _TenaciousBeamNextTime = 0.0f;
+
+    private static void Postfix(BasicBeamController __instance, Vector2 origin, Vector2 direction, float distance, int collisionMask,
+      Vector2 targetPoint, Vector2 targetNormal, SpeculativeRigidbody hitRigidbody, PixelCollider hitPixelCollider,
+      List<PointcastResult> boneCollisions, Func<SpeculativeRigidbody, bool> rigidbodyExcluder,
+      SpeculativeRigidbody[] ignoreRigidbodies, ref bool __result)
+    {
+
+      if (!__result)
+        return; // no collisions with walls or otherwise, nothing to do
+      if (hitRigidbody)
+        return; // hit something, nothing to do
+      if (GauntletChallengeController.ActiveChallenge != GauntletPath.TENACITY)
+        return; // challenge not active, nothing to do
+      if (__instance.Owner is not PlayerController player)
+        return; // owner isn't a player, nothing to do
+      if (targetNormal.x == 0 && targetNormal.y == 0)
+        return; // no wall collision either, nothing to do
+      float now = BraveTime.ScaledTimeSinceStartup;
+      if (now < _TenaciousBeamNextTime)
+        return;
+      if (__instance.projectile is not Projectile proj)
+        return;
+      // delay the next projectile spawn until a reasonable amount of time based on the beam's tick damage
+      _TenaciousBeamNextTime = now + Mathf.Clamp(5f / Mathf.Max(1f, proj.baseData.damage), 0.1f, 1.0f);
+      // do adjust for turbo mode in this version since the projectile hasn't spawned yet
+      GauntletChallengeController.SpawnTenaciousProjectile(player, targetPoint,
+        Mathf.Clamp(proj.baseData.speed, _MIN_BEAM_PROJ_SPEED, _MAX_BEAM_PROJ_SPEED), 1, adjustForTurboMode: true);
+    }
+}

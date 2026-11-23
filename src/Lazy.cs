@@ -1759,4 +1759,20 @@ public static class Lazy
   {
     return new Color(r / 255.0f, g / 255.0f, b / 255.0f, a / 255.0f);
   }
+
+  /// <summary>Set up a new enemy bagel collider projectile with the given sprite and reference projectile</summary>
+  public static GameObject SetUpNewEnemyBagelProjectile(GameObject basePrefab, string newSpriteName)
+  {
+      GameObject newProjObject = basePrefab.ClonePrefab();
+      tk2dBaseSprite sprite = newProjObject.GetComponentInChildren<tk2dBaseSprite>();
+      tk2dSpriteCollectionData oldCol = sprite.collection;
+      int oldId = sprite.spriteId;
+      tk2dSpriteCollectionData newCol = ETGMod.Databases.Items.ProjectileCollection;
+      int newId = newCol.GetSpriteIdByName(newSpriteName);
+      newCol.spriteDefinitions[newId].CopyMaterialFrom(newCol.spriteDefinitions[oldId]);
+      newCol.SetBagelColliders(newId, oldCol.GetBagelColliders(oldId));
+      sprite.SetSprite(newCol, newId);
+      newProjObject.GetComponent<SpeculativeRigidbody>().PrimaryPixelCollider.SpecifyBagelFrame = newSpriteName;
+      return newProjObject;
+  }
 }

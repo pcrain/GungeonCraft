@@ -4362,4 +4362,14 @@ public static class Extensions
       yield break;
     }
   }
+
+  /// <summary>Copy a material from one sprite definition to another</summary>
+  public static void CopyMaterialFrom(this tk2dSpriteDefinition def, tk2dSpriteDefinition otherDef)
+  {
+    Texture oldTexture = def.material.mainTexture;
+    // def.materialId = otherDef.materialId; // this line might be counterproductive and need to be commented out
+    def.material = new Material(otherDef.material);
+    def.material.mainTexture = oldTexture;
+    def.materialInst = def.material;
+  }
 }

@@ -1,5 +1,6 @@
 namespace CwaffingTheGungy;
 
+// REFACTOR: two lines of code and this can just apply any arbitrary shader
 public class EnemyProjectileTemerifier : MonoBehaviour
 {
   private Projectile _proj;

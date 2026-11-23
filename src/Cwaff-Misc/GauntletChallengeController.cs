@@ -1,6 +1,8 @@
 namespace CwaffingTheGungy;
 
 /* TODO:
+    - make beams trigger tenacious projectiles
+
     - design all the challenge rooms
     - design loot pools for challenge paths
     - design grand loot pool
@@ -51,6 +53,8 @@ public class GauntletChallengeController : MonoBehaviour
         {
           GameManager.Instance.AllPlayers[i].PostProcessProjectile -= DontMissYourShots;
           GameManager.Instance.AllPlayers[i].PostProcessProjectile += DontMissYourShots;
+          GameManager.Instance.AllPlayers[i].PostProcessBeamTick -= DontMissYourBeams;
+          GameManager.Instance.AllPlayers[i].PostProcessBeamTick += DontMissYourBeams;
         }
         break;
       }
@@ -119,7 +123,10 @@ public class GauntletChallengeController : MonoBehaviour
       case GauntletPath.TENACITY:
       {
         for (int i = 0; i < GameManager.Instance.AllPlayers.Length; i++)
+        {
           GameManager.Instance.AllPlayers[i].PostProcessProjectile -= DontMissYourShots;
+          GameManager.Instance.AllPlayers[i].PostProcessBeamTick -= DontMissYourBeams;
+        }
         break;
       }
       case GauntletPath.DUPLICITY:
@@ -189,10 +196,13 @@ public class GauntletChallengeController : MonoBehaviour
         body.OnTileCollision += SeriouslyDontMiss;
   }
 
+  private void DontMissYourBeams(BeamController controller, SpeculativeRigidbody rigidbody, float arg3)
+  {
+      // throw new NotImplementedException();
+  }
+
   private void SeriouslyDontMiss(CollisionData tileCollision)
   {
-    const float SPREAD = 45f;
-
     if (!this || tileCollision.MyRigidbody is not SpeculativeRigidbody body || body.projectile is not Projectile proj)
       return;
     if (proj.HasImpactedEnemy || proj.HasDiedInAir)
@@ -200,22 +210,29 @@ public class GauntletChallengeController : MonoBehaviour
     if (proj.Owner is not PlayerController pc || !pc.IsInCombat)
       return;
 
-    float baseSpeed = proj.baseData.speed;
-    Vector2 spawnPoint = tileCollision.Contact;
+    // don't adjust for turbo mode in this version since the projectile already exists
+    SpawnTenaciousProjectile(pc, tileCollision.Contact, proj.baseData.speed, proj.baseData.damage, adjustForTurboMode: false);
+    proj.DieInAir(false, false, false, true);
+  }
+
+  public static void SpawnTenaciousProjectile(PlayerController pc, Vector2 spawnPoint, float baseSpeed, float damage, bool adjustForTurboMode)
+  {
+    const float SPREAD = 45f;
+
+    float speed = Mathf.Clamp(baseSpeed, 20.0f, 100.0f);
     float angleToPlayer = (pc.CenterPosition - spawnPoint).ToAngle();
-    if (!Lazy.DeterminePerfectAngleToShootAt(spawnPoint, pc.CenterPosition, pc.Velocity.ZeroIfNan(), baseSpeed, out float perfectAngle, out float timeToReachPlayer, adjustForTurboMode: false))
+    if (!Lazy.DeterminePerfectAngleToShootAt(spawnPoint, pc.CenterPosition, pc.Velocity.ZeroIfNan(), speed, out float perfectAngle, out float timeToReachPlayer, adjustForTurboMode: adjustForTurboMode))
       perfectAngle = angleToPlayer;
-    int projectilesToSpawn = 1 + Mathf.FloorToInt(proj.baseData.damage * 0.1f); // spawns 2 extra projectiles for every 10 damage the projectiles does
+    int projectilesToSpawn = 1 + Mathf.FloorToInt(damage * 0.1f); // spawns 2 extra projectiles for every 10 damage the projectiles does
     float gap = SPREAD / projectilesToSpawn;
     for (int i = 0; i < projectilesToSpawn; ++i)
       for (int j = 0; j <= Mathf.Min(i, 1); ++j)
       {
         float angle = (perfectAngle + ((gap * i) * ((j == 0) ? 1 : -1))).Clamp360();
         Projectile newProj = SpawnManager.SpawnProjectile(_TenaciousRevengeProjectile, spawnPoint, Quaternion.Euler(0f, 0f, angle)).GetComponent<Projectile>();
-        newProj.SetSpeed(Mathf.Clamp(baseSpeed, 20.0f, 100.0f));
+        newProj.SetSpeed(speed);
         newProj.IgnoreTileCollisionsFor(0.25f);
       }
-    proj.DieInAir(false, false, false, true);
   }
 
   private void MakeEnemyProjectilesInvisible(Projectile p)
@@ -233,7 +250,11 @@ public class GauntletChallengeController : MonoBehaviour
   private void Start()
   {
     if (!_TenaciousRevengeProjectile)
-      _TenaciousRevengeProjectile = EnemyDatabase.GetOrLoadByGuid(Enemies.RedShotgunKin).bulletBank.GetBullet("default").BulletObject;
+    {
+      _TenaciousRevengeProjectile = Lazy.SetUpNewEnemyBagelProjectile(
+        basePrefab: EnemyDatabase.GetOrLoadByGuid(Enemies.RedShotgunKin).bulletBank.GetBullet("default").BulletObject,
+        newSpriteName: "temerous_revenge_projectile");
+    }
     foreach (GauntletPathData gpd in GauntletPathData.Data)
       gpd.ResolveLootPool();
     if (_Instance == null)
