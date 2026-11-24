@@ -10,6 +10,7 @@ public class GauntletDungeon
 
     public static GameObject GauntletGunPedestalPrefab;
     public static GameObject GauntletRewardPedestalPrefab;
+    public static GameObject PedestalConnectorPrefab;
     public static List<PrototypeDungeonRoom> Rooms = new();
     public static List<List<PrototypeDungeonRoom>> PathRooms = new();
     public static List<string> PathNames = new();
@@ -61,6 +62,8 @@ public class GauntletDungeon
         RewardPedestal grppReward = GauntletRewardPedestalPrefab.GetComponent<RewardPedestal>();
         grppReward.spawnTransform.localPosition = new Vector2(0.0f, 0.125f);
         grppReward.gameObject.transform.Find("Pedestal_Shadow").localPosition = new Vector2(-15/16f, -24/16f);
+
+        PedestalConnectorPrefab = VFX.Create("basic_white_material", anchor: Anchor.MiddleLeft).MakeChainLightingVFX();
     }
 
     private static void LoadGauntletRooms()
@@ -164,6 +167,7 @@ public class GauntletDungeonFlow
     public static DungeonFlow Init()
     {
         const float PEDESTAL_FUDGE_PLACEMENT_OFFSET = -15f / 16f;
+        const float HUB_PEDESTAL_RADIUS = 8.0f;
 
         PrototypeDungeonRoom hubRoom = GauntletDungeon.Rooms.Find(room => room.name.Contains("gauntlet_hub"));
 
@@ -224,7 +228,7 @@ public class GauntletDungeonFlow
                 p.targetRoom = emptyPathStartRoom.name;
                 p.index = i;
               })
-            ), offset: (((i + 2) % 8) * 45f).ToVector(12f) + new Vector2(PEDESTAL_FUDGE_PLACEMENT_OFFSET, 0f)
+            ), offset: (((i + 2) % 8) * 45f).ToVector(HUB_PEDESTAL_RADIUS) + new Vector2(PEDESTAL_FUDGE_PLACEMENT_OFFSET, 0f)
           );
           emptyPathEndRoom.AddPlaceable(
             FloorToolbox.GenerateSimplePlaceable(

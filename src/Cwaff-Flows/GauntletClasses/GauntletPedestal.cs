@@ -22,6 +22,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     private bool _pathCompleted;
     private GauntletPathData _gpd;
     private GauntletPedestal _pairedPedestal;
+    private List<GameObject> _connectors;
 
     private void Start()
     {
@@ -32,6 +33,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       this._sprite = base.gameObject.GetComponent<tk2dSprite>();
       this._baseContentsPosition = this._sprite.WorldTopCenter.Quantize(C.PIXEL_SIZE);
       this._room = this._baseContentsPosition.GetAbsoluteRoom();
+      this._sprite.renderer.material.shader = CwaffShaders.PlayerShader; // make it completely unlit
 
       this._isInMainHub = !this.targetRoom.Contains("hub");
 
@@ -87,6 +89,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       this._conduitOrbSprite.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
       this._conduitOrbSprite.PlaceAtRotatedPositionByAnchor(startPos + angle.ToVector(EXTRA_ORB_OFFSET), Anchor.MiddleCenter);
       Material orbMat = MakeSpriteConduity(this._conduitOrbSprite);
+      orbMat.SetColor("_BaseColor", Color.black);
       orbMat.SetFloat("_StrobeWidth", 0.375f);
       orbMat.SetFloat("_AmpThreshold", 0.5f);
       orbMat.SetFloat("_AmpStrength", 1.0f);
@@ -116,6 +119,8 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       const float BASE_DIR = 270f;
       const float BASE_RADIUS = 8f;
 
+      this._connectors = new();
+
       int numPedestals = GauntletChallengeController.Instance.NumRewardChoicesForCurrentPath();
       int slots = (numPedestals + 2);
       float gap = SPREAD / (slots - 1);
@@ -125,7 +130,6 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       for (int i = 0; i < numPedestals; ++i)
       {
         Vector2 offset = (BASE_DIR + startAngle).ToVector(BASE_RADIUS).Quantize(0.0625f);
-        startAngle += gap;
         GameObject rewardPedestalObject = UnityEngine.Object.Instantiate(
           GauntletDungeon.GauntletRewardPedestalPrefab, basePos + offset, Quaternion.identity);
         tk2dSprite pedestalSprite = rewardPedestalObject.GetComponent<tk2dSprite>();
@@ -138,7 +142,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
         pedestalMat.SetFloat("_StrobeSpacing", width);
         RewardPedestal rewardPedestal = rewardPedestalObject.GetComponent<RewardPedestal>();
         rewardPedestal.m_room = this._room;
-        rewardPedestalObject.AddComponent<YouMayChooseOnlyOne>().Setup(this.index);
+        rewardPedestalObject.AddComponent<YouMayChooseOnlyOne>().Setup(this);
         rewardPedestal.m_room.RegisterInteractable(rewardPedestal);
         rewardPedestal.specRigidbody.enabled = true;
 
@@ -154,7 +158,39 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
         displaySprite.PlaceAtPositionByAnchor(rewardPedestal.spawnTransform.position, tk2dBaseSprite.Anchor.LowerCenter);
         displaySprite.transform.position = displaySprite.transform.position.Quantize(0.0625f);
         rewardPedestal.sprite.UpdateZDepth();
+
+        tk2dTiledSprite connector = UnityEngine.Object.Instantiate(GauntletDungeon.PedestalConnectorPrefab, basePos, Quaternion.identity)
+          .GetComponent<tk2dTiledSprite>();
+        connector.renderer.enabled = true;
+        connector.dimensions = new Vector2(C.PIXELS_PER_TILE * BASE_RADIUS, 8.0f);
+        connector.transform.position = basePos;
+        connector.transform.rotation = (BASE_DIR + startAngle).EulerZ();
+        connector.ForceRotationRebuild();
+        connector.UpdateZDepth();
+        connector.SetUpConduitGunShaders(false, Color.white, this._gpd.conduitColor);
+        Material connectorMat = connector.renderer.material;
+        connectorMat.SetFloat("_IsOverlay", 1f);
+        connectorMat.SetFloat("_BlackIsTransparent", 1f);
+        connectorMat.SetFloat("_RotateOverlay", 1f);
+        connectorMat.SetFloat("_StrobeInterval", 0.2f);
+        connectorMat.SetFloat("_StrobeSpacing", 4.0f);
+        connectorMat.SetFloat("_StrobeWidth", 2.0f);
+        connectorMat.SetFloat("_OverlayVisibility", 0.0f);
+        connectorMat.SetTexture("_CircuitTexture", CwaffShaders.CircuitTexture);
+        connector.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
+        this._connectors.Add(connector.gameObject);
+
+        startAngle += gap;
       }
+    }
+
+    public void RemoveConnectors()
+    {
+      if (this._connectors == null)
+        return;
+      foreach (GameObject connector in this._connectors)
+        UnityEngine.Object.Destroy(connector);
+      this._connectors.Clear();
     }
 
     private void ActivateConduit(bool visible)
@@ -328,10 +364,12 @@ public class YouMayChooseOnlyOne : MonoBehaviour
   private int index = -1;
   private tk2dSpriteAnimator _animator;
   private Vector2 _startPos;
+  private GauntletPedestal _parent;
 
-  public void Setup(int index)
+  public void Setup(GauntletPedestal parent)
   {
-    this.index = index;
+    this._parent = parent;
+    this.index = this._parent.index;
     this._animator = base.gameObject.GetComponent<tk2dSpriteAnimator>();
     this._startPos = base.transform.position;
     SpriteOutlineManager.AddOutlineToSprite(base.gameObject.GetComponent<tk2dSprite>(), Color.black, 1f);
@@ -371,6 +409,7 @@ public class YouMayChooseOnlyOne : MonoBehaviour
     }
     _Candidates.Clear();
     base.gameObject.Play("gauntlet_pedestal_crumble_sound");
+    this._parent.RemoveConnectors();
     GameManager.Instance.MainCameraController.DoScreenShake(new ScreenShakeSettings(0.5f, 12f, 0.35f, 0f), null);
   }
 
