@@ -1,15 +1,13 @@
 namespace CwaffingTheGungy;
 
 /* TODO:
-    - make beams trigger tenacious projectiles
-
     - design all the challenge rooms
     - design loot pools for challenge paths
     - design grand loot pool
     - design gauntlet entrance
 
     - better VFX for reward pedestals appearing / disappearing
-    - design all the guns
+    - design all the guns and add them as pedestal rewards
 */
 
 public class GauntletChallengeController : MonoBehaviour

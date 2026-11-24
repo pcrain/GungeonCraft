@@ -53,13 +53,13 @@ public class GauntletPathData
 
   public static readonly List<GauntletPathData> Data = [
     /*         */ new(GauntletPath.NONE,      "???",                         NonePool,      Lazy.IntColor(255, 255, 255)),
-    /* pink    */ new(GauntletPath.DEXTERITY, "Watch Every Step",            DexterityPool, Lazy.IntColor(255, 160, 192)),
+    /* pink    */ new(GauntletPath.DEXTERITY, "Watch Every Step",            DexterityPool, Lazy.IntColor(225, 111, 193), Lazy.IntColor(255, 160, 192)),
     /* red     */ new(GauntletPath.TEMERITY,  "Look Death in the Eyes",      TemerityPool,  Lazy.IntColor(255,   0,   0), Lazy.IntColor(255,  80,  64)),
     /* orange  */ new(GauntletPath.FEROCITY,  "Hold Nothing Back",           FerocityPool,  Lazy.IntColor(255,  90,   0), Lazy.IntColor(255, 128,  32)),
     /* yellow  */ new(GauntletPath.TENACITY,  "Make Every Shot Count",       TenacityPool,  Lazy.IntColor(255, 191,   0), Lazy.IntColor(192, 192,  32)),
-    /* green   */ new(GauntletPath.DUPLICITY, "Trust Instincts, Not Senses", DuplicityPool, Lazy.IntColor( 80, 255,  60)),
+    /* green   */ new(GauntletPath.DUPLICITY, "Trust Instincts, Not Senses", DuplicityPool, Lazy.IntColor(183, 255, 118), Lazy.IntColor( 80, 255,  60)),
     /* blue    */ new(GauntletPath.ALACRITY,  "Waste Not a Second",          AlacrityPool,  Lazy.IntColor( 57, 202, 219)),
-    /* purple  */ new(GauntletPath.ACUITY,    "Let Memory Guide You",        AcuityPool,    Lazy.IntColor( 92,  92, 255)),
+    /* purple  */ new(GauntletPath.ACUITY,    "Let Memory Guide You",        AcuityPool,    Lazy.IntColor(152,  63, 234), Lazy.IntColor( 92,  92, 255)),
   ];
 
   public GauntletPath path;

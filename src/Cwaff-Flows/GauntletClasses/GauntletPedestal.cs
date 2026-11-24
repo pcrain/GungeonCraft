@@ -37,7 +37,8 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
 
       this._gpd = GauntletPathData.Data[this.index];
 
-      this._gunSprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName("gun_ferocity"));
+      string pathLower = this._gpd.pathName.ToLowerInvariant();
+      this._gunSprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName($"gun_{pathLower}_vfx"));
       this._gunSprite.gameObject.transform.position = this._baseContentsPosition;
       this._gunSprite.gameObject.transform.parent = base.transform;
       this._gunSprite.HeightOffGround = 8f;
@@ -152,7 +153,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     private void ActivateConduit(bool visible)
     {
       this._gunSprite.SetUpConduitGunShaders(visible,
-        accentColor: GauntletPathData.Data[(int)GauntletPath.FEROCITY].color, conduitColor: this._gpd.conduitColor, timeOffset: this.index * 0.1f);
+        accentColor: this._gpd.color, conduitColor: this._gpd.conduitColor, timeOffset: this.index * 0.1f);
       if (visible)
       {
         this._gunSprite.IsPerpendicular = true;
