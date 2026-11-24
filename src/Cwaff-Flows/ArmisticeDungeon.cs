@@ -8,31 +8,30 @@ public class ArmisticeDungeon
     public const string FLOOR_SUB        = "A Timeless Place";
     public const string PREFAB_TEMPLATE  = "Base_Cathedral";
 
-    public static GameLevelDefinition FloorNameDefinition;
-    public static GameObject GameManagerObject;
-    public static tk2dSpriteCollectionData goheckyourself;
-
     public static void Init()
     {
-        FloorNameDefinition = new GameLevelDefinition()
+        DungeonFactoryData dd = new(
+          dungeonKey              : INTERNAL_NAME,
+          floorName               : FLOOR_NAME,
+          floorNameShort          : FLOOR_SHORT_NAME,
+          levelSubtitle           : FLOOR_SUB,
+          flows                   : [ArmisticeDungeonFlow.Init()],
+          priceMultiplier         : 1.5f,
+          enemyHealthMultiplier   : 2.0f,
+          bossDpsCap              : 78.0f,
+          dungeonPrefabTemplate   : PREFAB_TEMPLATE)
         {
-            dungeonSceneName           = INTERNAL_NAME, //this is the name we will use whenever we want to load our dungeons scene
-            dungeonPrefabPath          = INTERNAL_NAME, //this is what we will use when we want to acess our dungeon prefab
-            priceMultiplier            = 1.5f, //multiplies how much things cost in the shop
-            secretDoorHealthMultiplier = 1, //multiplies how much health secret room doors have, aka how many shots you will need to expose them
-            enemyHealthMultiplier      = 2, //multiplies how much health enemies have
-            damageCap                  = 300, // damage cap for regular enemies
-            bossDpsCap                 = 78, // damage cap for bosses
-            flowEntries                = new List<DungeonFlowLevelEntry>(0),
-            predefinedSeeds            = new List<int>(0)
+          // we need to tweak the Dungeon a bit after Alexandria processes it
+          dungeonPostProcessor = ArmisticeGeonPostProcessor,
+          // include this for custom floor audio (we need to prevent music from playing manually so our hook can properly loop it)
+          musicEventName = "fakedummymusiceventthatdoesntexist",
         };
+        RegisterCustomDungeon(dd);
 
-        CwaffDungeons.Register(
-            internalName: INTERNAL_NAME, floorName: FLOOR_NAME, floorMusic: "clocktowers", loopPoint: 210239, rewindAmount: 182080,
-            dungeonGenerator: ArmisticeGeon, dungeonPrefabTemplate: PREFAB_TEMPLATE, gameLevelDefinition: FloorNameDefinition);
+        CwaffDungeons.Register(internalName: INTERNAL_NAME, floorName: FLOOR_NAME, floorMusic: "clocktowers", loopPoint: 210239, rewindAmount: 182080);
     }
 
-    public static Dungeon ArmisticeGeon(Dungeon dungeon)
+    public static void ArmisticeGeonPostProcessor(DungeonFactoryData dfd, Dungeon dungeon)
     {
         Dungeon MinesDungeonPrefab = CwaffDungeons.GetOrLoadByName_Orig("Base_Mines");
         Dungeon CatacombsPrefab = CwaffDungeons.GetOrLoadByName_Orig("Base_Catacombs");
@@ -59,58 +58,8 @@ public class ArmisticeDungeon
         m_FloorNameStampData.objectStamps = AbbeyDungeonPrefab.stampData.objectStamps;
         m_FloorNameStampData.SymmetricFrameChance = 0.25f;
         m_FloorNameStampData.SymmetricCompleteChance = 0.6f;
+        dungeon.stampData = m_FloorNameStampData;
 
-        dungeon.gameObject.name = INTERNAL_NAME;
-        dungeon.contentSource = ContentSource.CONTENT_UPDATE_03;
-        dungeon.DungeonSeed = 0;
-        dungeon.DungeonFloorName = FLOOR_NAME; // what shows up At the top when floor is loaded
-        dungeon.DungeonShortName = FLOOR_SHORT_NAME; // no clue lol, just make it the same
-        dungeon.DungeonFloorLevelTextOverride = FLOOR_SUB; // what shows up below the floorname
-        dungeon.LevelOverrideType = GameManager.LevelOverrideState.NONE;
-        dungeon.debugSettings = new DebugDungeonSettings()
-        {
-            RAPID_DEBUG_DUNGEON_ITERATION_SEEKER = false,
-            RAPID_DEBUG_DUNGEON_ITERATION = false,
-            RAPID_DEBUG_DUNGEON_COUNT = 50,
-            GENERATION_VIEWER_MODE = false,
-            FULL_MINIMAP_VISIBILITY = false,
-            COOP_TEST = false,
-            DISABLE_ENEMIES = false,
-            DISABLE_LOOPS = false,
-            DISABLE_SECRET_ROOM_COVERS = false,
-            DISABLE_OUTLINES = false,
-            WALLS_ARE_PITS = false
-        };
-        dungeon.ForceRegenerationOfCharacters = false;
-        dungeon.ActuallyGenerateTilemap = true;
-        goheckyourself ??= AbbeyDungeonPrefab.tileIndices.dungeonCollection;
-        dungeon.tileIndices = new TileIndices()
-        {
-            // tilesetId = (GlobalDungeonData.ValidTilesets)CustomValidTilesets.FLOORNAMEGEON, //sets it to our floors CustomValidTileset
-            tilesetId = GlobalDungeonData.ValidTilesets.CATHEDRALGEON,
-
-            //since the tileset im using here is a copy of the Rat dungeon tileset, the first variable in ReplaceDungeonCollection is RatDungeonPrefab.tileIndices.dungeonCollection,
-            //otherwise we will use a different dungeon prefab
-            // dungeonCollection = toolbox.ReplaceDungeonCollection(gofuckyourself, ModPrefabs.ENV_Tileset_FloorName),
-            dungeonCollection = AbbeyDungeonPrefab.tileIndices.dungeonCollection,
-            dungeonCollectionSupportsDiagonalWalls = false,
-            aoTileIndices = AbbeyDungeonPrefab.tileIndices.aoTileIndices,
-            placeBorders = true,
-            placePits = false,
-            chestHighWallIndices = new List<TileIndexVariant>() {
-                new TileIndexVariant() {
-                    index = 41,
-                    likelihood = 0.5f,
-                    overrideLayerIndex = 0,
-                    overrideIndex = 0
-                }
-            },
-            decalIndexGrid = null,
-            patternIndexGrid = AbbeyDungeonPrefab.tileIndices.patternIndexGrid,
-            globalSecondBorderTiles = new List<int>(0),
-            edgeDecorationTiles = null
-        };
-        dungeon.tileIndices.dungeonCollection.name = "ENV_FloorName_Collection";
         dungeon.roomMaterialDefinitions = new DungeonMaterial[] {
             FinalScenario_MainMaterial,
             FinalScenario_MainMaterial,
@@ -120,67 +69,12 @@ public class ArmisticeDungeon
             FinalScenario_MainMaterial,
             FinalScenario_MainMaterial
         };
-        dungeon.dungeonWingDefinitions = new DungeonWingDefinition[0];
-
-        //This section can be used to take parts from other floors and use them as our own.
-        //we can make the running dust from one floor our own, the tables from another our own,
-        //we can use all of the stuff from the same floor, or if you want, you can make your own.
-        dungeon.pathGridDefinitions = new List<TileIndexGrid>() { MinesDungeonPrefab.pathGridDefinitions[0] };
-        dungeon.dungeonDustups = new DustUpVFX()
-        {
-            runDustup = MinesDungeonPrefab.dungeonDustups.runDustup,
-            waterDustup = MinesDungeonPrefab.dungeonDustups.waterDustup,
-            additionalWaterDustup = MinesDungeonPrefab.dungeonDustups.additionalWaterDustup,
-            rollNorthDustup = MinesDungeonPrefab.dungeonDustups.rollNorthDustup,
-            rollNorthEastDustup = MinesDungeonPrefab.dungeonDustups.rollNorthEastDustup,
-            rollEastDustup = MinesDungeonPrefab.dungeonDustups.rollEastDustup,
-            rollSouthEastDustup = MinesDungeonPrefab.dungeonDustups.rollSouthEastDustup,
-            rollSouthDustup = MinesDungeonPrefab.dungeonDustups.rollSouthDustup,
-            rollSouthWestDustup = MinesDungeonPrefab.dungeonDustups.rollSouthWestDustup,
-            rollWestDustup = MinesDungeonPrefab.dungeonDustups.rollWestDustup,
-            rollNorthWestDustup = MinesDungeonPrefab.dungeonDustups.rollNorthWestDustup,
-            rollLandDustup = MinesDungeonPrefab.dungeonDustups.rollLandDustup
-        };
-        dungeon.PatternSettings = new SemioticDungeonGenSettings()
-        {
-            flows = new List<DungeonFlow>() {
-                ArmisticeDungeonFlow.Init(),
-            },
-            mandatoryExtraRooms = new List<ExtraIncludedRoomData>(0),
-            optionalExtraRooms = new List<ExtraIncludedRoomData>(0),
-            MAX_GENERATION_ATTEMPTS = 250,
-            DEBUG_RENDER_CANVASES_SEPARATELY = false
-        };
-
-        dungeon.damageTypeEffectMatrix = MinesDungeonPrefab.damageTypeEffectMatrix;
-        dungeon.stampData = m_FloorNameStampData;
-        dungeon.UsesCustomFloorIdea = false;
-        dungeon.FloorIdea = new RobotDaveIdea()
-        {
-            ValidEasyEnemyPlaceables = new DungeonPlaceable[0],
-            ValidHardEnemyPlaceables = new DungeonPlaceable[0],
-            UseWallSawblades = false,
-            UseRollingLogsVertical = true,
-            UseRollingLogsHorizontal = true,
-            UseFloorPitTraps = false,
-            UseFloorFlameTraps = true,
-            UseFloorSpikeTraps = true,
-            UseFloorConveyorBelts = true,
-            UseCaveIns = true,
-            UseAlarmMushrooms = false,
-            UseChandeliers = true,
-            UseMineCarts = false,
-            CanIncludePits = false
-        };
 
         //more variable we can copy from other floors, or make our own
-        dungeon.PlaceDoors = true;
         dungeon.doorObjects = CatacombsPrefab.doorObjects;
         dungeon.oneWayDoorObjects = MinesDungeonPrefab.oneWayDoorObjects;
         dungeon.oneWayDoorPressurePlate = MinesDungeonPrefab.oneWayDoorPressurePlate;
         dungeon.phantomBlockerDoorObjects = MinesDungeonPrefab.phantomBlockerDoorObjects;
-        dungeon.UsesWallWarpWingDoors = false;
-        dungeon.baseChestContents = CatacombsPrefab.baseChestContents;
         dungeon.SecretRoomSimpleTriggersFacewall = new List<GameObject>() { CatacombsPrefab.SecretRoomSimpleTriggersFacewall[0] };
         dungeon.SecretRoomSimpleTriggersSidewall = new List<GameObject>() { CatacombsPrefab.SecretRoomSimpleTriggersSidewall[0] };
         dungeon.SecretRoomComplexTriggers = new List<ComplexSecretRoomTrigger>(0);
@@ -188,19 +82,10 @@ public class ArmisticeDungeon
         dungeon.SecretRoomHorizontalPoofVFX = CatacombsPrefab.SecretRoomHorizontalPoofVFX;
         dungeon.SecretRoomVerticalPoofVFX = CatacombsPrefab.SecretRoomVerticalPoofVFX;
         dungeon.sharedSettingsPrefab = CatacombsPrefab.sharedSettingsPrefab;
-        dungeon.NormalRatGUID = string.Empty;
-        dungeon.BossMasteryTokenItemId = CatacombsPrefab.BossMasteryTokenItemId;
-        dungeon.UsesOverrideTertiaryBossSets = false;
-        dungeon.OverrideTertiaryRewardSets = new List<TertiaryBossRewardSet>(0);
-        dungeon.defaultPlayerPrefab = MinesDungeonPrefab.defaultPlayerPrefab;
-        dungeon.StripPlayerOnArrival = false;
-        dungeon.SuppressEmergencyCrates = false;
-        dungeon.SetTutorialFlag = false;
         dungeon.PlayerIsLight = true;
         dungeon.PlayerLightColor = CatacombsPrefab.PlayerLightColor;
         dungeon.PlayerLightIntensity = 4;
         dungeon.PlayerLightRadius = 4;
-        dungeon.PrefabsToAutoSpawn = new GameObject[0];
 
         //include this for custom floor audio (we need to prevent music from playing manually so our hook can properly loop it)
         dungeon.musicEventName = "fakedummymusiceventthatdoesntexist";
@@ -209,136 +94,40 @@ public class ArmisticeDungeon
         // RatDungeonPrefab = null;
         MinesDungeonPrefab = null;
         AbbeyDungeonPrefab = null;
-
-        return dungeon;
     }
 }
 
-public class ArmisticeDungeonFlow {
+public class ArmisticeDungeonFlow
+{
+    public static DungeonFlow Init()
+    {
+        DungeonFlow flow = ScriptableObject.CreateInstance<DungeonFlow>();
 
-    public static DungeonFlow Init() {
-        DungeonFlow m_CachedFlow = ScriptableObject.CreateInstance<DungeonFlow>();
+        DungeonFlowNode startNode = flow.CreateNode(
+            roomCategory       : PrototypeDungeonRoom.RoomCategory.CONNECTOR,
+            overrideExactRoom  : CwaffDungeonPrefabs.elevator_entrance);
 
-        DungeonFlowNode Node_00 = new DungeonFlowNode(m_CachedFlow) {
-            isSubchainStandin = false,
-            nodeType = DungeonFlowNode.ControlNodeType.ROOM,
-            roomCategory = PrototypeDungeonRoom.RoomCategory.CONNECTOR,
-            percentChance = 1f,
-            priority = DungeonFlowNode.NodePriority.MANDATORY,
-            overrideExactRoom = CwaffDungeonPrefabs.elevator_entrance,
-            overrideRoomTable = null,
-            capSubchain = false,
-            subchainIdentifier = string.Empty,
-            limitedCopiesOfSubchain = false,
-            maxCopiesOfSubchain = 1,
-            subchainIdentifiers = new List<string>(0),
-            receivesCaps = false,
-            isWarpWingEntrance = false,
-            handlesOwnWarping = false,
-            forcedDoorType = DungeonFlowNode.ForcedDoorType.NONE,
-            loopForcedDoorType = DungeonFlowNode.ForcedDoorType.NONE,
-            nodeExpands = false,
-            initialChainPrototype = "n",
-            chainRules = new List<ChainRule>(0),
-            minChainLength = 3,
-            maxChainLength = 8,
-            minChildrenToBuild = 1,
-            maxChildrenToBuild = 1,
-            canBuildDuplicateChildren = false,
-            parentNodeGuid = string.Empty,
-            childNodeGuids = new List<string>(0),
-            loopTargetNodeGuid = string.Empty,
-            loopTargetIsOneWay = false,
-            guidAsString = Guid.NewGuid().ToString(),
-            flow = m_CachedFlow,
-        };
+        DungeonFlowNode bossNode = flow.CreateNode(
+            roomCategory       : PrototypeDungeonRoom.RoomCategory.CONNECTOR,
+            overrideExactRoom  : ArmisticeBoss.ArmisticeBossRoom);
 
-        DungeonFlowNode BossRoomNode = new DungeonFlowNode(m_CachedFlow) {
-            isSubchainStandin = false,
-            nodeType = DungeonFlowNode.ControlNodeType.ROOM,
-            roomCategory = PrototypeDungeonRoom.RoomCategory.CONNECTOR,
-            percentChance = 1f,
-            priority = DungeonFlowNode.NodePriority.MANDATORY,
-            overrideExactRoom = ArmisticeBoss.ArmisticeBossRoom,
-            overrideRoomTable = null,
-            capSubchain = false,
-            subchainIdentifier = string.Empty,
-            limitedCopiesOfSubchain = false,
-            maxCopiesOfSubchain = 1,
-            subchainIdentifiers = new List<string>(0),
-            receivesCaps = false,
-            isWarpWingEntrance = false,
-            handlesOwnWarping = false,
-            forcedDoorType = DungeonFlowNode.ForcedDoorType.NONE,
-            loopForcedDoorType = DungeonFlowNode.ForcedDoorType.NONE,
-            nodeExpands = false,
-            initialChainPrototype = "n",
-            chainRules = new List<ChainRule>(0),
-            minChainLength = 3,
-            maxChainLength = 8,
-            minChildrenToBuild = 1,
-            maxChildrenToBuild = 1,
-            canBuildDuplicateChildren = false,
-            parentNodeGuid = string.Empty,
-            childNodeGuids = new List<string>(0),
-            loopTargetNodeGuid = string.Empty,
-            loopTargetIsOneWay = false,
-            guidAsString = Guid.NewGuid().ToString(),
-        };
+        DungeonFlowNode endNode = flow.CreateNode(
+            roomCategory       : PrototypeDungeonRoom.RoomCategory.EXIT,
+            overrideExactRoom  : CwaffDungeonPrefabs.exit_room_basic);
 
-        DungeonFlowNode Node_99 = new DungeonFlowNode(m_CachedFlow) {
-            isSubchainStandin = false,
-            nodeType = DungeonFlowNode.ControlNodeType.ROOM,
-            roomCategory = PrototypeDungeonRoom.RoomCategory.EXIT,
-            percentChance = 1f,
-            priority = DungeonFlowNode.NodePriority.MANDATORY,
-            overrideExactRoom = CwaffDungeonPrefabs.exit_room_basic,
-            overrideRoomTable = null,
-            capSubchain = false,
-            subchainIdentifier = string.Empty,
-            limitedCopiesOfSubchain = false,
-            maxCopiesOfSubchain = 1,
-            subchainIdentifiers = new List<string>(0),
-            receivesCaps = false,
-            isWarpWingEntrance = false,
-            handlesOwnWarping = false,
-            forcedDoorType = DungeonFlowNode.ForcedDoorType.NONE,
-            loopForcedDoorType = DungeonFlowNode.ForcedDoorType.NONE,
-            nodeExpands = false,
-            initialChainPrototype = "n",
-            chainRules = new List<ChainRule>(0),
-            minChainLength = 3,
-            maxChainLength = 8,
-            minChildrenToBuild = 1,
-            maxChildrenToBuild = 1,
-            canBuildDuplicateChildren = false,
-            parentNodeGuid = string.Empty,
-            childNodeGuids = new List<string>(0),
-            loopTargetNodeGuid = string.Empty,
-            loopTargetIsOneWay = false,
-            guidAsString = Guid.NewGuid().ToString(),
-            flow = m_CachedFlow,
-        };
+        flow.name = $"{ArmisticeDungeon.INTERNAL_NAME}_flow";
+        flow.fallbackRoomTable = CwaffDungeonPrefabs.SewersRoomTable;
+        flow.subtypeRestrictions = new List<DungeonFlowSubtypeRestriction>(0);
+        flow.flowInjectionData = new List<ProceduralFlowModifierData>(0);
+        flow.sharedInjectionData = new List<SharedInjectionData>(0);
 
-        m_CachedFlow.name = $"{ArmisticeDungeon.INTERNAL_NAME}_flow";
-        // m_CachedFlow.fallbackRoomTable = BossrushFlows.Bossrush_01_Castle.fallbackRoomTable;
-        m_CachedFlow.fallbackRoomTable = CwaffDungeonPrefabs.SewersRoomTable;
-        m_CachedFlow.subtypeRestrictions = new List<DungeonFlowSubtypeRestriction>(0);
-        m_CachedFlow.flowInjectionData = new List<ProceduralFlowModifierData>(0);
-        m_CachedFlow.sharedInjectionData = new List<SharedInjectionData>(0);
+        flow.Initialize();
+        flow.AddNodeToFlow(startNode, null);
+        flow.AddNodeToFlow(bossNode, startNode);
+        flow.AddNodeToFlow(endNode, bossNode);
 
-        m_CachedFlow.Initialize();
+        flow.FirstNode = startNode;
 
-        m_CachedFlow.AddNodeToFlow(Node_00, null);
-        m_CachedFlow.AddNodeToFlow(BossRoomNode, Node_00);
-        m_CachedFlow.AddNodeToFlow(Node_99, BossRoomNode);
-
-        m_CachedFlow.FirstNode = Node_00;
-
-        // ETGModConsole.Log("loaded flow "+m_CachedFlow.name);
-
-        // FlowHelpers.PrintFlow(m_CachedFlow);
-
-        return m_CachedFlow;
+        return flow;
     }
 }

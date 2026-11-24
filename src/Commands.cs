@@ -333,9 +333,9 @@ public class Commands
                 // PrototypeDungeonRoom room = winchesterRooms.elements[1].room;
                 if (room != null)
                 {
-                    // System.Console.WriteLine($"generating debug flow with room {room.name}");
-                    // OneOffDebugDungeonFlow.TestSingleRoom(room);
-                    GameManager.Instance.LoadCustomLevel(GauntletDungeon.INTERNAL_NAME);
+                    System.Console.WriteLine($"generating debug flow with room {room.name}");
+                    OneOffDebugDungeonFlow.TestSingleRoom(room);
+                    // GameManager.Instance.LoadCustomLevel(GauntletDungeon.INTERNAL_NAME);
                 }
                 else
                     System.Console.WriteLine($"attempted to generate null room");
@@ -366,12 +366,6 @@ public class FlowCommands {
     }
 
     public static void Install() {
-        if (CwaffDungeons._KnownFlows != null && CwaffDungeons._KnownFlows.Count > 0) {
-            foreach (DungeonFlow flow in CwaffDungeons._KnownFlows) {
-                if (flow.name != null && flow.name != string.Empty) { knownFlows.Add(flow.name.ToLower()); }
-            }
-        }
-
         foreach (GameLevelDefinition dungeonFloors in GameManager.Instance.dungeonFloors) {
             if (dungeonFloors.dungeonPrefabPath != null && dungeonFloors.dungeonPrefabPath != string.Empty) {
                 knownTilesets.Add(dungeonFloors.dungeonPrefabPath.ToLower());

@@ -55,6 +55,7 @@ global using static PickupObject;            //ItemQuality
 global using static BasicBeamController;     //BeamState
 global using static DeadlyDeadlyGoopManager; //GoopPositionData
 global using static PlayerStats;             //StatType
+global using static Alexandria.DungeonAPI.DungeonFactory; //DungeonFactoryData
 
 namespace CwaffingTheGungy;
 
@@ -420,6 +421,14 @@ public class Initialisation : BaseUnityPlugin
                 setupCharactersWatch.Stop();
             #endregion
 
+            #region Bosses yo (not async for now due to needing to load boss card textures)
+                System.Diagnostics.Stopwatch setupBossesWatch = System.Diagnostics.Stopwatch.StartNew();
+                BossShared.Init();
+                SansBoss.Init();
+                ArmisticeBoss.Init();
+                setupBossesWatch.Stop();
+            #endregion
+
             #region Floor and Flow Initialization (sync for now, might not need to be)
                 System.Diagnostics.Stopwatch setupFloorsWatch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -440,7 +449,6 @@ public class Initialisation : BaseUnityPlugin
                     encounterAssets = ResourceManager.LoadAssetBundle("encounters_base_001");
 
                     CwaffDungeonPrefabs.InitCustomPrefabs(sharedAssets, sharedAssets2, braveResources, enemiesBase);
-                    CwaffDungeons.InitDungeonFlows(sharedAssets2);
                 } catch (Exception ex) {
                     ETGModConsole.Log("[CtG] ERROR: Exception occured while building prefabs!", true);
                     Debug.LogException(ex);
@@ -467,14 +475,6 @@ public class Initialisation : BaseUnityPlugin
                 ShufflePuzzleRoomController.Init();
 
                 setupFloorsWatch.Stop();
-            #endregion
-
-            #region Bosses yo (not async for now due to needing to load boss card textures)
-                System.Diagnostics.Stopwatch setupBossesWatch = System.Diagnostics.Stopwatch.StartNew();
-                BossShared.Init();
-                SansBoss.Init();
-                ArmisticeBoss.Init();
-                setupBossesWatch.Stop();
             #endregion
 
             #region Synergies (not async due to safety concerns + it's fast already)
