@@ -1374,7 +1374,7 @@ public static class Lazy
     GameObject placeableObject = new GameObject(guid).RegisterPrefab();
     T t = placeableObject.AddComponent<T>(); // called after registering prefab so Start() isn't immediately called
     DungeonPlaceable placeable = BreakableAPIToolbox.GenerateDungeonPlaceable(new(){{placeableObject, 1f}});
-    StaticReferences.StoredDungeonPlaceables.Add(guid, placeable);
+    StaticReferences.customPlaceables.Add(guid, placeable);
     Alexandria.DungeonAPI.StaticReferences.customPlaceables.Add($"{C.MOD_PREFIX}:{guid}", placeable); // prepend our mod's prefix to the guid for RAT
     return t;
   }
@@ -1383,7 +1383,7 @@ public static class Lazy
   public static GameObject RegisterEasyRATPlaceable(this GameObject placeableObject, string guid)
   {
     DungeonPlaceable placeable = BreakableAPIToolbox.GenerateDungeonPlaceable(new(){{placeableObject, 1f}});
-    StaticReferences.StoredDungeonPlaceables.Add(guid, placeable);
+    StaticReferences.customPlaceables.Add(guid, placeable);
     Alexandria.DungeonAPI.StaticReferences.customPlaceables.Add($"{C.MOD_PREFIX}:{guid}", placeable); // prepend our mod's prefix to the guid for RAT
     return placeableObject;
   }
