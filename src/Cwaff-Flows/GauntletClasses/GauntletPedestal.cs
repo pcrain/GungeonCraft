@@ -244,7 +244,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       {
         interactor.HandleChoiceDialogue(
           optionA         : "Do nothing",
-          optionB         : $"Take {this._gpd.pathName} (leave the Gauntlet)",
+          optionB         : $"Take [color #{ColorUtility.ToHtmlStringRGB(this._gpd.conduitColor)}]{this._gpd.pathName}[/color] (leave the Gauntlet)",
           optionACallback : (p) => {},
           optionBCallback : (p) => TakeGun(p),
           sprite          : this._sprite
@@ -269,6 +269,14 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       const float LEAVE_TIME = 1.25f;
 
       GauntletChallengeController.Instance.EndChallenge();
+      if (leavingGauntlet)
+      {
+        if (GameManager.Instance.DungeonMusicController is DungeonFloorMusicController dfmc && dfmc.m_coreMusicEventID > 0)
+        {
+          AkSoundEngine.StopPlayingID(dfmc.m_coreMusicEventID, 0, AkCurveInterpolation.AkCurveInterpolation_Constant);
+          dfmc.m_coreMusicEventID = 0;
+        }
+      }
 
       interactor.SetInputOverride("gauntlet_warp");
       if (!_ScreenTransitionMaterial)
