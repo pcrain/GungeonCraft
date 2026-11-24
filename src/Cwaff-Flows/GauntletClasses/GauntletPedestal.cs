@@ -109,6 +109,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       return mat;
     }
 
+    private static readonly Vector2 _BASE_REWARD_OFFSET = new Vector2(0.0f, 1.0f);
     private void SetUpRewardPedestal()
     {
       const float SPREAD = 180f;
@@ -120,15 +121,21 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       float gap = SPREAD / (slots - 1);
       float startAngle = -0.5f * SPREAD + gap;
 
-      Vector2 basePos = base.gameObject.transform.position.Quantize(0.0625f) + new Vector3(_PEDESTAL_FUDGE_OFFSET, 0, 0);
+      Vector2 basePos = base.gameObject.GetComponent<tk2dSprite>().WorldBottomCenter.Quantize(0.0625f) + _BASE_REWARD_OFFSET;
       for (int i = 0; i < numPedestals; ++i)
       {
         Vector2 offset = (BASE_DIR + startAngle).ToVector(BASE_RADIUS).Quantize(0.0625f);
         startAngle += gap;
         GameObject rewardPedestalObject = UnityEngine.Object.Instantiate(
-          GameManager.Instance.Dungeon.sharedSettingsPrefab.ChestsForBosses.elements[0].rawGameObject,
-          // Alexandria.DungeonAPI.SetupExoticObjects.Golden_Boss_Pedestal,
-          basePos + offset, Quaternion.identity);
+          GauntletDungeon.GauntletRewardPedestalPrefab, basePos + offset, Quaternion.identity);
+        tk2dSprite pedestalSprite = rewardPedestalObject.GetComponent<tk2dSprite>();
+        pedestalSprite.SetUpConduitGunShaders(true, Color.white, this._gpd.conduitColor);
+        Material pedestalMat = rewardPedestalObject.GetComponent<tk2dSprite>().renderer.material;
+        float width = pedestalSprite.GetCurrentSpriteDef().GetBounds().size.x;
+        pedestalMat.SetFloat("_BaseEmission", 0.1f);
+        pedestalMat.SetFloat("_EmissionPower", 100.0f);
+        pedestalMat.SetFloat("_StrobeWidth", width);
+        pedestalMat.SetFloat("_StrobeSpacing", width);
         RewardPedestal rewardPedestal = rewardPedestalObject.GetComponent<RewardPedestal>();
         rewardPedestal.m_room = this._room;
         rewardPedestalObject.AddComponent<YouMayChooseOnlyOne>().Setup(this.index);
@@ -319,11 +326,24 @@ public class YouMayChooseOnlyOne : MonoBehaviour
   private static List<YouMayChooseOnlyOne> _Candidates = new();
 
   private int index = -1;
+  private tk2dSpriteAnimator _animator;
+  private Vector2 _startPos;
 
   public void Setup(int index)
   {
     this.index = index;
+    this._animator = base.gameObject.GetComponent<tk2dSpriteAnimator>();
+    this._startPos = base.transform.position;
+    SpriteOutlineManager.AddOutlineToSprite(base.gameObject.GetComponent<tk2dSprite>(), Color.black, 1f);
     _Actives.Add(this);
+  }
+
+  private void Update()
+  {
+    if (!this._animator.IsPlaying("crumbling"))
+      return;
+    float xOff = (2f * C.PIXEL_SIZE) * Mathf.Sin(200f * BraveTime.ScaledTimeSinceStartup);
+    base.transform.position = this._startPos + new Vector2(xOff, 0.0f).Quantize(C.PIXEL_SIZE);
   }
 
   public void OneHasBeenChosen()
@@ -334,17 +354,24 @@ public class YouMayChooseOnlyOne : MonoBehaviour
         _Candidates.Add(ymcoo);
     foreach (YouMayChooseOnlyOne ymcoo in _Candidates)
     {
+      ymcoo._animator.Play("crumbling");
       if (ymcoo.gameObject.GetComponent<RewardPedestal>() is RewardPedestal rw)
       {
         RoomHandler room = ymcoo.gameObject.transform.position.GetAbsoluteRoom();
         room.DeregisterInteractable(rw);
         if (rw.m_registeredIconRoom != null)
           Minimap.Instance.DeregisterRoomIcon(rw.m_registeredIconRoom, rw.minimapIconInstance);
+        UnityEngine.Object.Destroy(rw.m_itemDisplaySprite.gameObject);
       }
-      LootEngine.DoDefaultPurplePoof(ymcoo.gameObject.GetComponent<tk2dBaseSprite>().WorldCenter);
-      UnityEngine.Object.Destroy(ymcoo.gameObject);
+      ymcoo.gameObject.GetComponent<SpeculativeRigidbody>().enabled = false;
+      ymcoo.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
+      Transform shadow = ymcoo.transform.Find("Pedestal_Shadow");
+      shadow.parent = null;
+      UnityEngine.Object.Destroy(shadow.gameObject);
     }
     _Candidates.Clear();
+    base.gameObject.Play("gauntlet_pedestal_crumble_sound");
+    GameManager.Instance.MainCameraController.DoScreenShake(new ScreenShakeSettings(0.5f, 12f, 0.35f, 0f), null);
   }
 
   private void OnDestroy()

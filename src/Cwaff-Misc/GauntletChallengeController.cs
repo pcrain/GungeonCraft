@@ -6,7 +6,6 @@ namespace CwaffingTheGungy;
     - design grand loot pool
     - design gauntlet entrance
 
-    - better VFX for reward pedestals appearing / disappearing
     - design all the guns and add them as pedestal rewards
 */
 

@@ -8,19 +8,16 @@ public class GauntletDungeon
     public const string FLOOR_SUB        = "";
     public const string PREFAB_TEMPLATE  = "Base_Cathedral";
 
-    public static GameObject GauntletPedestalPrefab;
+    public static GameObject GauntletGunPedestalPrefab;
+    public static GameObject GauntletRewardPedestalPrefab;
     public static List<PrototypeDungeonRoom> Rooms = new();
     public static List<List<PrototypeDungeonRoom>> PathRooms = new();
     public static List<string> PathNames = new();
 
     public static void Init()
     {
-        GauntletPedestalPrefab = Alexandria.DungeonAPI.SetupExoticObjects.Golden_Boss_Pedestal.ClonePrefab();
-        UnityEngine.Object.DestroyImmediate(GauntletPedestalPrefab.GetComponent<RewardPedestal>());
-        GauntletPedestalPrefab.AddComponent<GauntletPedestal>();
-
         Ferocity.Init(); // TODO: relocate
-
+        SetupPrefabs();
         LoadGauntletRooms();
 
         DungeonFactoryData dd = new(
@@ -42,6 +39,28 @@ public class GauntletDungeon
         RegisterCustomDungeon(dd);
 
         CwaffDungeons.Register(internalName: INTERNAL_NAME, floorName: FLOOR_NAME, floorMusic: "nomusic", loopPoint: 210239, rewindAmount: 182080);
+    }
+
+    private static void SetupPrefabs()
+    {
+        GauntletGunPedestalPrefab = Alexandria.DungeonAPI.SetupExoticObjects.Golden_Boss_Pedestal.ClonePrefab();
+        UnityEngine.Object.DestroyImmediate(GauntletGunPedestalPrefab.GetComponent<RewardPedestal>());
+        GauntletGunPedestalPrefab.AddComponent<GauntletPedestal>();
+
+        GauntletRewardPedestalPrefab = GameManager.Instance.Dungeon.sharedSettingsPrefab.ChestsForBosses.elements[0].rawGameObject.ClonePrefab();
+        GauntletRewardPedestalPrefab.GetComponent<tk2dSprite>().SetSprite(VFX.Collection, VFX.Collection.GetSpriteIdByName("gauntlet_pedestal_normal_001"));
+        tk2dSpriteAnimator grppAnim = GauntletRewardPedestalPrefab.GetComponent<tk2dSpriteAnimator>();
+        tk2dSpriteAnimationClip normalClip = GauntletRewardPedestalPrefab.NewAnimation("normal", ResMap.Get("gauntlet_pedestal_normal"),
+          fps: 8, anchor: Anchor.MiddleCenter);
+        tk2dSpriteAnimationClip crumbleClip = GauntletRewardPedestalPrefab.NewAnimation("crumbling", ResMap.Get("gauntlet_pedestal_crumbling"),
+          fps: 10, loops: false, anchor: Anchor.MiddleCenter);
+        grppAnim.Library = GauntletRewardPedestalPrefab.AddComponent<tk2dSpriteAnimation>();
+        grppAnim.Library.clips = [normalClip, crumbleClip];
+        grppAnim.playAutomatically = false;
+        GauntletRewardPedestalPrefab.AutoRigidBody(height: 0.8f);
+        RewardPedestal grppReward = GauntletRewardPedestalPrefab.GetComponent<RewardPedestal>();
+        grppReward.spawnTransform.localPosition = new Vector2(0.0f, 0.125f);
+        grppReward.gameObject.transform.Find("Pedestal_Shadow").localPosition = new Vector2(-15/16f, -24/16f);
     }
 
     private static void LoadGauntletRooms()
@@ -201,7 +220,7 @@ public class GauntletDungeonFlow
 
           warpHub.overrideExactRoom.AddPlaceable(
             FloorToolbox.GenerateSimplePlaceable(
-              GauntletDungeon.GauntletPedestalPrefab.ClonePrefab().Attach<GauntletPedestal>(p => {
+              GauntletDungeon.GauntletGunPedestalPrefab.ClonePrefab().Attach<GauntletPedestal>(p => {
                 p.targetRoom = emptyPathStartRoom.name;
                 p.index = i;
               })
@@ -209,7 +228,7 @@ public class GauntletDungeonFlow
           );
           emptyPathEndRoom.AddPlaceable(
             FloorToolbox.GenerateSimplePlaceable(
-              GauntletDungeon.GauntletPedestalPrefab.ClonePrefab().Attach<GauntletPedestal>(p => {
+              GauntletDungeon.GauntletGunPedestalPrefab.ClonePrefab().Attach<GauntletPedestal>(p => {
                 p.targetRoom = warpHub.overrideExactRoom.name;
                 p.index = i;
               })

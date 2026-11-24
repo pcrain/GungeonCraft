@@ -516,3 +516,4 @@ steel_drum_note_26_d6,-3.0,1,sound,0
 gauntlet_warp_sound,4.0,1,sound,0
 gauntlet_music,5.0,0,music,0
 alacritous_dash,3.0,1,sound,0
+gauntlet_pedestal_crumble_sound,5.0,1,sound,1
