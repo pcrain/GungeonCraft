@@ -2,7 +2,7 @@ namespace CwaffingTheGungy;
 
 public class EnemyProjectileAcuifier : MonoBehaviour
 {
-  private const float _HIDE_TIME = 0.35f;
+  private const float _HIDE_TIME = 0.125f;
 
   private Projectile _proj;
   private tk2dBaseSprite _sprite;
@@ -28,6 +28,21 @@ public class EnemyProjectileAcuifier : MonoBehaviour
       this._mat.shader = ShaderCache.Acquire("Brave/Internal/SimpleAlphaFadeUnlit");
       // this._mat.SetFloat(CwaffVFX._EmissivePowerId, 1.0f);
       this._mat.SetFloat(CwaffVFX._FadeId, 1.0f);
+    }
+    if (base.gameObject.GetComponent<ProjectileTrailRendererController>() is ProjectileTrailRendererController trail)
+    {
+      trail.Stop();
+      if (trail.trailRenderer is TrailRenderer tr)
+        tr.enabled = false;
+      if (trail.customTrailRenderer is CustomTrailRenderer ctr)
+      {
+        ctr.Clear();
+        ctr.lifeTime = 0.0f;
+        ctr.emit = false;
+        ctr.enabled = false;
+      }
+      this._proj.TrailRendererController = null;
+      UnityEngine.Object.Destroy(trail);
     }
   }
 

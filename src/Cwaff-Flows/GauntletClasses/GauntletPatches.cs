@@ -478,3 +478,15 @@ internal static class RewardPedestalInteractPostfixPatch
       CwaffRunData.Instance.masteryRoundAbandoned = -1;
     }
 }
+
+/// <summary>Make sure enemies like Minelets reapply their gauntlet shaders after un-transforming</summary>
+[HarmonyPatch(typeof(TransformBehavior), nameof(TransformBehavior.EndState))]
+internal static class TransformBehaviorEndStatePatch
+{
+    private static void Postfix(TransformBehavior __instance)
+    {
+      GauntletPath path = GauntletChallengeController.ActiveChallenge;
+      if (path != GauntletPath.NONE && __instance.m_aiActor is AIActor actor)
+        actor.ApplyGauntletShader(path);
+    }
+}
