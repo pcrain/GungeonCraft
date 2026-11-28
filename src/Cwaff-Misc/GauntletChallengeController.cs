@@ -1,7 +1,6 @@
 namespace CwaffingTheGungy;
 
 /* TODO:
-    - design all the challenge rooms
     - design loot pools for challenge paths
     - design grand loot pool
 

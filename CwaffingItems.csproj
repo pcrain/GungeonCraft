@@ -359,6 +359,7 @@
     <EmbeddedResource Include="Resources\rogo_victory.png"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_duplicity_003.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_ferocity_002.newroom"/>
+    <EmbeddedResource Include="Resources\Rooms\gauntlet_dexterity_001.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_duplicity_004.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_entrance.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_ferocity_004.newroom"/>
@@ -371,7 +372,9 @@
     <EmbeddedResource Include="Resources\Rooms\gauntlet_tenacity_004.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_acuity_004.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\floor_puzzle.newroom"/>
+    <EmbeddedResource Include="Resources\Rooms\gauntlet_dexterity_004.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_ferocity_001.newroom"/>
+    <EmbeddedResource Include="Resources\Rooms\gauntlet_dexterity_003.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_alacrity_005.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_duplicity_002.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_acuity_005.newroom"/>
@@ -380,8 +383,10 @@
     <EmbeddedResource Include="Resources\Rooms\gauntlet_temerity_003.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\barter.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\petshop.newroom"/>
+    <EmbeddedResource Include="Resources\Rooms\gauntlet_dexterity_002.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_alacrity_002.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_acuity_003.newroom"/>
+    <EmbeddedResource Include="Resources\Rooms\gauntlet_dexterity_005.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\pizza.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_temerity_002.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_temerity_005.newroom"/>
