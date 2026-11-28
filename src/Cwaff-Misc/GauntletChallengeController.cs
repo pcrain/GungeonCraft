@@ -4,7 +4,6 @@ namespace CwaffingTheGungy;
     - design all the challenge rooms
     - design loot pools for challenge paths
     - design grand loot pool
-    - design gauntlet entrance
 
     - design all the guns and add them as pedestal rewards
 */
@@ -27,7 +26,7 @@ public class GauntletChallengeController : MonoBehaviour
   private static Material _DexterityScreenMaterial = null;
 
   internal const string _GAUNTLET_WARP_REASON = "gauntlet_warp";
-  private const float FEROCITY_HEALTH_MULT = 3.0f;
+  private const float FEROCITY_HEALTH_MULT = 4.0f;
 
   internal List<GauntletPedestal> _unpairedPedestals = new();
   private GauntletPath _activeChallenge = GauntletPath.NONE;

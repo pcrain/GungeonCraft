@@ -2,6 +2,8 @@ namespace CwaffingTheGungy;
 
 public class GauntletEntrancePedestal : MonoBehaviour
 {
+  private const int _NUM_HITS = 4;
+
   private int _masterRoundId           = -1;
   private tk2dSprite _sprite           = null;
   private SpeculativeRigidbody _body   = null;
@@ -25,16 +27,17 @@ public class GauntletEntrancePedestal : MonoBehaviour
   {
     this._masterRoundId = masterRoundId;
     if (this._masterRoundId == -1)
-      this._masterRoundId = (int)Items.MasterRound5; // TODO: remove and use proper logic
+      this._masterRoundId = (int)Items.MasterRound5;
 
+    // REFACTOR: most of this can be moved to the prefab setup
     this._sprite = base.gameObject.GetComponent<tk2dSprite>();
     this._body = base.gameObject.GetComponent<SpeculativeRigidbody>();
     this._room = base.transform.position.GetAbsoluteRoom();
     this._rw = base.gameObject.GetComponent<RewardPedestal>();
     this._breakable = base.gameObject.GetComponent<MajorBreakable>();
-    this._breakable.MinHits = 3;
-    this._breakable.HitPoints = 3;
-    this._breakable.MaxHitPoints = 3;
+    this._breakable.MinHits = _NUM_HITS;
+    this._breakable.HitPoints = _NUM_HITS;
+    this._breakable.MaxHitPoints = _NUM_HITS;
     this._breakable.TemporarilyInvulnerable = false;
     this._breakable.OnBreak += this.OnBreak;
     this._animator = base.gameObject.GetComponent<tk2dSpriteAnimator>();
