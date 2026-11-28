@@ -289,6 +289,7 @@
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletPath.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\DextrousShadow.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\DuplicitousEnemy.cs"/>
+    <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletEntrancePedestal.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletHelpers.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\EnemyProjectileAcuifier.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletPedestal.cs"/>
@@ -358,6 +359,7 @@
     <EmbeddedResource Include="Resources\rogo_victory.png"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_duplicity_003.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_duplicity_004.newroom"/>
+    <EmbeddedResource Include="Resources\Rooms\gauntlet_entrance.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_duplicity_001.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_alacrity_003.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_tenacity_002.newroom"/>

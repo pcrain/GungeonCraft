@@ -450,3 +450,31 @@ internal static class BasicBeamControllerFindBeamTargetPatch
         Mathf.Clamp(proj.baseData.speed, _MIN_BEAM_PROJ_SPEED, _MAX_BEAM_PROJ_SPEED), 1, adjustForTurboMode: true);
     }
 }
+
+/// <summary>Detect when mastery rounds have spawned in via a reward pedestal</summary>
+[HarmonyPatch(typeof(RewardPedestal), nameof(RewardPedestal.DetermineContents))]
+internal static class RewardPedestalDetermineContentsPatch
+{
+    private static void Postfix(RewardPedestal __instance)
+    {
+      if (!__instance.contents || __instance.contents.GetComponent<BasicStatPickup>() is not BasicStatPickup bsp)
+        return;
+      if (!bsp.IsMasteryToken)
+        return;
+      if (__instance.gameObject.GetComponent<GauntletEntrancePedestal>())
+        return; // exclude the entrance pedestal itself
+      CwaffRunData.Instance.masteryRoundAbandoned = __instance.contents.PickupObjectId;
+    }
+}
+
+/// <summary>Detect when mastery rounds have been taken from a reward pedestal</summary>
+[HarmonyPatch(typeof(RewardPedestal), nameof(RewardPedestal.Interact))]
+internal static class RewardPedestalInteractPostfixPatch
+{
+    private static void Postfix(RewardPedestal __instance)
+    {
+      if (!__instance.contents || __instance.contents.PickupObjectId != CwaffRunData.Instance.masteryRoundAbandoned)
+        return;
+      CwaffRunData.Instance.masteryRoundAbandoned = -1;
+    }
+}

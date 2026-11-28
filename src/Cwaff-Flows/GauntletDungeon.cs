@@ -8,8 +8,11 @@ public class GauntletDungeon
     public const string FLOOR_SUB        = "";
     public const string PREFAB_TEMPLATE  = "Base_Cathedral";
 
+    private const string _GAUNTLET_ENTRANCE_PEDESTAL_GUID = "Gauntlet Entrance Pedestal";
+
     public static GameObject GauntletGunPedestalPrefab;
     public static GameObject GauntletRewardPedestalPrefab;
+    public static GameObject GauntletEntrancePedestalPrefab;
     public static GameObject PedestalConnectorPrefab;
     public static List<PrototypeDungeonRoom> Rooms = new();
     public static List<List<PrototypeDungeonRoom>> PathRooms = new();
@@ -21,6 +24,25 @@ public class GauntletDungeon
         SetupPrefabs();
         LoadGauntletRooms();
 
+        // register Gauntlet entrance
+        PrototypeDungeonRoom gauntletEntranceRoom = GauntletDungeon.Rooms.Find(room => room.name.Contains("gauntlet_entrance"));
+        gauntletEntranceRoom.prerequisites = new(); // reset prerequisites that prevent it from spawning on certain floors
+        FancyShopBuilder.InjectRoomIntoUniquePool(
+          protoroom            : gauntletEntranceRoom,
+          injectionAnnotation  : "Gauntlet Entrance Room",
+          placementRules       : new() { ProceduralFlowModifierData.FlowModifierPlacementType.RANDOM_NODE_CHILD },
+          chanceToLock         : 0,
+          prerequisites        : [
+            new CwaffPrerequisite { prerequisite = CwaffPrerequisites.GAUNTLET_ENTRANCE_PREREQUISITE.SetupPrerequisite(validator: AbandonedRoundValidator) }
+          ],
+          injectorName         : "Gauntlet Entrance Room",
+          selectionWeight      : 1,
+          chanceToSpawnEachRun : 1.0f,
+          oncePerRun           : false, // NOTE: validator will ensure it's only spawned once
+          allowedTilesets      : 65535 // REFACTOR: use ALL_TILESETS flags
+          );
+
+        // register Gauntlet dungeon
         DungeonFactoryData dd = new(
           dungeonKey              : INTERNAL_NAME,
           floorName               : FLOOR_NAME,
@@ -40,6 +62,13 @@ public class GauntletDungeon
         RegisterCustomDungeon(dd);
 
         CwaffDungeons.Register(internalName: INTERNAL_NAME, floorName: FLOOR_NAME, floorMusic: "nomusic", loopPoint: 210239, rewindAmount: 182080);
+    }
+
+    private static bool AbandonedRoundValidator(SpawnConditions conds)
+    {
+      if (CwaffRunData.Instance is not CwaffRunData crd)
+        return false;
+      return (!crd.wentToGauntlet) && (crd.masteryRoundAbandoned >= 0);
     }
 
     private static void SetupPrefabs()
@@ -63,6 +92,13 @@ public class GauntletDungeon
         grppReward.spawnTransform.localPosition = new Vector2(0.0f, 0.125f);
         grppReward.gameObject.transform.Find("Pedestal_Shadow").localPosition = new Vector2(-15/16f, -24/16f);
 
+        GauntletEntrancePedestalPrefab = GauntletRewardPedestalPrefab.ClonePrefab();
+        GauntletEntrancePedestalPrefab.AddComponent<GauntletEntrancePedestal>();
+        RewardPedestal geppReward = GauntletEntrancePedestalPrefab.GetComponent<RewardPedestal>();
+        geppReward.VFX_PreSpawn = null;
+        geppReward.spawnAnimName = null;
+        GauntletEntrancePedestalPrefab.RegisterEasyRATPlaceable(_GAUNTLET_ENTRANCE_PEDESTAL_GUID);
+
         PedestalConnectorPrefab = VFX.Create("basic_white_material", anchor: Anchor.MiddleLeft).MakeChainLightingVFX();
     }
 
@@ -79,7 +115,7 @@ public class GauntletDungeon
           int gauntletPos = resourceName.IndexOf(".gauntlet_");
           if (gauntletPos == -1)
             continue;
-          PrototypeDungeonRoom room = RoomFactory.BuildNewRoomFromResource(resourceName).room;
+          PrototypeDungeonRoom room = FancyShopBuilder.BuildNewRoomFromResourceWithoutRegistering(resourceName).room; // REFACTOR: use Alexandria
           room.name = resourceName.Substring(gauntletPos + 1, resourceName.IndexOf(".newroom") - gauntletPos);
           bool added = false;
           for (int i = 0; i < PathNames.Count; ++i)

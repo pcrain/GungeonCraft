@@ -220,6 +220,12 @@ public class Commands
           mat.shader = CwaffShaders.ConduitShader;
           mat.SetTexture("_NoiseTex", CwaffShaders.NoiseTexture);
         });
+        ETGModConsole.Commands.AddGroup("pp", delegate (string[] args) // TODO: this command breaks the game on floor load for some reason???
+        {
+          PlayerController player = GameManager.Instance.PrimaryPlayer;
+          GameObject pedestal = UnityEngine.Object.Instantiate(GauntletDungeon.GauntletEntrancePedestalPrefab, player.CenterPosition + new Vector2(0f, 2.0f), Quaternion.identity);
+          pedestal.GetComponent<GauntletEntrancePedestal>().Setup((int)Items.MasterRound4);
+        });
     }
 
     internal static void NukeFloor()

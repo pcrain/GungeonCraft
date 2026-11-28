@@ -7,9 +7,11 @@ public class CwaffRunData : FakeItem
     public string btcktfEnemyGuid = string.Empty;
     public bool noPastRegrets = false;
     public bool scrambledBulletHell = false;
+    public bool wentToGauntlet = false;
     public string nameOfPreviousFloor = null;
     public List<int>[] glassGunIds = [new(), new()];
     public List<int>[] pristineGunIds = [new(), new()];
+    public int masteryRoundAbandoned = -1;
 
     private bool _deserialized = false;
 
@@ -56,6 +58,8 @@ public class CwaffRunData : FakeItem
         data.Add(noPastRegrets);
         data.Add(scrambledBulletHell);
         data.Add(btcktfEnemyGuid);
+        data.Add(wentToGauntlet);
+        data.Add(masteryRoundAbandoned);
 
         for (int p = 0; p < 1; ++p)
         {
@@ -81,6 +85,8 @@ public class CwaffRunData : FakeItem
         noPastRegrets = (bool)data[i++];
         scrambledBulletHell = (bool)data[i++];
         btcktfEnemyGuid = (string)data[i++];
+        wentToGauntlet = (bool)data[i++];
+        masteryRoundAbandoned = (int)data[i++];
         Lazy.DebugLog($"  memorialized enemy is {btcktfEnemyGuid}");
 
         for (int p = 0; p < 1; ++p)

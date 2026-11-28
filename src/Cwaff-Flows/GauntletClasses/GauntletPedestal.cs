@@ -263,22 +263,14 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       Lazy.DebugConsoleLog($"could not find warp target");
     }
 
-    private IEnumerator DoFancyWarp(PlayerController interactor, Vector2 destination, bool leavingGauntlet = false)
+    internal static IEnumerator DoGauntletTransition(bool leavingGauntlet, Vector2 destination = default)
     {
       const float WARP_TIME = 0.85f;
       const float LEAVE_TIME = 1.25f;
 
-      GauntletChallengeController.Instance.EndChallenge();
-      if (leavingGauntlet)
-      {
-        if (GameManager.Instance.DungeonMusicController is DungeonFloorMusicController dfmc && dfmc.m_coreMusicEventID > 0)
-        {
-          AkSoundEngine.StopPlayingID(dfmc.m_coreMusicEventID, 0, AkCurveInterpolation.AkCurveInterpolation_Constant);
-          dfmc.m_coreMusicEventID = 0;
-        }
-      }
+      foreach (PlayerController player in GameManager.Instance.AllPlayers)
+        player.SetInputOverride(GauntletChallengeController._GAUNTLET_WARP_REASON);
 
-      interactor.SetInputOverride("gauntlet_warp");
       if (!_ScreenTransitionMaterial)
         _ScreenTransitionMaterial = new Material(CwaffShaders.ScreenWiggleShader);
       if (Pixelator.HasInstance)
@@ -287,7 +279,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       _ScreenTransitionMaterial.SetFloat("_Tearing", 0.0f);
       _ScreenTransitionMaterial.SetFloat("_Distortion", 0.0f);
       _ScreenTransitionMaterial.SetFloat("_Brightness", 1.0f);
-      interactor.gameObject.Play("gauntlet_warp_sound");
+      GameManager.Instance.gameObject.Play("gauntlet_warp_sound");
 
       bool didWarp = false;
       float warpTime = leavingGauntlet ? LEAVE_TIME : WARP_TIME;
@@ -303,8 +295,9 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
             if (!didWarp)
             {
               didWarp = true;
-              interactor.WarpToPoint(destination);
-              if (!_InteractedWithAnyPedestals)
+              foreach (PlayerController player in GameManager.Instance.AllPlayers)
+                player.WarpToPoint(destination); // TODO: verify this works when player is dead
+              if (!leavingGauntlet && !_InteractedWithAnyPedestals)
               {
                 StartMusic();
                 _InteractedWithAnyPedestals = true;
@@ -316,7 +309,25 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
           _ScreenTransitionMaterial.SetFloat("_Amplitude", 0.5f * ease);
           yield return null;
       }
-      interactor.ClearInputOverride("gauntlet_warp");
+
+      foreach (PlayerController player in GameManager.Instance.AllPlayers)
+        player.ClearInputOverride(GauntletChallengeController._GAUNTLET_WARP_REASON);
+    }
+
+    private IEnumerator DoFancyWarp(PlayerController interactor, Vector2 destination, bool leavingGauntlet = false)
+    {
+      GauntletChallengeController.Instance.EndChallenge();
+      if (leavingGauntlet)
+      {
+        if (GameManager.Instance.DungeonMusicController is DungeonFloorMusicController dfmc && dfmc.m_coreMusicEventID > 0)
+        {
+          AkSoundEngine.StopPlayingID(dfmc.m_coreMusicEventID, 0, AkCurveInterpolation.AkCurveInterpolation_Constant);
+          dfmc.m_coreMusicEventID = 0;
+        }
+      }
+
+      yield return GameManager.Instance.StartCoroutine(DoGauntletTransition(
+        leavingGauntlet: leavingGauntlet, destination: destination));
 
       if (leavingGauntlet)
       {

@@ -26,6 +26,7 @@ public class GauntletChallengeController : MonoBehaviour
   private static GameObject _TenaciousRevengeProjectile;
   private static Material _DexterityScreenMaterial = null;
 
+  internal const string _GAUNTLET_WARP_REASON = "gauntlet_warp";
   private const float FEROCITY_HEALTH_MULT = 3.0f;
 
   internal List<GauntletPedestal> _unpairedPedestals = new();
