@@ -490,3 +490,18 @@ internal static class TransformBehaviorEndStatePatch
         actor.ApplyGauntletShader(path);
     }
 }
+
+/// <summary>Make MakeLookLikeEnemyBullet() apply gauntlet shaders during temerity challenge</summary>
+[HarmonyPatch(typeof(Projectile), nameof(Projectile.MakeLookLikeEnemyBullet))]
+internal static class ProjectileMakeLookLikeEnemyBulletPatch
+{
+    private static bool Prefix(Projectile __instance)
+    {
+      if (GauntletChallengeController.ActiveChallenge == GauntletPath.TEMERITY)
+      {
+        __instance.gameObject.GetOrAddComponent<EnemyProjectileTemerifier>();
+        return false;
+      }
+      return true;
+    }
+}
