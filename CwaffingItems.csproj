@@ -205,6 +205,7 @@
     <Compile Include="src\Cwaff-Guns\Blackjack.cs"/>
     <Compile Include="src\Cwaff-Guns\Macheening.cs"/>
     <Compile Include="src\Cwaff-Guns\Femtobyte.cs"/>
+    <Compile Include="src\Cwaff-Guns\Dexterity.cs"/>
     <Compile Include="src\Cwaff-Guns\Vladimir.cs"/>
     <Compile Include="src\Cwaff-Guns\Exceptional.cs"/>
     <Compile Include="src\Cwaff-Guns\Zag.cs"/>
