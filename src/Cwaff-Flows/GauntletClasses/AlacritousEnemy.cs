@@ -25,7 +25,7 @@ public class AlacritousEnemy : MonoBehaviour
 
   private void Update()
   {
-    const float SAFE_DIST_SQR = 49.0f;
+    const float SAFE_DIST_SQR = 81.0f;
     const int MAX_RETRIES = 20;
 
     if (!this._setup || this._didRelocate || this._hh.currentHealth > this._relocateHealth || this._hh.IsDead || this._enemy.IsGone)
@@ -49,7 +49,7 @@ public class AlacritousEnemy : MonoBehaviour
       if (maybeNewPosition is not Vector2 validPosition)
         continue;
       // on the off chance we can't find a perfectly safe distance to the player, keep track of our best one
-      float sqrDistToPlayer = (validPosition - oldPosition).sqrMagnitude;
+      float sqrDistToPlayer = (validPosition - playerPos).sqrMagnitude;
       if (sqrDistToPlayer < bestSqrDist)
         continue;
       bestSqrDist = sqrDistToPlayer;
