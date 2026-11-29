@@ -4372,4 +4372,10 @@ public static class Extensions
     def.material.mainTexture = oldTexture;
     def.materialInst = def.material;
   }
+
+  /// <summary>Get a tk2dBaseSprite's current sprite definition's name</summary>
+  public static string GetName(this tk2dBaseSprite sprite)
+  {
+    return sprite.collection.spriteDefinitions[sprite.spriteId].name;
+  }
 }

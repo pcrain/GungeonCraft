@@ -11,6 +11,7 @@ public abstract class GauntletGun : CwaffGun
       Ferocity.Init();
       Alacrity.Init();
       Dexterity.Init();
+      Duplicity.Init();
     }
 
     protected void UpdateShaders()

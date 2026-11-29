@@ -204,6 +204,7 @@
     <Compile Include="src\Cwaff-Guns\KiBlast.cs"/>
     <Compile Include="src\Cwaff-Guns\Blackjack.cs"/>
     <Compile Include="src\Cwaff-Guns\Macheening.cs"/>
+    <Compile Include="src\Cwaff-Guns\Duplicity.cs"/>
     <Compile Include="src\Cwaff-Guns\Femtobyte.cs"/>
     <Compile Include="src\Cwaff-Guns\Dexterity.cs"/>
     <Compile Include="src\Cwaff-Guns\Vladimir.cs"/>

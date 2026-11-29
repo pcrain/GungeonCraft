@@ -1,6 +1,8 @@
 namespace CwaffingTheGungy;
 
 /* TODO:
+    - fix shaders on, e.g., duplicitous player clones
+
     - design loot pools for challenge paths
     - design grand loot pool
 
