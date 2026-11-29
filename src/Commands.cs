@@ -35,7 +35,7 @@ public class Commands
         });
         ETGModConsole.Commands.AddGroup("cc", delegate (string[] args)
         {
-            GauntletChallengeController.Instance.BeginChallenge(GauntletPath.ACUITY);
+            GauntletChallengeController.Instance.BeginChallenge(GauntletPath.TENACITY);
             GameManager.Instance.PrimaryPlayer.gameObject.Play("gauntlet_warp_sound");
         });
         // Base command for doing whatever I'm testing at the moment

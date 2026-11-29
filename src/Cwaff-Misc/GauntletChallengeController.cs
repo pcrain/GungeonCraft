@@ -217,7 +217,7 @@ public class GauntletChallengeController : MonoBehaviour
   {
     const float SPREAD = 45f;
 
-    float speed = Mathf.Clamp(baseSpeed, 20.0f, 100.0f);
+    float speed = Mathf.Clamp(baseSpeed, 20.0f, 50.0f);
     float angleToPlayer = (pc.CenterPosition - spawnPoint).ToAngle();
     if (!Lazy.DeterminePerfectAngleToShootAt(spawnPoint, pc.CenterPosition, pc.Velocity.ZeroIfNan(), speed, out float perfectAngle, out float timeToReachPlayer, adjustForTurboMode: adjustForTurboMode))
       perfectAngle = angleToPlayer;
@@ -229,8 +229,9 @@ public class GauntletChallengeController : MonoBehaviour
         float angle = (perfectAngle + ((gap * i) * ((j == 0) ? 1 : -1))).Clamp360();
         Projectile newProj = SpawnManager.SpawnProjectile(_TenaciousRevengeProjectile, spawnPoint, Quaternion.Euler(0f, 0f, angle)).GetComponent<Projectile>();
         newProj.SetSpeed(speed);
-        newProj.IgnoreTileCollisionsFor(0.25f);
+        newProj.IgnoreTileCollisionsFor(0.05f);
       }
+    pc.gameObject.Play("tenacious_projectile_spawn_sound");
   }
 
   private void MakeEnemyProjectilesInvisible(Projectile p)
