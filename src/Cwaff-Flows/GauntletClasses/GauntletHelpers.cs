@@ -55,6 +55,19 @@ public static class GauntletHelpers
         mat.SetColor("_ConduitColor", _CurrentGauntletShaderColor);
     }
 
+    internal static void ApplyGauntletShaderInternal(this tk2dBaseSprite sprite, GauntletPath? overridePath)
+    {
+      if (!overridePath.HasValue)
+      {
+        sprite.ApplyGauntletShaderInternal();
+        return;
+      }
+      Color oldColor = _CurrentGauntletShaderColor;
+      _CurrentGauntletShaderColor = GauntletPathData.Data[(int)overridePath.Value].conduitColor;
+      sprite.ApplyGauntletShaderInternal();
+      _CurrentGauntletShaderColor = oldColor;
+    }
+
     public static void ApplyGauntletShader(this AIActor enemy, GauntletPath path)
     {
       _CurrentGauntletShaderColor = GauntletPathData.Data[(int)path].conduitColor;
@@ -67,7 +80,8 @@ public static class GauntletHelpers
       }
     }
 
-    public static void DuplicitousAfterImageTrail(this tk2dBaseSprite sprite, Vector2 start, Vector2 end, Anchor anchor = Anchor.LowerCenter, Texture2D optionalPalette = null)
+    public static void DuplicitousAfterImageTrail(this tk2dBaseSprite sprite, Vector2 start, Vector2 end,
+      Anchor anchor = Anchor.LowerCenter, Texture2D optionalPalette = null, GauntletPath? overridePath = null)
     {
       const float LIFETIME = 0.5f;
 
@@ -80,7 +94,7 @@ public static class GauntletHelpers
       {
         float alpha = (float)(i + 1) / numSprites;
         tk2dBaseSprite newSprite = sprite.DuplicateInWorld(optionalPalette: optionalPalette, copyShader: true);
-        newSprite.ApplyGauntletShaderInternal();
+        newSprite.ApplyGauntletShaderInternal(overridePath);
         newSprite.PlaceAtPositionByAnchor(start + i * gap, anchor);
         newSprite.StartCoroutine(Flicker(newSprite, alpha * LIFETIME, alpha));
       }

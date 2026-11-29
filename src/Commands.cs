@@ -17,6 +17,17 @@ public class Commands
         if (!C.DEBUG_BUILD)
             return; // do nothing in non-debug builds
 
+        ETGModConsole.Commands.AddGroup("gg", delegate (string[] args)
+        {
+            DebrisObject debris = LootEngine.SpawnItem(
+                PickupObjectDatabase.GetById(Lazy.PickupId<Alacrity>()).gameObject,
+                // PickupObjectDatabase.GetById(IDs.Pickups["bubblebeam"]).gameObject,
+                GameManager.Instance.PrimaryPlayer.CenterPosition,
+                Vector2.zero,
+                0);
+            MasteryRitualComponent.PrepareDroppedItemForMasteryRitual(debris.GetComponent<DebrisObject>());
+            // ETGModConsole.Log("<size=100><color=#ff0000ff>Please specify a command. Type 'nn help' for a list of commands.</color></size>", false);
+        });
         ETGModConsole.Commands.AddGroup("xx", delegate (string[] args)
         {
           foreach(AIActor enemy in GameManager.Instance.PrimaryPlayer.CurrentRoom.GetActiveEnemies(RoomHandler.ActiveEnemyType.All))
@@ -26,17 +37,6 @@ public class Commands
         {
             GauntletChallengeController.Instance.BeginChallenge(GauntletPath.ACUITY);
             GameManager.Instance.PrimaryPlayer.gameObject.Play("gauntlet_warp_sound");
-        });
-        ETGModConsole.Commands.AddGroup("gg", delegate (string[] args)
-        {
-            DebrisObject debris = LootEngine.SpawnItem(
-                PickupObjectDatabase.GetById(Lazy.PickupId<Ferocity>()).gameObject,
-                // PickupObjectDatabase.GetById(IDs.Pickups["bubblebeam"]).gameObject,
-                GameManager.Instance.PrimaryPlayer.CenterPosition,
-                Vector2.zero,
-                0);
-            MasteryRitualComponent.PrepareDroppedItemForMasteryRitual(debris.GetComponent<DebrisObject>());
-            // ETGModConsole.Log("<size=100><color=#ff0000ff>Please specify a command. Type 'nn help' for a list of commands.</color></size>", false);
         });
         // Base command for doing whatever I'm testing at the moment
         ETGModConsole.Commands.AddGroup("hh", delegate (string[] args)

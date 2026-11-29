@@ -264,6 +264,7 @@
     <Compile Include="src\Cwaff-Guns\AlienNailgun.cs"/>
     <Compile Include="src\Cwaff-Guns\Sunderbuss.cs"/>
     <Compile Include="src\Cwaff-Guns\English.cs"/>
+    <Compile Include="src\Cwaff-Guns\Alacrity.cs"/>
     <Compile Include="src\Cwaff-Guns\DerailGun.cs"/>
     <Compile Include="src\Cwaff-Guns\FuelRodGun.cs"/>
     <Compile Include="src\Cwaff-Guns\Gadulo.cs"/>
@@ -288,6 +289,7 @@
     <Compile Include="src\Cwaff-Flows\GauntletClasses\EnemyProjectileTemerifier.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletPath.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\DextrousShadow.cs"/>
+    <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletGun.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\DuplicitousEnemy.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletEntrancePedestal.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletHelpers.cs"/>

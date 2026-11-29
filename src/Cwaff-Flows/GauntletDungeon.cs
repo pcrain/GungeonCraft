@@ -20,7 +20,7 @@ public class GauntletDungeon
 
     public static void Init()
     {
-        Ferocity.Init(); // TODO: relocate
+        GauntletGun.InitAllGuns(); // TODO: relocate
         SetupPrefabs();
         LoadGauntletRooms();
 
