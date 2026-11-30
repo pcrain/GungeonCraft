@@ -2,8 +2,12 @@ namespace CwaffingTheGungy;
 
 public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
 {
+    internal const float _STROBE_INTERVAL = 1.7f;
+
     private const float _BASE_SCALE = 0.1f;
     private const float _PEDESTAL_FUDGE_OFFSET = 2f / 16f;
+    private const float _INDEX_OFFSET = 0.1f;
+    private const float _HOVER_RATE = 2.0f * Mathf.PI / _STROBE_INTERVAL;
 
     private static Material _ScreenTransitionMaterial = null;
     private static bool _InteractedWithAnyPedestals = false;
@@ -17,6 +21,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     private tk2dSprite _gunSprite;
     private tk2dSprite _conduitSprite;
     private tk2dSprite _conduitOrbSprite;
+    private tk2dSprite _conduitLargeOrbSprite;
     private Vector2 _baseContentsPosition;
     private bool _isInMainHub;
     private bool _pathCompleted;
@@ -49,7 +54,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       if (this._isInMainHub)
       {
         SetUpMainHubPedestal();
-        // Commands._OnDebugKeyPressed += () => this.ActivateConduit(true);
+        Commands._OnDebugKeyPressed += DebugActivateConduit;
       }
 
       List<GauntletPedestal> unpairedPedestals = GauntletChallengeController.Instance._unpairedPedestals;
@@ -63,11 +68,19 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
         unpairedPedestals.Add(this);
     }
 
+    private void OnDestroy()
+    {
+      Commands._OnDebugKeyPressed -= DebugActivateConduit;
+    }
+
+    private void DebugActivateConduit()
+    {
+      this.ActivateConduit(true);
+    }
+
     private void SetUpMainHubPedestal()
     {
-      const float CENTER_OFFSET = 2.0f;
-      const float EXTRA_ORB_OFFSET = 0.5f;
-      const float INTERVAL = 1.4f;
+      const float CENTER_OFFSET = 2.5f;
 
       this._conduitSprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName("conduit"));
       this._conduitSprite.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
@@ -83,17 +96,32 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       this._conduitSprite.HeightOffGround = 7f;
       this._conduitSprite.UpdateZDepth();
       Material conduitMat = MakeSpriteConduity(this._conduitSprite);
-      conduitMat.SetFloat("_StrobeInterval", INTERVAL);
+      conduitMat.SetFloat("_StrobeInterval", _STROBE_INTERVAL);
 
-      this._conduitOrbSprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName("conduit_orb"));
-      this._conduitOrbSprite.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
-      this._conduitOrbSprite.PlaceAtRotatedPositionByAnchor(startPos + angle.ToVector(EXTRA_ORB_OFFSET), Anchor.MiddleCenter);
-      Material orbMat = MakeSpriteConduity(this._conduitOrbSprite);
-      orbMat.SetColor("_BaseColor", Color.black);
-      orbMat.SetFloat("_StrobeWidth", 0.375f);
-      orbMat.SetFloat("_AmpThreshold", 0.5f);
-      orbMat.SetFloat("_AmpStrength", 1.0f);
-      orbMat.SetFloat("_StrobeInterval", INTERVAL);
+      for (int i = 1; i <= 2; ++i)
+      {
+        tk2dSprite sprite = Lazy.SpriteObject(VFX.Collection, VFX.Collection.GetSpriteIdByName("conduit_orb"));
+        sprite.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
+        if (i == 1)
+        {
+          sprite.PlaceAtRotatedPositionByAnchor(startPos, Anchor.MiddleCenter);
+        }
+        else
+        {
+          sprite.scale = new Vector3(2.0f, 2.0f, 1f);
+          sprite.PlaceAtRotatedPositionByAnchor(endPos, Anchor.MiddleCenter);
+        }
+        Material orbMat = MakeSpriteConduity(sprite);
+        orbMat.SetColor("_BaseColor", Color.black);
+        orbMat.SetFloat("_StrobeWidth", 0.375f);
+        orbMat.SetFloat("_AmpThreshold", 0.5f);
+        orbMat.SetFloat("_AmpStrength", 1.0f);
+        orbMat.SetFloat("_StrobeInterval", _STROBE_INTERVAL);
+        if (i == 1)
+          this._conduitOrbSprite = sprite;
+        else
+          this._conduitLargeOrbSprite = sprite;
+      }
     }
 
     private Material MakeSpriteConduity(tk2dSprite sprite)
@@ -107,8 +135,9 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       mat.SetColor("_EmissiveColor", emissiveColor);
       mat.SetColor("_BaseColor", baseColor);
       mat.SetFloat("_AmpStrength", 25.0f);
-      mat.SetFloat("_TimeOffset", this.index * 0.1f);
+      mat.SetFloat("_TimeOffset", this.index * _INDEX_OFFSET);
       mat.SetFloat("_EmissionStrength", 0.0f);
+      mat.SetFloat("_BlackIsTransparent", 1.0f);
       return mat;
     }
 
@@ -208,6 +237,8 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
           this._conduitSprite.renderer.material.SetFloat("_EmissionStrength", 10.0f);
         if (this._conduitOrbSprite)
           this._conduitOrbSprite.renderer.material.SetFloat("_EmissionStrength", 10.0f);
+        if (this._conduitLargeOrbSprite)
+          this._conduitLargeOrbSprite.renderer.material.SetFloat("_EmissionStrength", 10.0f);
       }
     }
 
@@ -220,7 +251,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
 
     private void Update()
     {
-      float y = (0.125f * Mathf.Sin(4.0f * BraveTime.ScaledTimeSinceStartup)).Quantize(C.PIXEL_SIZE);
+      float y = (0.125f * Mathf.Sin((this.index * _INDEX_OFFSET) + _HOVER_RATE * BraveTime.ScaledTimeSinceStartup)).Quantize(C.PIXEL_SIZE);
       this._gunSprite.PlaceAtPositionByAnchor(this._baseContentsPosition + new Vector2(0.0f, y), Anchor.LowerCenter);
       this._gunSprite.m_transform.position = this._gunSprite.m_transform.position.Quantize(C.PIXEL_SIZE);
       this._gunSprite.UpdateZDepth();

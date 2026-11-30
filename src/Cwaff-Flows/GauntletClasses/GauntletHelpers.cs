@@ -21,7 +21,7 @@ public static class GauntletHelpers
         mat.SetColor("_ConduitColor", conduitColor);
         mat.SetFloat("_StrobeSpacing", sprite.GetBounds().size.x + 1.25f);
         mat.SetFloat("_StrobeWidth", 0.75f);
-        mat.SetFloat("_StrobeInterval", 1.5f);
+        mat.SetFloat("_StrobeInterval", GauntletPedestal._STROBE_INTERVAL);
         mat.SetFloat("_TimeOffset", timeOffset);
         if (visible)
         {
