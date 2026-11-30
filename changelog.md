@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.0 (TBD)
+
+- Updated several shaders so that various guns and enemies appear less washed out in high lighting
+
 ## 1.34.2 (2026-11-08)
 
 - Fixed accidentally giving every gun in the game infinite fire rate D:

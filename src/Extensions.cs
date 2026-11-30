@@ -4378,4 +4378,27 @@ public static class Extensions
   {
     return sprite.collection.spriteDefinitions[sprite.spriteId].name;
   }
+
+  /// <summary>Makes a sprite renderer truly unlit. WARNING: this function has not been proven to actually do anything useful, but I'm still experimenting.</summary>
+  public static void MakeTrulyUnlit(this Renderer renderer)
+  {
+    renderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+    renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+    renderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+    renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+    renderer.receiveShadows = false;
+    renderer.allowOcclusionWhenDynamic = false;
+    renderer.probeAnchor = null;
+    renderer.realtimeLightmapIndex = -1;
+
+    Material mat = renderer.material;
+    mat.DisableKeyword("BRIGHTNESS_CLAMP_ON");
+    mat.EnableKeyword("BRIGHTNESS_CLAMP_OFF");
+    mat.DisableKeyword("EMISSIVE_ON");
+    mat.EnableKeyword("EMISSIVE_OFF");
+    mat.DisableKeyword("TINTING_ON");
+    mat.EnableKeyword("TINTING_OFF");
+    mat.DisableKeyword("PALETTE_OFF");
+    mat.EnableKeyword("PALETTE_ON");
+  }
 }

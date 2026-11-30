@@ -96,6 +96,9 @@ public static class GauntletHelpers
         tk2dBaseSprite newSprite = sprite.DuplicateInWorld(optionalPalette: optionalPalette, copyShader: true);
         newSprite.ApplyGauntletShaderInternal(overridePath);
         newSprite.PlaceAtPositionByAnchor(start + i * gap, anchor);
+        // NOTE: this fixes the trails being slightly washed out in high lighting, but can also look stupid if the offset is wrong,
+        //       and the correct offset varies from sprite to sprite
+        // SpriteOutlineManager.AddOutlineToSprite(newSprite, Color.black, zOffset: 1.5f);
         newSprite.StartCoroutine(Flicker(newSprite, alpha * LIFETIME, alpha));
       }
 

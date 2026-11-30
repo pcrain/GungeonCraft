@@ -70,7 +70,7 @@ public class DuplicitousDecoy : MonoBehaviour
     this._sprite.SetSprite(this._owner.sprite.collection, this._owner.sprite.spriteId);
     this._sprite.ApplyGauntletShaderInternal(GauntletPath.DUPLICITY);
     SpriteOutlineManager.AddOutlineToSprite(this._sprite, Color.black);
-    base.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
+    base.gameObject.SetLayerRecursively(LayerMask.NameToLayer("FG_Critical"));
     this._room = base.transform.position.GetAbsoluteRoom();
 
     this._setup = true;
@@ -102,6 +102,7 @@ public class DuplicitousDecoy : MonoBehaviour
       this._sprite.DuplicitousAfterImageTrail(oldSpritePosition, this._sprite.WorldBottomCenter, overridePath: GauntletPath.DUPLICITY);
       base.gameObject.Play("duplicitous_dash");
     }
+    this._sprite.UpdateZDepth();
     Refresh();
   }
 
