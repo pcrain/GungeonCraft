@@ -4209,10 +4209,10 @@ public static class Extensions
   }
 
   /// <summary>Force a projectile to collide with all enemies within a certain radius of itself.</summary>
-  public static void CollideWithAllEnemiesInRadius(this Projectile proj, float radius)
+  public static void CollideWithAllEnemiesInRadius(this Projectile proj, float radius, Vector2? overrideCenter = null)
   {
     LinearCastResult lcr = LinearCastResult.Pool.Allocate();
-    Vector2 ppos = proj.SafeCenter;
+    Vector2 ppos = overrideCenter ?? proj.SafeCenter;
     SpeculativeRigidbody pbody = proj.specRigidbody;
     foreach (AIActor enemy in ppos.GetAllNearbyEnemies(radius: radius, includeHarmless: true))
       if (enemy.specRigidbody is SpeculativeRigidbody enemyBody)
