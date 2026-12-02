@@ -266,6 +266,16 @@ public abstract class CwaffGun: GunBehaviour, ICwaffItem, IGunInheritable/*, ILe
 
   }
 
+  // NOTE: unused for now, uncomment this and patch below if needed
+  /// <summary>
+  /// DetermineTieredModule() is called for guns with ModulesAreTiers == true before any attack is fired to determine the module to use
+  /// Return >= 0 to select a specific tier, or -1 to keep the current tier
+  /// </summary>
+  // public virtual int DetermineTierForAttack(PlayerController player, ProjectileVolleyData volley)
+  // {
+  //   return -1;
+  // }
+
   /// <summary>
   /// OnSwitchedToThisGun() when the player switches to this behaviour's affected gun.
   /// </summary>
@@ -907,10 +917,12 @@ public abstract class CwaffGun: GunBehaviour, ICwaffItem, IGunInheritable/*, ILe
   }
 
   /// <summary>Selectively disable a gun's ProjectileModule from shooting</summary>
-  [HarmonyPatch(typeof(Gun), nameof(Gun.HandleSpecificInitialGunShoot))]
+  [HarmonyPatch]
   internal static class GunHandleSpecificInitialGunShootPatch
   {
-      private static bool Prefix(Gun __instance, ProjectileModule module, ProjectileData overrideProjectileData, GameObject overrideBulletObject, bool playEffects, ref bool __result)
+      [HarmonyPatch(typeof(Gun), nameof(Gun.HandleSpecificInitialGunShoot))]
+      [HarmonyPatch(typeof(Gun), nameof(Gun.HandleSpecificContinueGunShoot))]
+      private static bool Prefix(Gun __instance, ProjectileModule module, ref bool __result)
       {
           if (__instance.gameObject.GetComponent<CwaffGun>() is not CwaffGun cg || cg.IsModuleActive(module))
             return true; // call the original method
@@ -930,6 +942,27 @@ public abstract class CwaffGun: GunBehaviour, ICwaffItem, IGunInheritable/*, ILe
           return true; // call the original method
       }
   }
+
+  // NOTE: unused for now, uncomment if needed
+  /// <summary>Patch HandleInitialGunShoot() and HandleContinueGunShoot() to select modules </summary>
+  // [HarmonyPatch]
+  // internal static class GunAttackPatch
+  // {
+  //     [HarmonyPatch(typeof(Gun), nameof(Gun.HandleInitialGunShoot), typeof(ProjectileVolleyData), typeof(ProjectileData), typeof(GameObject))]
+  //     [HarmonyPatch(typeof(Gun), nameof(Gun.HandleContinueGunShoot), typeof(ProjectileVolleyData), typeof(bool), typeof(ProjectileData))]
+  //     private static void Prefix(Gun __instance, ProjectileVolleyData Volley)
+  //     {
+  //         if (!Volley.ModulesAreTiers)
+  //           return;
+  //         if (__instance.CurrentOwner is not PlayerController player)
+  //           return;
+  //         if (__instance.gameObject.GetComponent<CwaffGun>() is not CwaffGun cg)
+  //           return;
+  //         int tier = cg.DetermineTierForAttack(player, Volley);
+  //         if (tier >= 0 && tier != __instance.CurrentStrengthTier)
+  //           __instance.CurrentStrengthTier = tier;
+  //     }
+  // }
 }
 
 public abstract class CwaffBlankModificationItem: BlankModificationItem, ICwaffItem

@@ -2011,6 +2011,14 @@ public static class Extensions
           gun.m_moduleData[mod].needsReload = true;
   }
 
+  /// <summary>Forces all ProjectileModules in a gun to share cooldown with the DefaultModule</summary>
+  public static void SynchronizeCooldownAcrossAllModules(this Gun gun)
+  {
+      bool onCooldown = gun.m_moduleData[gun.DefaultModule].onCooldown;
+      foreach (ProjectileModule mod in gun.Volley.projectiles)
+          gun.m_moduleData[mod].onCooldown = onCooldown;
+  }
+
   /// <summary>Return a position near a position that bobs up and down relative to the scaled time since startup</summary>
   public static Vector2 HoverAt(this Vector2 pos, float amplitude = 1f, float frequency = 6.28f, float offset = 0.0f, float phase = 0.0f)
     => new Vector2(pos.x, pos.y + offset + amplitude * Mathf.Sin(phase + frequency * BraveTime.ScaledTimeSinceStartup));
@@ -4400,5 +4408,13 @@ public static class Extensions
     mat.EnableKeyword("TINTING_OFF");
     mat.DisableKeyword("PALETTE_OFF");
     mat.EnableKeyword("PALETTE_ON");
+  }
+
+  /// <summary>Determines whether a projectile is grazeable by the player (used by Aimu Hakurie and Temerity)</summary>
+  public static bool IsGrazeable(this Projectile p)
+  {
+    if (!p || !p.isActiveAndEnabled || !p.sprite || !p.sprite.renderer || !p.sprite.renderer.enabled || !p.collidesWithPlayer || p.Owner is PlayerController)
+      return false;
+    return true;
   }
 }

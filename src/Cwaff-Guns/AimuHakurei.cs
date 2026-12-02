@@ -381,7 +381,7 @@ public class AimuHakurei : CwaffGun
 
         foreach (Projectile p in StaticReferenceManager.AllProjectiles)
         {
-            if (!p || !p.isActiveAndEnabled || !p.sprite || !p.sprite.renderer || !p.sprite.renderer.enabled || !p.collidesWithPlayer || p.Owner is PlayerController)
+            if  (!p || !p.IsGrazeable())
                 continue; // if the projectile can't collide with us, we're not impressed
             if (!_GrazeCandidates.Contains(p) && (p.SafeCenter - ppos).sqrMagnitude <= maxGrazeDist && (p.Direction == Vector2.zero || p.HeadingTowardPlayer(pc)))
                 _GrazeCandidates.AddLast(p);

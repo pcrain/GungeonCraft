@@ -254,6 +254,7 @@
     <Compile Include="src\Cwaff-Guns\AutumnsFury.cs"/>
     <Compile Include="src\Cwaff-Guns\Retina.cs"/>
     <Compile Include="src\Cwaff-Guns\OmnidirectionalLaser.cs"/>
+    <Compile Include="src\Cwaff-Guns\Temerity.cs"/>
     <Compile Include="src\Cwaff-Guns\Akelus.cs"/>
     <Compile Include="src\Cwaff-Guns\Nightlighter.cs"/>
     <Compile Include="src\Cwaff-Guns\Zealot.cs"/>
