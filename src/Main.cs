@@ -33,6 +33,7 @@
     global using Alexandria.cAPI;
     global using Alexandria.CustomDodgeRollAPI;
     global using Alexandria.Integrations;
+    global using Alexandria.DungeonAPI;
     global using Brave.BulletScript;
     global using Gunfiguration;
 

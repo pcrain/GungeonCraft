@@ -6,7 +6,6 @@ public class SansDungeon
     public const string FLOOR_NAME       = "Odd Corridor";
     public const string FLOOR_SHORT_NAME = "???";
     public const string FLOOR_SUB        = "Unknown Location";
-    public const string PREFAB_TEMPLATE  = "Base_ResourcefulRat";
 
     public static void Init()
     {
@@ -19,7 +18,7 @@ public class SansDungeon
           priceMultiplier         : 1.5f,
           enemyHealthMultiplier   : 2.0f,
           bossDpsCap              : 78.0f,
-          dungeonPrefabTemplate   : PREFAB_TEMPLATE)
+          baseDungeon             : GlobalDungeonData.ValidTilesets.RATGEON)
         {
           // we need to tweak the Dungeon a bit after Alexandria processes it
           dungeonPostProcessor = SansGeonPostProcessor,

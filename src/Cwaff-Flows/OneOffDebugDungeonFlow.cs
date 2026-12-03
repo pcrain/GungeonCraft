@@ -20,7 +20,8 @@ public static class OneOffDebugDungeonFlow {
           flows                   : [],
           priceMultiplier         : 1.5f,
           enemyHealthMultiplier   : 2.0f,
-          bossDpsCap              : 78.0f)
+          bossDpsCap              : 78.0f,
+          baseDungeon             : GlobalDungeonData.ValidTilesets.CASTLEGEON)
         {
           // we need to tweak the Dungeon a bit after Alexandria processes it
           dungeonPostProcessor = OneOffDungeonGenerator,

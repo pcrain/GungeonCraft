@@ -52,8 +52,13 @@ public class GauntletDungeon
           priceMultiplier         : 1.5f,
           enemyHealthMultiplier   : 2.0f,
           bossDpsCap              : 78.0f,
-          dungeonPrefabTemplate   : PREFAB_TEMPLATE)
+          baseDungeon             : GlobalDungeonData.ValidTilesets.CATHEDRALGEON,
+          floorPlanBuilder        : BuildGauntletFloorPlan)
         {
+          // only use 1 visual subtype for now
+          dungeonMaterials = [
+            new(DungeonFactory.MaterialForDungeon(GlobalDungeonData.ValidTilesets.CATHEDRALGEON, 0), 1.0f)
+          ],
           // we need to tweak the Dungeon a bit after Alexandria processes it
           dungeonPostProcessor = GauntletGeonPostProcessor,
           // include this for custom floor audio (we need to prevent music from playing manually so our hook can properly loop it)
@@ -139,6 +144,177 @@ public class GauntletDungeon
           // PathRooms[i].Reverse(); // makes it easier to test later rooms
           #endif
         }
+    }
+
+    private static void BuildGauntletFloorPlan(FloorPlanner fp)
+    {
+      // basic setup
+      fp.SetDebugLevel(3) // NOTE: 0 is off, 3 is max. warnings and errors are always printed regardless of debug level
+        .UsingCollection(VFX.Collection)
+        // .DontUnifyMaterials() // NOTE: only call DontUnifyMaterials() if the materials on your tiles are already set up exactly how you want them and they shouldn't be merged
+        // .SelectVisualSubtypes()
+        .SetCarpetIsMainFloor(false)
+        .SetBigFloorDensity(0.05f)
+
+      // floors (absolutely mandatory, floors will not load without at least one valid floor tile)
+        .AddFloor("gauntlet_floor_a_001") // NOTE: floor variant placement is limited to 3 visual subtypes, so attempting to add a floor to more than 3 DungeonMaterials will not work as intended
+        .AddFloor("gauntlet_floor_b_001")
+        .AddFloor("gauntlet_floor_c_001")
+        .AddFloor("gauntlet_floor_d_001")
+
+      // walls (mandatory)
+        .AddCeilingCenter("gauntlet_ceiling_center")
+        .AddWallTop("gauntlet_wall_top_a")
+        .AddWallTop("gauntlet_wall_top_b")
+        .AddWallBottom("gauntlet_wall_bottom_a")
+        .AddWallBottom("gauntlet_wall_bottom_b")
+        .AddWallEdgeTopLeft("gauntlet_wall_edge_top_left")
+        .AddWallEdgeTopRight("gauntlet_wall_edge_top_right")
+        .AddWallEdgeBottomLeft("gauntlet_wall_edge_bottom_left")
+        .AddWallEdgeBottomRight("gauntlet_wall_edge_bottom_right")
+        .AddWallBottom("gauntlet_wall_bottom_c_001", new(){ // NOTE: neighbors only work for face walls, apparently
+          animFrames          = ["gauntlet_wall_bottom_c_002", "gauntlet_wall_bottom_c_003", "gauntlet_wall_bottom_c_004"],
+          fps                 = 8.0f,
+          neighborN           = "gauntlet_wall_top_c_001",
+          neighborNAnimFrames = ["gauntlet_wall_top_c_002", "gauntlet_wall_top_c_003", "gauntlet_wall_top_c_004"],
+          loopType            = SimpleTilesetAnimationSequence.TilesetSequencePlayStyle.SIMPLE_LOOP,
+          loopDelayMin        = 0.0f,
+          loopDelayMax        = 0.1f,
+          randomStartFrame    = true,
+          weight              = 0.25f,
+        })
+
+      // ceilings (mandatory)
+        .AddCeilingBottom("gauntlet_ceiling_bottom")
+        .AddCeilingLeft("gauntlet_ceiling_left")
+        .AddCeilingRight("gauntlet_ceiling_right")
+        .AddCeilingTop("gauntlet_ceiling_top")
+        .AddCeilingJunction("gauntlet_ceiling_junction")
+
+        .AddCeilingJointTopLeft("gauntlet_ceiling_joint_top_left")
+        .AddCeilingJointTopRight("gauntlet_ceiling_joint_top_right")
+        .AddCeilingJointBottomLeft("gauntlet_ceiling_joint_bottom_left")
+        .AddCeilingJointBottomRight("gauntlet_ceiling_joint_bottom_right")
+        .AddCeilingBottomLeft("gauntlet_ceiling_bottom_left")
+        .AddCeilingBottomRight("gauntlet_ceiling_bottom_right")
+        .AddCeilingTopLeft("gauntlet_ceiling_top_left")
+        .AddCeilingTopRight("gauntlet_ceiling_top_right")
+        .AddCeilingInnerBottomLeft("gauntlet_ceiling_inner_bottom_left")
+        .AddCeilingInnerBottomRight("gauntlet_ceiling_inner_bottom_right")
+        .AddCeilingInnerTopLeft("gauntlet_ceiling_inner_topleft")
+        .AddCeilingInnerTopRight("gauntlet_ceiling_inner_topright")
+        .AddCeilingAllSides("gauntlet_ceiling_all_sides")
+        .AddCeilingCapLeft("gauntlet_ceiling_cap_left")
+        .AddCeilingCapRight("gauntlet_ceiling_cap_right")
+        .AddCeilingCapTop("gauntlet_ceiling_cap_top")
+        .AddCeilingCapBottom("gauntlet_ceiling_cap_bottom")
+        .AddCeilingHorizontal("gauntlet_ceiling_horizontal")
+        .AddCeilingVertical("gauntlet_ceiling_vertical")
+
+      // pits (mandatory unless your floor doesn't have pits)
+        .AddPitWallHighAll("gauntlet_pit_wall_high")
+        .AddPitWallLow("gauntlet_pit_floor_low_a")
+        .AddPitFloorHigh("gauntlet_pit_floor_low_a")
+        .AddPitFloorLow("gauntlet_pit_floor_low_a")
+        .AddPitWallLow("gauntlet_pit_floor_low_b")
+        .AddPitFloorHigh("gauntlet_pit_floor_low_b")
+        .AddPitFloorLow("gauntlet_pit_floor_low_b")
+        .AddPitWallLow("gauntlet_pit_floor_low_c")
+        .AddPitFloorHigh("gauntlet_pit_floor_low_c")
+        .AddPitFloorLow("gauntlet_pit_floor_low_c")
+        .AddPitWallLow("gauntlet_pit_floor_low_d")
+        .AddPitFloorHigh("gauntlet_pit_floor_low_d")
+        .AddPitFloorLow("gauntlet_pit_floor_low_d")
+
+      // face walls (optional)
+        .CreateNewFaceWall()
+          .AddFaceWallTop("gauntlet_wall_top_a")
+          .AddFaceWallBottom("gauntlet_wall_bottom_a")
+
+      // big floor patterns (3x3 if corners are defined, 2x2 otherwise, optional)
+        .CreateNewBigFloor()
+          .AddBigFloorTopRight("gauntlet_big_floor_top_right_a")
+          .AddBigFloorTopLeft("gauntlet_big_floor_top_left_a")
+          .AddBigFloorBottomRight("gauntlet_big_floor_bottom_right_a")
+          .AddBigFloorBottomLeft("gauntlet_big_floor_bottom_left_a")
+        .CreateNewBigFloor()
+          .AddBigFloorTopRight("gauntlet_big_floor_top_right_b")
+          .AddBigFloorTopLeft("gauntlet_big_floor_top_left_b")
+          .AddBigFloorBottomRight("gauntlet_big_floor_bottom_right_b")
+          .AddBigFloorBottomLeft("gauntlet_big_floor_bottom_left_b")
+
+      // floor borders (optional)
+        .AddFloorBorderRight("gauntlet_floor_border_right")
+        .AddFloorBorderLeft("gauntlet_floor_border_left")
+        .AddFloorBorderTop("gauntlet_floor_border_top")
+        .AddFloorBorderBottom("gauntlet_floor_border_bottom")
+        .AddFloorBorderTopRight("gauntlet_floor_border_top_right")
+        .AddFloorBorderTopLeft("gauntlet_floor_border_top_left")
+        .AddFloorBorderBottomRight("gauntlet_floor_border_bottom_right")
+        .AddFloorBorderBottomLeft("gauntlet_floor_border_bottom_left")
+        .AddFloorBorderInnerTopRight("gauntlet_floor_border_inner_top_right")
+        .AddFloorBorderInnerTopLeft("gauntlet_floor_border_inner_top_left")
+        .AddFloorBorderInnerBottomRight("gauntlet_floor_border_inner_bottom_right")
+        .AddFloorBorderInnerBottomLeft("gauntlet_floor_border_inner_bottom_left")
+
+      // pit borders (optional)
+        .AddPitBorderRight("gauntlet_floor_border_right")
+        .AddPitBorderLeft("gauntlet_floor_border_left")
+        .AddPitBorderTop("gauntlet_floor_border_top")
+        .AddPitBorderBottom("gauntlet_floor_border_bottom")
+        .AddPitBorderTopRight("gauntlet_floor_border_top_right")
+        .AddPitBorderTopLeft("gauntlet_floor_border_top_left")
+        .AddPitBorderBottomRight("gauntlet_floor_border_bottom_right")
+        .AddPitBorderBottomLeft("gauntlet_floor_border_bottom_left")
+        .AddPitBorderInnerTopRight("gauntlet_floor_border_inner_top_right")
+        .AddPitBorderInnerTopLeft("gauntlet_floor_border_inner_top_left")
+        .AddPitBorderInnerBottomRight("gauntlet_floor_border_inner_bottom_right")
+        .AddPitBorderInnerBottomLeft("gauntlet_floor_border_inner_bottom_left")
+
+      // // pit liners (internal borders, optional)
+      //   .AddPitLinerRight("gauntlet_pit_border_right")
+      //   .AddPitLinerLeft("gauntlet_pit_border_left")
+      //   .AddPitLinerTop("gauntlet_pit_border_top")
+      //   .AddPitLinerBottom("gauntlet_pit_border_bottom")
+      //   .AddPitLinerTopRight("gauntlet_pit_border_top_right")
+      //   .AddPitLinerTopLeft("gauntlet_pit_border_top_left")
+      //   .AddPitLinerBottomRight("gauntlet_pit_border_bottom_right")
+      //   .AddPitLinerBottomLeft("gauntlet_pit_border_bottom_left")
+      //   .AddPitLinerInnerTopRight("gauntlet_pit_border_inner_top_right")
+      //   .AddPitLinerInnerTopLeft("gauntlet_pit_border_inner_top_left")
+      //   .AddPitLinerInnerBottomRight("gauntlet_pit_border_inner_bottom_right")
+      //   .AddPitLinerInnerBottomLeft("gauntlet_pit_border_inner_bottom_left")
+
+      // // carpets (optional)
+      //   .CreateNewCarpet()
+      //     .AddCarpetCenter("placeholder_carpet")
+      //     .AddCarpetRight("placeholder_right_floor_border")
+      //     .AddCarpetLeft("placeholder_left_floor_border")
+      //     .AddCarpetTop("placeholder_top_floor_border")
+      //     .AddCarpetBottom("placeholder_bottom_floor_border")
+      //     .AddCarpetTopRight("placeholder_top_right_floor_border")
+      //     .AddCarpetTopLeft("placeholder_top_left_floor_border")
+      //     .AddCarpetBottomRight("placeholder_bottom_right_floor_border")
+      //     .AddCarpetBottomLeft("placeholder_bottom_left_floor_border")
+      //     .AddCarpetInnerTopRight("placeholder_top_right_floor_inner_border")
+      //     .AddCarpetInnerTopLeft("placeholder_top_left_floor_inner_border")
+      //     .AddCarpetInnerBottomRight("placeholder_bottom_right_floor_inner_border")
+      //     .AddCarpetInnerBottomLeft("placeholder_bottom_left_floor_inner_border")
+
+      // NOTE: define corners for 2x2 patterns, edges and center for 3x3 patterns
+        // .AddCenterFloorPattern("gauntlet_center_floor_pattern_a_001")
+        // .AddRightFloorPattern("gauntlet_right_floor_pattern_a_001")
+        // .AddLeftFloorPattern("gauntlet_left_floor_pattern_a_001")
+        // .AddTopFloorPattern("gauntlet_top_floor_pattern_a_001")
+        // .AddBottomFloorPattern("gauntlet_bottom_floor_pattern_a_001")
+
+      // unused / broken stuff
+        // .RawAddTile("gauntlet_floor_d_001", dm => dm.roomCeilingBorderGrid.centerIndices) // TODO: example usage, not necessary at the moment
+        // .AddTopDualFaceEdgeWall("gauntlet_top_dual_face_edge_wall_a_001") // TODO: apparently it's impossible to have a unique face wall with no walls on either side
+        // .AddWallBottomBoth("gauntlet_bottom_wall_a_001") // TODO: doesn't do anything at the moment
+        // .AddWallBottomLeft("gauntlet_bottom_wall_a_001") // TODO: doesn't do anything at the moment
+        // .AddWallBottomRight("gauntlet_bottom_wall_a_001") // TODO: doesn't do anything at the moment
+        ;
     }
 
     public static void GauntletGeonPostProcessor(DungeonFactoryData dfd, Dungeon dungeon)
@@ -278,5 +454,20 @@ public class GauntletDungeonFlow
         flow.FirstNode = warpHub;
 
         return flow;
+    }
+}
+
+/// <summary>Temporary patch to instantly load into gauntlet from main menu for tileset testing</summary>
+[HarmonyPatch(typeof(GameManager), nameof(GameManager.LoadNextLevel))]
+internal static class EasyGauntletPatch
+{
+    private static bool _FirstLoad = true;
+
+    private static void Prefix(GameManager __instance)
+    {
+      if (!_FirstLoad)
+        return;
+      _FirstLoad = false;
+      __instance.InjectedLevelName = GauntletDungeon.INTERNAL_NAME;
     }
 }

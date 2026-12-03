@@ -6,7 +6,6 @@ public class ArmisticeDungeon
     public const string FLOOR_NAME       = "Abbey of the True Gun?";
     public const string FLOOR_SHORT_NAME = "Abbey?";
     public const string FLOOR_SUB        = "A Timeless Place";
-    public const string PREFAB_TEMPLATE  = "Base_Cathedral";
 
     public static void Init()
     {
@@ -19,7 +18,7 @@ public class ArmisticeDungeon
           priceMultiplier         : 1.5f,
           enemyHealthMultiplier   : 2.0f,
           bossDpsCap              : 78.0f,
-          dungeonPrefabTemplate   : PREFAB_TEMPLATE)
+          baseDungeon             : GlobalDungeonData.ValidTilesets.CATHEDRALGEON)
         {
           // we need to tweak the Dungeon a bit after Alexandria processes it
           dungeonPostProcessor = ArmisticeGeonPostProcessor,
