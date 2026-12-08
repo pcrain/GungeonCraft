@@ -149,7 +149,10 @@ public class GauntletDungeon
     private static void BuildGauntletFloorPlan(FloorPlanner fp)
     {
       // basic setup
-      fp.SetDebugLevel(3) // NOTE: 0 is off, 3 is max. warnings and errors are always printed regardless of debug level
+      fp
+      #if DEBUG
+        .SetDebugLevel(1) // NOTE: 0 is off, 3 is max. warnings and errors are always printed regardless of debug level
+      #endif
         .UsingCollection(VFX.Collection)
         // .DontUnifyMaterials() // NOTE: only call DontUnifyMaterials() if the materials on your tiles are already set up exactly how you want them and they shouldn't be merged
         // .SelectVisualSubtypes()

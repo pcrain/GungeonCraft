@@ -4417,4 +4417,22 @@ public static class Extensions
       return false;
     return true;
   }
+
+  /// <summary>Forces a projectile to be able to collide with a player</summary>
+  public static void ForceAllowPlayerCollisions(this Projectile p)
+  {
+    p.collidesWithPlayer = true;
+    p.allowSelfShooting = true;
+    if (p.specRigidbody is not SpeculativeRigidbody body)
+      return;
+    foreach (PixelCollider collider in body.PixelColliders)
+      collider.CollisionLayerIgnoreOverride &= (~CollisionMask.LayerToMask(CollisionLayer.PlayerHitBox));
+    foreach (PlayerController player in GameManager.Instance.AllPlayers)
+    {
+      if (!player || player.specRigidbody is not SpeculativeRigidbody playerBody)
+        continue;
+      body.DeregisterSpecificCollisionException(playerBody);
+      playerBody.DeregisterSpecificCollisionException(body);
+    }
+  }
 }
