@@ -297,6 +297,7 @@
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletGun.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\DuplicitousEnemy.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletEntrancePedestal.cs"/>
+    <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletGrandEntranceController.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletHelpers.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\EnemyProjectileAcuifier.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletPedestal.cs"/>
@@ -349,12 +350,13 @@
     <Compile Include="src\VFXToolbox.cs"/>
     <Compile Include="src\Main.cs"/>
     <Compile Include="src\CwaffConfig.cs"/>
-    <EmbeddedResource Include="Resources\gauntlet_grand_entrance_facade_floor.png"/>
     <EmbeddedResource Include="Resources\cwaffshaders-macos"/>
     <EmbeddedResource Include="Resources\CwaffingTheGungy.bnk"/>
+    <EmbeddedResource Include="Resources\facades\gauntlet_grand_entrance_facade_floor.png"/>
+    <EmbeddedResource Include="Resources\facades\gauntlet_ladder_entrance_room_facade.png"/>
+    <EmbeddedResource Include="Resources\facades\gauntlet_grand_entrance_facade_archway.png"/>
     <EmbeddedResource Include="Resources\cwaffshaders-linux"/>
     <EmbeddedResource Include="Resources\sans_bosscard.png"/>
-    <EmbeddedResource Include="Resources\gauntlet_grand_entrance_facade_archway.png"/>
     <EmbeddedResource Include="Resources\armistice_bosscard_alt.png"/>
     <EmbeddedResource Include="Resources\listofnames.txt"/>
     <EmbeddedResource Include="Resources\Atlases\attach_points.tsv"/>

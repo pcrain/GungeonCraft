@@ -17,22 +17,6 @@ public class Commands
         if (!C.DEBUG_BUILD)
             return; // do nothing in non-debug builds
 
-        ETGModConsole.Commands.AddGroup("ee", delegate (string[] args)
-        {
-          if (args.Length != 6)
-          {
-            Lazy.DebugConsoleLog($"need 6 args");
-            return;
-          }
-          GauntletDungeon.GauntletGrandEntranceController.UpdateShaders(
-            float.Parse(args[0]),
-            float.Parse(args[1]),
-            float.Parse(args[2]),
-            float.Parse(args[3]),
-            float.Parse(args[4]),
-            float.Parse(args[5])
-            );
-        });
         ETGModConsole.Commands.AddGroup("gg", delegate (string[] args)
         {
             DebrisObject debris = LootEngine.SpawnItem(

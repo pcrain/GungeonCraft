@@ -15,13 +15,15 @@ public class GauntletDungeon
     public static GameObject GauntletRewardPedestalPrefab;
     public static GameObject GauntletEntrancePedestalPrefab;
     public static GameObject PedestalConnectorPrefab;
+    public static GameObject GauntletBrazierPrefab;
     public static List<PrototypeDungeonRoom> Rooms = new();
     public static List<List<PrototypeDungeonRoom>> PathRooms = new();
     public static List<string> PathNames = new();
 
-    private static tk2dSpriteCollectionData _GauntletCollection;
-    private static int _GauntletEntranceFacadeSpriteId;
-    private static int _GauntletEntranceArchSpriteId;
+    internal static tk2dSpriteCollectionData _GauntletCollection;
+    internal static int _GauntletEntranceFacadeSpriteId;
+    internal static int _GauntletEntranceArchSpriteId;
+    internal static int _GauntletEntranceLadderRoomSpriteId;
 
     public static void Init()
     {
@@ -30,12 +32,6 @@ public class GauntletDungeon
         LoadGauntletRooms();
 
         // register Gauntlet entrance
-        // TODO: make these use more efficient methods
-        _GauntletCollection = SpriteBuilder.ConstructCollection(new GameObject().RegisterPrefab(false, false, true), $"{C.MOD_NAME}_Gauntlet_Collection");
-        Texture2D gauntletEntranceFacade = ResourceExtractor.GetTextureFromResource($"{C.MOD_INT_NAME}/Resources/gauntlet_grand_entrance_facade_floor.png");
-        _GauntletEntranceFacadeSpriteId = SpriteBuilder.AddSpriteToCollection(gauntletEntranceFacade, _GauntletCollection, "gauntlet_grand_entrance_facade_floor");
-        Texture2D gauntletEntranceArch = ResourceExtractor.GetTextureFromResource($"{C.MOD_INT_NAME}/Resources/gauntlet_grand_entrance_facade_archway.png");
-        _GauntletEntranceArchSpriteId = SpriteBuilder.AddSpriteToCollection(gauntletEntranceArch, _GauntletCollection, "gauntlet_grand_entrance_facade_archway");
         PrototypeDungeonRoom gauntletEntranceRoom = GauntletDungeon.Rooms.Find(room => room.name.Contains("gauntlet_entrance"));
         gauntletEntranceRoom.requiredInjectionData = CreateInjectionDataForGauntletGrandEntrance();
         gauntletEntranceRoom.prerequisites = new(); // reset prerequisites that prevent it from spawning on certain floors
@@ -81,77 +77,6 @@ public class GauntletDungeon
         CwaffDungeons.Register(internalName: INTERNAL_NAME, floorName: FLOOR_NAME, floorMusic: "nomusic", loopPoint: 210239, rewindAmount: 182080);
     }
 
-    internal class GauntletGrandEntranceController : MonoBehaviour
-    {
-      private const float _ARCH_OFFSET = 18.0f - 0.5f; // 18 tiles above bottom, 0.5 tiles for the stairs to join up
-
-      internal static Vector2 _RoomWarpPoint;
-      internal static List<Material> _ShaderMats;
-
-      internal static void UpdateShaders(float count, float spacing, float width, float speed, float strength, float sentitivity)
-      {
-        foreach (Material mat in _ShaderMats)
-        {
-          mat.SetFloat("_StrobeCount",   count);
-          mat.SetFloat("_StrobeSpacing", spacing);
-          mat.SetFloat("_StrobeWidth",   width);
-          mat.SetFloat("_StrobeSpeed",   speed);
-          mat.SetFloat("_Strength",      strength);
-          mat.SetFloat("_Sensitivity",   sentitivity);
-        }
-      }
-
-      private void Start()
-      {
-        RoomHandler room = base.transform.position.GetAbsoluteRoom();
-        if (room == null)
-          return;
-
-        _RoomWarpPoint = new Vector2(room.area.UnitCenter.x, room.area.UnitBottom + 2f);
-        Lazy.DebugConsoleLog($"GauntletGrandEntranceController spawned at {_RoomWarpPoint} in room {(room.GetRoomName() ?? "none")}");
-
-        tk2dSprite sprite = new GameObject().AddComponent<tk2dSprite>();
-        sprite.SetSprite(_GauntletCollection, _GauntletEntranceFacadeSpriteId);
-        sprite.PlaceAtPositionByAnchor(new Vector2(_RoomWarpPoint.x, room.area.UnitBottom), Anchor.LowerCenter);
-        // sprite.UpdateZDepth();
-        sprite.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
-        sprite.UpdateZDepth();
-        sprite.usesOverrideMaterial = true;
-        sprite.renderer.material.shader = CwaffShaders.GauntletEntranceStrobeShader;
-
-        float archY = room.area.UnitBottom + _ARCH_OFFSET;
-
-        tk2dSprite sprite2 = new GameObject().AddComponent<tk2dSprite>();
-        sprite2.IsPerpendicular = true;
-        sprite2.SetSprite(_GauntletCollection, _GauntletEntranceArchSpriteId);
-        sprite2.PlaceAtPositionByAnchor(new Vector2(_RoomWarpPoint.x, archY), Anchor.LowerCenter);
-        sprite2.HeightOffGround = -20.0f;
-        // sprite2.UpdateZDepth();
-        sprite2.gameObject.SetLayerRecursively(LayerMask.NameToLayer("FG_Critical"));
-        sprite2.UpdateZDepth();
-        sprite2.usesOverrideMaterial = true;
-        sprite2.renderer.material.shader = CwaffShaders.GauntletEntranceStrobeShader;
-
-        _ShaderMats = [sprite.renderer.material, sprite2.renderer.material];
-        foreach (Material mat in _ShaderMats)
-        {
-          mat.SetFloat("_StrobeCount", 0.5f);
-          mat.SetFloat("_StrobeSpacing", 0.75f);
-          mat.SetFloat("_StrobeWidth", 1.0f);
-          mat.SetFloat("_StrobeSpeed", 2.0f);
-          mat.SetFloat("_Strength", 2.0f);
-          mat.SetFloat("_Sensitivity", 0.1f);
-        }
-
-        float floorLeft = _RoomWarpPoint.x - 6.0f;
-        float floorRight = _RoomWarpPoint.x + 6.0f;
-        float roomBottom = room.area.UnitBottom;
-        Lazy.PlaceInvisibleWall(bottomLeft: new Vector2(floorLeft,  archY), topRight: new Vector2(floorRight, archY + 1.0f));
-        Lazy.PlaceInvisibleWall(bottomLeft: new Vector2(floorLeft - 1f,  roomBottom), topRight: new Vector2(floorLeft, archY));
-        Lazy.PlaceInvisibleWall(bottomLeft: new Vector2(floorRight,  roomBottom), topRight: new Vector2(floorRight + 1.0f, archY));
-      }
-    }
-
     private static SharedInjectionData CreateInjectionDataForGauntletGrandEntrance()
     {
       PrototypeDungeonRoom grandEntranceRoom = Alexandria.DungeonAPI.RoomFactory.CreateEmptyRoom(64, 36);
@@ -163,30 +88,15 @@ public class GauntletDungeon
 
       SharedInjectionData injector = ScriptableObject.CreateInstance<SharedInjectionData>();
       injector.UseInvalidWeightAsNoInjection = false;
-      injector.PreventInjectionOfFailedPrerequisites = false;
-      injector.IsNPCCell = false;
-      injector.IgnoreUnmetPrerequisiteEntries = false;
-      injector.OnlyOne = false;
       injector.ChanceToSpawnOne = 1.0f;
       injector.AttachedInjectionData = [];
       injector.InjectionData = [ new ProceduralFlowModifierData() {
         annotation = _GRAND_ENTRANCE_ROOM_NAME,
-        DEBUG_FORCE_SPAWN = false,
         OncePerRun = true,
         placementRules = [ProceduralFlowModifierData.FlowModifierPlacementType.NO_LINKS],
-        roomTable = null,
         exactRoom = grandEntranceRoom,
         IsWarpWing = true,
-        RequiresMasteryToken = false,
-        chanceToLock = 0.0f,
-        selectionWeight = 1.0f,
-        chanceToSpawn = 1.0f,
-        RequiredValidPlaceable = null,
         prerequisites = [],
-        CanBeForcedSecret = true,
-        RandomNodeChildMinDistanceFromEntrance = 0,
-        exactSecondaryRoom = null,
-        framedCombatNodes = 0,
       }];
       return injector;
     }
@@ -200,10 +110,22 @@ public class GauntletDungeon
 
     private static void SetupPrefabs()
     {
+        // set up facades
+        // TODO: make these use more efficient methods
+        _GauntletCollection = SpriteBuilder.ConstructCollection(new GameObject().RegisterPrefab(false, false, true), $"{C.MOD_NAME}_Gauntlet_Collection");
+        Texture2D gauntletEntranceFacade = ResourceExtractor.GetTextureFromResource($"{C.MOD_INT_NAME}/Resources/facades/gauntlet_grand_entrance_facade_floor.png");
+        _GauntletEntranceFacadeSpriteId = SpriteBuilder.AddSpriteToCollection(gauntletEntranceFacade, _GauntletCollection, "gauntlet_grand_entrance_facade_floor");
+        Texture2D gauntletEntranceArch = ResourceExtractor.GetTextureFromResource($"{C.MOD_INT_NAME}/Resources/facades/gauntlet_grand_entrance_facade_archway.png");
+        _GauntletEntranceArchSpriteId = SpriteBuilder.AddSpriteToCollection(gauntletEntranceArch, _GauntletCollection, "gauntlet_grand_entrance_facade_archway");
+        Texture2D gauntletEntranceLadderRoom = ResourceExtractor.GetTextureFromResource($"{C.MOD_INT_NAME}/Resources/facades/gauntlet_ladder_entrance_room_facade.png");
+        _GauntletEntranceLadderRoomSpriteId = SpriteBuilder.AddSpriteToCollection(gauntletEntranceLadderRoom, _GauntletCollection, "gauntlet_ladder_entrance_room_facade");
+
+        // set up gun pedestals
         GauntletGunPedestalPrefab = Alexandria.DungeonAPI.SetupExoticObjects.Golden_Boss_Pedestal.ClonePrefab();
         UnityEngine.Object.DestroyImmediate(GauntletGunPedestalPrefab.GetComponent<RewardPedestal>());
         GauntletGunPedestalPrefab.AddComponent<GauntletPedestal>();
 
+        // set up reward pedestals
         GauntletRewardPedestalPrefab = GameManager.Instance.Dungeon.sharedSettingsPrefab.ChestsForBosses.elements[0].rawGameObject.ClonePrefab();
         GauntletRewardPedestalPrefab.GetComponent<tk2dSprite>().SetSprite(VFX.Collection, VFX.Collection.GetSpriteIdByName("gauntlet_pedestal_normal_001"));
         tk2dSpriteAnimator grppAnim = GauntletRewardPedestalPrefab.GetComponent<tk2dSpriteAnimator>();
@@ -219,6 +141,7 @@ public class GauntletDungeon
         grppReward.spawnTransform.localPosition = new Vector2(0.0f, 0.125f);
         grppReward.gameObject.transform.Find("Pedestal_Shadow").localPosition = new Vector2(-15/16f, -24/16f);
 
+        // set up entrance pedestals
         GauntletEntrancePedestalPrefab = GauntletRewardPedestalPrefab.ClonePrefab();
         GauntletEntrancePedestalPrefab.AddComponent<GauntletEntrancePedestal>();
         RewardPedestal geppReward = GauntletEntrancePedestalPrefab.GetComponent<RewardPedestal>();
@@ -226,7 +149,12 @@ public class GauntletDungeon
         geppReward.spawnAnimName = null;
         GauntletEntrancePedestalPrefab.RegisterEasyRATPlaceable(_GAUNTLET_ENTRANCE_PEDESTAL_GUID);
 
+        // set up fancy connector conduits
         PedestalConnectorPrefab = VFX.Create("basic_white_material", anchor: Anchor.MiddleLeft).MakeChainLightingVFX();
+
+        // set up braizers
+        GauntletBrazierPrefab = VFX.Create("gauntlet_brazier", fps: 8, emissivePower: 40f, useBetterEmission: true, emissiveColour: Color.white);
+        SpeculativeRigidbody body = GauntletBrazierPrefab.AutoRigidBody(height: 0.5f);
     }
 
     private static void LoadGauntletRooms()
