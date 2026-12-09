@@ -1775,4 +1775,24 @@ public static class Lazy
       newProjObject.GetComponent<SpeculativeRigidbody>().PrimaryPixelCollider.SpecifyBagelFrame = newSpriteName;
       return newProjObject;
   }
+
+  /// <summary>Constructs an invisible wall at the specified corners</summary>
+  public static SpeculativeRigidbody PlaceInvisibleWall(Vector2 bottomLeft, Vector2 topRight)
+  {
+    SpeculativeRigidbody body = new GameObject().AddComponent<SpeculativeRigidbody>();
+    Vector2 dims = topRight - bottomLeft;
+    body.gameObject.transform.position = bottomLeft;
+    body.PixelColliders = [new(){
+      ColliderGenerationMode = PixelCollider.PixelColliderGeneration.Manual,
+      ManualOffsetX          = 0,
+      ManualOffsetY          = 0,
+      ManualWidth            = (int)(C.PIXELS_PER_TILE * dims.x),
+      ManualHeight           = (int)(C.PIXELS_PER_TILE * dims.y),
+      CollisionLayer         = CollisionLayer.HighObstacle,
+      Enabled                = true,
+      IsTrigger              = false,
+    }];
+    body.Reinitialize();
+    return body;
+  }
 }

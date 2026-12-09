@@ -265,6 +265,8 @@ internal static class GauntletPatches
 [HarmonyPatch(typeof(LoopFlowBuilder), nameof(LoopFlowBuilder.AttachWarpCanvasToLayout), MethodType.Enumerator)]
 internal static class LoopFlowBuilderAttachWarpCanvasToLayoutPatch
 {
+    private static bool _PlacedGauntletEntranceThisFloor = false;
+
     [HarmonyILManipulator]
     private static void OnSpewContentsOntoGroundIL(ILContext il, MethodBase original)
     {
@@ -273,16 +275,37 @@ internal static class LoopFlowBuilderAttachWarpCanvasToLayoutPatch
         if (!cursor.TryGotoNext(MoveType.Before, instr => instr.MatchStfld(ot, ot.GetEnumeratorFieldName("canvasDistanceApart"))))
             return;
         cursor.Emit(OpCodes.Ldarg_0); // LoopFlowBuilder IEnumerator class
-        cursor.Emit(OpCodes.Ldfld, original.DeclaringType.GetEnumeratorField("$this")); // load actual "$this" field / LoopFlowBuilder itself
+        cursor.Emit(OpCodes.Ldfld, ot.GetEnumeratorField("$this")); // load actual "$this" field / LoopFlowBuilder itself
+        cursor.Emit(OpCodes.Ldarg_0); // LoopFlowBuilder IEnumerator class
+        cursor.Emit(OpCodes.Ldfld, ot.GetEnumeratorField("externalNode"));
+        cursor.Emit(OpCodes.Ldarg_0); // LoopFlowBuilder IEnumerator class
+        cursor.Emit(OpCodes.Ldfld, ot.GetEnumeratorField("internalNode"));
         cursor.CallPrivate(typeof(LoopFlowBuilderAttachWarpCanvasToLayoutPatch), nameof(AdjustSpacing));
     }
 
-    private static int AdjustSpacing(int originalSpacing, LoopFlowBuilder builder)
+    private static int AdjustSpacing(int originalSpacing, LoopFlowBuilder builder, BuilderFlowNode externalNode, BuilderFlowNode internalNode)
     {
       const int GAUNTLET_PATH_SPACING = 30;
-      if (builder.IsBuildingGauntlet())
+      if (internalNode != null && internalNode.instanceRoom != null && internalNode.instanceRoom.area != null && internalNode.instanceRoom.area.prototypeRoom != null)
+      {
+        string roomName = internalNode.instanceRoom.area.prototypeRoom.name;
+        if (roomName == GauntletDungeon._GRAND_ENTRANCE_ROOM_NAME)
+        {
+          Lazy.DebugConsoleLog($"placing warp wing for {roomName}");
+          _PlacedGauntletEntranceThisFloor = true; // make sure we have ample space all around the entrance
+          CwaffEvents.OnFloorEnded -= OnFloorEnded;
+          CwaffEvents.OnFloorEnded += OnFloorEnded;
+        }
+      }
+      if (_PlacedGauntletEntranceThisFloor || builder.IsBuildingGauntlet())
         return originalSpacing + GAUNTLET_PATH_SPACING; // space the individual paths far apart on the gauntlet floor
       return originalSpacing;
+    }
+
+    private static void OnFloorEnded()
+    {
+        CwaffEvents.OnFloorEnded -= OnFloorEnded;
+        _PlacedGauntletEntranceThisFloor = false;
     }
 }
 
