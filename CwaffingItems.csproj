@@ -249,6 +249,7 @@
     <Compile Include="src\Cwaff-Guns\Mtara.cs"/>
     <Compile Include="src\Cwaff-Guns\KingsLaw.cs"/>
     <Compile Include="src\Cwaff-Guns\Cleansweep.cs"/>
+    <Compile Include="src\Cwaff-Guns\Acuity.cs"/>
     <Compile Include="src\Cwaff-Guns\ChainDriver.cs"/>
     <Compile Include="src\Cwaff-Guns\BBGun.cs"/>
     <Compile Include="src\Cwaff-Guns\Oddjob.cs"/>

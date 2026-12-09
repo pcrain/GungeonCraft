@@ -151,7 +151,7 @@ public class GauntletDungeon
       // basic setup
       fp
       #if DEBUG
-        .SetDebugLevel(1) // NOTE: 0 is off, 3 is max. warnings and errors are always printed regardless of debug level
+        // .SetDebugLevel(1) // NOTE: 0 is off, 3 is max. warnings and errors are always printed regardless of debug level
       #endif
         .UsingCollection(VFX.Collection)
         // .DontUnifyMaterials() // NOTE: only call DontUnifyMaterials() if the materials on your tiles are already set up exactly how you want them and they shouldn't be merged
@@ -166,7 +166,6 @@ public class GauntletDungeon
         .AddFloor("gauntlet_floor_d_001")
 
       // walls (mandatory)
-        .AddCeilingCenter("gauntlet_ceiling_center")
         .AddWallTop("gauntlet_wall_top_a")
         .AddWallTop("gauntlet_wall_top_b")
         .AddWallBottom("gauntlet_wall_bottom_a")
@@ -188,12 +187,12 @@ public class GauntletDungeon
         })
 
       // ceilings (mandatory)
+        .AddCeilingCenter("gauntlet_ceiling_center")
         .AddCeilingBottom("gauntlet_ceiling_bottom")
         .AddCeilingLeft("gauntlet_ceiling_left")
         .AddCeilingRight("gauntlet_ceiling_right")
         .AddCeilingTop("gauntlet_ceiling_top")
         .AddCeilingJunction("gauntlet_ceiling_junction")
-
         .AddCeilingJointTopLeft("gauntlet_ceiling_joint_top_left")
         .AddCeilingJointTopRight("gauntlet_ceiling_joint_top_right")
         .AddCeilingJointBottomLeft("gauntlet_ceiling_joint_bottom_left")

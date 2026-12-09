@@ -14,6 +14,7 @@ public abstract class GauntletGun : CwaffGun
       Duplicity.Init();
       Temerity.Init();
       Tenacity.Init();
+      Acuity.Init();
     }
 
     protected void UpdateShaders()

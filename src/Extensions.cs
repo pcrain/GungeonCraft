@@ -4434,5 +4434,19 @@ public static class Extensions
       body.DeregisterSpecificCollisionException(playerBody);
       playerBody.DeregisterSpecificCollisionException(body);
     }
+    p.UpdateCollisionMask();
+  }
+
+  /// <summary>Forces a projectile to be able to collide with enemies</summary>
+  public static void ForceAllowEnemyCollisions(this Projectile p)
+  {
+    p.collidesWithEnemies = true;
+    p.allowSelfShooting = true;
+    if (p.specRigidbody is not SpeculativeRigidbody body)
+      return;
+    foreach (PixelCollider collider in body.PixelColliders)
+      collider.CollisionLayerIgnoreOverride &= (~CollisionMask.LayerToMask(CollisionLayer.EnemyHitBox));
+    body.ClearSpecificCollisionExceptions();
+    p.UpdateCollisionMask();
   }
 }
