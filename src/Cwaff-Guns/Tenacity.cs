@@ -7,16 +7,20 @@ public class Tenacity : GauntletGun
     public static string LongDescription  = "";
     public static string Lore             = "";
 
+    internal static GameObject _ReturnVFX = null;
+
     protected override GauntletPath Path => GauntletPath.TENACITY;
 
     public static void Init()
     {
         Lazy.SetupGun<Tenacity>(ItemName, ShortDescription, LongDescription, Lore, hideFromAmmonomicon: true)
-          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.0f, ammo: 20, shootFps: 30, reloadFps: 12, dynamicBarrelOffsets: true)
+          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.0f, ammo: 10, shootFps: 30, reloadFps: 12, dynamicBarrelOffsets: true, fireAudio: "tenacity_fire_sound_alt")
           .AssignGun(out Gun gun)
           .InitSpecialProjectile<TenacityProjectile>(GunData.New(
-            clipSize: -1, cooldown: 0.125f, angleVariance: 15.0f, shootStyle: ShootStyle.Automatic, range: 9999f, speed: 24.0f, damage: 8.0f,
-            sequenceStyle: ProjectileSequenceStyle.Ordered, shouldRotate: true));
+            sprite: "tenacity_projectile", clipSize: -1, cooldown: 0.125f, angleVariance: 15.0f, shootStyle: ShootStyle.Automatic, range: 9999f, speed: 24.0f, damage: 8.0f,
+            sequenceStyle: ProjectileSequenceStyle.Ordered, shouldRotate: true, hitSound: "tenacity_projectile_impact_sound"));
+
+        _ReturnVFX = VFX.Create("tenacity_impact_particle", emissivePower: 100f, emissiveColour: GauntletPathData.Data[(int)GauntletPath.TENACITY].conduitColor, useBetterEmission: true);
     }
 }
 
@@ -25,6 +29,7 @@ public class TenacityProjectile : Projectile
   private static List<AIActor> _CandidateTargets = new();
 
   private bool _wasFree = false;
+  private bool _attemptedReturnToOwner = false;
   private List<AIActor> _hitList = new(); // TODO: possibly pool this
   private SpeculativeRigidbody _body = null;
   private GameActor _target = null;
@@ -32,13 +37,15 @@ public class TenacityProjectile : Projectile
   public override void Start()
   {
     base.Start();
+    this.ApplyGauntletGunProjectileEffects(GauntletPath.TENACITY);
     this._wasFree = this.FiredForFree();
     this._body = base.specRigidbody;
     if (!this._body)
       return;
 
     base.BulletScriptSettings.surviveRigidbodyCollisions = true;
-    this._body.OnCollision += OnActorCollision;
+    base.BulletScriptSettings.surviveTileCollisions = true;
+    this._body.OnCollision += OnAnyCollision;
     this._target = Lazy.NearestEnemyWithinConeOfVision(base.SafeCenter, coneAngle: base.transform.right.XY().ToAngle(),
       maxDeviation: 20.0f, useNearestAngleInsteadOfDistance: false, includeInvulnerable: false);
   }
@@ -70,11 +77,20 @@ public class TenacityProjectile : Projectile
     base.baseData.force = cachedForce;
   }
 
-  private void OnActorCollision(CollisionData data)
+  private void OnAnyCollision(CollisionData data)
   {
     if (data.OtherRigidbody is not SpeculativeRigidbody other || other.aiActor is not AIActor actor)
     {
-      base.DieInAir();
+      if (this._attemptedReturnToOwner || this.Owner is not PlayerController player)
+      {
+        base.DieInAir();
+        return;
+      }
+      this._attemptedReturnToOwner = true;
+      base.IgnoreTileCollisionsFor(0.1f);
+      this._target = player;
+      this.ForceAllowPlayerCollisions();
+      base.projectile.SendInDirection((this._target.CenterPosition - base.SafeCenter).normalized, resetDistance: true);
       return;
     }
 
@@ -117,5 +133,15 @@ public class TenacityProjectile : Projectile
     Gun gun = tenacity.gun;
     gun.GainAmmo(1);
     gun.ClipShotsRemaining = gun.CurrentAmmo;
+    CwaffVFX.SpawnBurst(
+      prefab           : Tenacity._ReturnVFX,
+      numToSpawn       : 10,
+      basePosition     : base.SafeCenter,
+      positionVariance : 1f,
+      velType          : CwaffVFX.Vel.AwayRadial,
+      velocityVariance : 4f,
+      rotType          : CwaffVFX.Rot.Random,
+      lifetime         : 0.5f,
+      copyShaders      : true);
   }
 }

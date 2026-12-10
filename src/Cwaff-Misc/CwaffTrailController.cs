@@ -374,6 +374,8 @@ public class CwaffTrailController : BraveBehaviour
 
   private void UpdateOnCollision(CollisionData obj)
   {
+    if (!this.body)
+      return;
     Vector2 specRigidbodyPosition = this.body.Position.UnitPosition + PhysicsEngine.PixelToUnit(obj.NewPixelsToMove);
     HandleExtension(specRigidbodyPosition);
     m_bones.Last.Value.Hide = true;
