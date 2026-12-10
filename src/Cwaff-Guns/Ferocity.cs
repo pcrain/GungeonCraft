@@ -12,13 +12,15 @@ public class Ferocity : GauntletGun
 
     protected override GauntletPath Path => GauntletPath.FEROCITY;
 
+    private bool _backswing = false;
+
     public static void Init()
     {
         Lazy.SetupGun<Ferocity>(ItemName, ShortDescription, LongDescription, Lore, hideFromAmmonomicon: true)
-          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.75f, ammo: 1000, shootFps: 30, reloadFps: 12,
-            dynamicBarrelOffsets: true)
+          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.75f, ammo: 1000, shootFps: 4, altShootFps: 4,
+            dynamicBarrelOffsets: true, attacksThroughWalls: true, infiniteAmmo: true)
           .AssignGun(out Gun gun)
-          .InitSpecialProjectile<FerocityProjectile>(GunData.New(sprite: null, clipSize: -1, cooldown: 0.15f, shootStyle: ShootStyle.Charged))
+          .InitSpecialProjectile<FerocityProjectile>(GunData.New(sprite: null, clipSize: -1, cooldown: 0.125f, shootStyle: ShootStyle.Charged))
           .Assign(out _FerocityProjectile);
 
         ProjectileModule mod = gun.DefaultModule;
@@ -34,17 +36,19 @@ public class Ferocity : GauntletGun
               ChargeTime = i * 0.5f,
           });
 
-        _SlashVFX = VFX.Create("ferocity_slash_vfx", fps: 30, loops: false, anchor: Anchor.MiddleLeft, useBetterEmission: true,
+        _SlashVFX = VFX.Create("ferocity_slash_vfx", fps: 30, loops: false, anchor: Anchor.MiddleCenter, useBetterEmission: true,
           emissiveColour: GauntletPathData.Data[(int)GauntletPath.FEROCITY].color,
           emissivePower: 10.0f, emissiveColorPower: 10.0f, emissiveSensitivity: 2.0f);
     }
 
-    // public override void OnFinishAttack(PlayerController player, Gun gun)
-    // {
-    //     base.OnFinishAttack(player, gun);
-    //     // if (this.gun.m_anim.IsPlaying(this.gun.shootAnimation))
-    //       this.gun.DoSwingVFX();
-    // }
+    public override void OnFinishAttack(PlayerController player, Gun gun)
+    {
+        base.OnFinishAttack(player, gun);
+        this.gun.m_anim.Play(this._backswing ? this.gun.alternateShootAnimation : this.gun.shootAnimation);
+        this.gun.m_anim.UpdateAnimation(BraveTime.DeltaTime);
+        this.gun.DoSwingVFX(usePrimaryHand: true, arcLength: 90f, clockwise: !this._backswing, fadeTime: 0.125f);
+        this._backswing = !this._backswing;
+    }
 }
 
 public class FerocityProjectile : WeirdProjectile
@@ -53,26 +57,30 @@ public class FerocityProjectile : WeirdProjectile
 
     protected override void OnFiredByAnything()
     {
-      const float HIT_RADIUS = 2.5f;
-      const float WEAK_HIT_RADIUS = 1.25f;
+      const float HIT_RADIUS = 2.75f;
+      const float WEAK_HIT_RADIUS = 1.75f;
 
       Quaternion rotation = base.transform.rotation;
       GameObject vfx = UnityEngine.Object.Instantiate(Ferocity._SlashVFX, base.SafeCenter, rotation);
       tk2dSprite vfxSprite = vfx.gameObject.GetComponent<tk2dSprite>();
       if (!this.strong)
         vfxSprite.scale = new Vector3(0.5f, 0.5f, 1.0f);
-      vfxSprite.ApplyGauntletShaderInternal(GauntletPath.FEROCITY);
+      vfxSprite.ApplyGauntletProjectileShader(GauntletPath.FEROCITY);
       Material vfxMat = vfxSprite.renderer.material;
       vfxMat.SetFloat("_OverlayVisibility", 1.0f);
       vfxMat.SetFloat("_StrobeSpacing", 1.0f);
       vfxMat.SetFloat("_StrobeWidth", 1.0f);
       vfxMat.SetFloat("_EmissionPower", 1000.0f);
-      vfx.transform.parent = base.Owner.transform;
-      Vector2 hitPosition = base.SafeCenter + 1f * (rotation * Vector2.right).XY();
+      Vector2 hitPosition = base.SafeCenter/* + 1f * (rotation * Vector2.right).XY()*/;
       float damage = base.baseData.damage;
-      // vfx.DrawDebugCircle(hitPosition, HIT_RADIUS, Color.magenta.WithAlpha(0.1f));
-      this.CollideWithAllEnemiesInRadius(this.strong ? HIT_RADIUS : WEAK_HIT_RADIUS, overrideCenter: hitPosition);
-      base.gameObject.Play("ferocity_swing_sound");
+      float hitRadius = this.strong ? HIT_RADIUS : WEAK_HIT_RADIUS;
+      // vfx.DrawDebugCircle(hitPosition, hitRadius, Color.magenta.WithAlpha(0.1f));
+      Exploder.DoRadialMinorBreakableBreak(hitPosition, hitRadius);
+      Exploder.DoRadialMajorBreakableDamage(damage, hitPosition, hitRadius);
+      if (this.CollideWithAllEnemiesInRadius(hitRadius, overrideCenter: hitPosition))
+        base.gameObject.Play("ferocity_impact_sound");
+      else
+        base.gameObject.Play("ferocity_swing_sound");
       DieInAir(suppressInAirEffects: true, allowActorSpawns: false, allowProjectileSpawns: false, killedEarly: false);
     }
 }

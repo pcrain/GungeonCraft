@@ -46,10 +46,9 @@ public abstract class GauntletGun : CwaffGun
 
 public static class GauntletGunHelpers
 {
-  public static void ApplyGauntletGunProjectileEffects(this Projectile proj, GauntletPath path)
+  public static void ApplyGauntletProjectileShader(this tk2dBaseSprite sprite, GauntletPath path)
   {
     GauntletPathData gpd = GauntletPathData.Data[(int)path];
-    tk2dBaseSprite sprite = proj.sprite;
     sprite.SetUpConduitGunShaders(true, accentColor: Color.white, conduitColor: gpd.conduitColor);
     Material mat = sprite.renderer.material;
     mat.SetFloat("_Visible", 0f);
@@ -60,6 +59,12 @@ public static class GauntletGunHelpers
     mat.SetFloat("_StrobeSpacing", 0.75f);
     mat.SetFloat("_StrobeWidth", 0.5f);
     mat.SetTexture("_CircuitTexture", CwaffShaders.CircuitTexture);
+  }
+
+  public static void ApplyGauntletGunProjectileEffects(this Projectile proj, GauntletPath path)
+  {
+    GauntletPathData gpd = GauntletPathData.Data[(int)path];
+    proj.sprite.ApplyGauntletProjectileShader(path);
 
     CwaffTrailController trail = proj.AddTrail(GauntletGun._TrailPrefab);
     tk2dBaseSprite trailSprite = trail.gameObject.GetComponent<tk2dBaseSprite>();

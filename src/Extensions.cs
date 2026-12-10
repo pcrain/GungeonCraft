@@ -1014,6 +1014,7 @@ public static class Extensions
   /// <param name="reloadFps">FPS for the gun's reload animation.</param>
   /// <param name="chargeFps">FPS for the gun's charge animation.</param>
   /// <param name="introFps">FPS for the gun's intro animation.</param>
+  /// <param name="altShootFps">FPS for the gun's alternate fire animation.</param>
   /// <param name="fireAudio">Audio for the first frame of the gun's fire animation.</param>
   /// <param name="reloadAudio">Audio for the first frame of the gun's reload animation.</param>
   /// <param name="introAudio">Audio for the first frame of the gun's intro animation.</param>
@@ -1065,7 +1066,7 @@ public static class Extensions
   /// <param name="manuallyHandleCooldown">If true, prevents TriggerModuleCooldown() from being called so cooldown can be manually managed.</param>
   public static Gun SetAttributes(this Gun gun, ItemQuality quality, GunClass gunClass, float reloadTime, int ammo,
     Items audioFrom = Items.Banana, bool defaultAudio = false, bool infiniteAmmo = false, bool canGainAmmo = true, bool canReloadNoMatterAmmo = false, bool? doesScreenShake = null,
-    int? idleFps = null, int? shootFps = null, int? reloadFps = null, int? chargeFps = null, int? introFps = null, string fireAudio = null, string reloadAudio = null, string introAudio = null,
+    int? idleFps = null, int? shootFps = null, int? reloadFps = null, int? chargeFps = null, int? introFps = null, int? altShootFps = null, string fireAudio = null, string reloadAudio = null, string introAudio = null,
     int loopChargeAt = -1, int loopReloadAt = -1, int loopFireAt = -1, Items? muzzleFrom = null, bool modulesAreTiers = false, string muzzleVFX = null, int muzzleFps = 60,
     float muzzleScale = 1.0f, Anchor muzzleAnchor = Anchor.MiddleLeft, float muzzleEmission = -1f, Color? muzzleEmissionColor = null, float muzzleEmissionColorPower = -1f, bool muzzleLit = false, float muzzleLightStrength = 0f,
     float muzzleLightRange = 0f, Color? muzzleLightColor = null, IntVector2? carryOffset = null, bool preventRotation = false, float curse = 0f, bool continuousFire = false,
@@ -1142,7 +1143,10 @@ public static class Extensions
 
     if (idleFps.HasValue)
       gun.SetAnimationFPS(gun.GetOriginalIdleAnimationName(), idleFps.Value);
-    if (shootFps.HasValue)   gun.SetAnimationFPS(gun.shootAnimation, shootFps.Value);
+    if (shootFps.HasValue)
+      gun.SetAnimationFPS(gun.shootAnimation, shootFps.Value);
+    if (altShootFps.HasValue)
+      gun.SetAnimationFPS(gun.alternateShootAnimation, altShootFps.Value);
     if (reloadFps is int reloadFpsValue)
     {
       if (reloadFpsValue == GunData.MATCH_ANIM)
@@ -4028,20 +4032,20 @@ public static class Extensions
   }
 
   /// <summary>Do VFX for a 180-degree swing for a hammer-like weapon based on its current position.</summary>
-  public static void DoSwingVFX(this Gun gun, bool reverse = false)
+  public static void DoSwingVFX(this Gun gun, bool reverse = false, bool usePrimaryHand = false, float arcLength = 180f, bool clockwise = true, float fadeTime = 0.35f)
   {
     const int IMAGES = 9;
-    const float GAP = 180f / IMAGES;
-    const float FADE_TIME = 0.35f;
-    // Vector2 rotationPoint = gun.PrimaryHandAttachPoint.position;
-    Vector2 rotationPoint = gun.SecondaryHandAttachPoint.position;
+    float gap = arcLength / IMAGES;
+    Transform attachPoint = usePrimaryHand ? gun.PrimaryHandAttachPoint : gun.SecondaryHandAttachPoint;
+    Vector2 rotationPoint = attachPoint.position;
+    bool relativeClockwise = gun.sprite.FlipY != clockwise;
     for (int i = 0; i < IMAGES; ++i)
     {
       tk2dBaseSprite dupe = gun.sprite.DuplicateInWorld(copyShader: true);
-      float rot = reverse ? (i * GAP) : (180f - i * GAP);
-      dupe.transform.RotateAround(rotationPoint, Vector3.forward, dupe.FlipY ? -rot : rot);
-      float fadeTime = FADE_TIME * ((float)(i + 1) / IMAGES);
-      dupe.gameObject.ExpireIn(fadeTime, fadeTime);
+      float rot = reverse ? (i * gap) : (arcLength - i * gap);
+      dupe.transform.RotateAround(rotationPoint, Vector3.forward, relativeClockwise ? rot : -rot);
+      float frameFadeTime = fadeTime * ((float)(i + 1) / IMAGES);
+      dupe.gameObject.ExpireIn(frameFadeTime, frameFadeTime);
     }
   }
 
@@ -4216,16 +4220,23 @@ public static class Extensions
     return null;
   }
 
-  /// <summary>Force a projectile to collide with all enemies within a certain radius of itself.</summary>
-  public static void CollideWithAllEnemiesInRadius(this Projectile proj, float radius, Vector2? overrideCenter = null)
+  /// <summary>Force a projectile to collide with all enemies within a certain radius of itself. Returns true if there were any collisions.</summary>
+  public static bool CollideWithAllEnemiesInRadius(this Projectile proj, float radius, Vector2? overrideCenter = null, Action<AIActor> damageProcessor = null)
   {
     LinearCastResult lcr = LinearCastResult.Pool.Allocate();
     Vector2 ppos = overrideCenter ?? proj.SafeCenter;
     SpeculativeRigidbody pbody = proj.specRigidbody;
+    bool collided = false;
     foreach (AIActor enemy in ppos.GetAllNearbyEnemies(radius: radius, includeHarmless: true))
       if (enemy.specRigidbody is SpeculativeRigidbody enemyBody)
+      {
         proj.ForceCollision(enemyBody, lcr);
+        collided = true;
+        if (damageProcessor != null)
+          damageProcessor(enemy);
+      }
     LinearCastResult.Pool.Free(ref lcr);
+    return collided;
   }
 
   /// <summary>Disable debris for manual movement control in guns such as Magunet, Autumn's Fury, etc., returning true if successful</summary>
