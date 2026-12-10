@@ -2,6 +2,8 @@ namespace CwaffingTheGungy;
 
 public abstract class GauntletGun : CwaffGun
 {
+    internal static CwaffTrailController _TrailPrefab = null;
+
     protected Material _mat;
 
     protected abstract GauntletPath Path { get; }
@@ -15,6 +17,9 @@ public abstract class GauntletGun : CwaffGun
       Temerity.Init();
       Tenacity.Init();
       Acuity.Init();
+
+      _TrailPrefab = VFX.CreateSpriteTrailObject("gauntlet_gun_projectile_trail", fps: 10, cascadeTimer: C.FRAME, softMaxLength: 1f, destroyOnEmpty: false,
+        dispersalPrefab: Lazy.DispersalParticles(Color.white));
     }
 
     protected void UpdateShaders()
@@ -37,4 +42,33 @@ public abstract class GauntletGun : CwaffGun
         base.Update();
         UpdateShaders();
     }
+}
+
+public static class GauntletGunHelpers
+{
+  public static void ApplyGauntletGunProjectileEffects(this Projectile proj, GauntletPath path)
+  {
+    GauntletPathData gpd = GauntletPathData.Data[(int)path];
+    tk2dBaseSprite sprite = proj.sprite;
+    sprite.SetUpConduitGunShaders(true, accentColor: Color.white, conduitColor: gpd.conduitColor);
+    Material mat = sprite.renderer.material;
+    mat.SetFloat("_Visible", 0f);
+    mat.SetFloat("_IsOverlay", 1f);
+    mat.SetFloat("_BlackIsTransparent", 1f);
+    mat.SetFloat("_RotateOverlay", 1f);
+    mat.SetFloat("_StrobeInterval", 0.2f);
+    mat.SetFloat("_StrobeSpacing", 0.75f);
+    mat.SetFloat("_StrobeWidth", 0.5f);
+    mat.SetTexture("_CircuitTexture", CwaffShaders.CircuitTexture);
+
+    CwaffTrailController trail = proj.AddTrail(GauntletGun._TrailPrefab);
+    tk2dBaseSprite trailSprite = trail.gameObject.GetComponent<tk2dBaseSprite>();
+
+    trailSprite.SetUpConduitConnectorMaterial(gpd.conduitColor);
+    Material trailMat = trailSprite.renderer.material;
+    trailMat.SetFloat("_StrobeInterval", 10.0f);
+    trailMat.SetFloat("_StrobeSpacing", 1.25f);
+    trailMat.SetFloat("_StrobeWidth", 0.5f);
+    trailMat.SetFloat("_PositionIndependent", 1.0f);
+  }
 }

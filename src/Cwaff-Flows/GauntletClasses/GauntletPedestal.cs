@@ -196,16 +196,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
         connector.transform.rotation = (BASE_DIR + startAngle).EulerZ();
         connector.ForceRotationRebuild();
         connector.UpdateZDepth();
-        connector.SetUpConduitGunShaders(false, Color.white, this._gpd.conduitColor);
-        Material connectorMat = connector.renderer.material;
-        connectorMat.SetFloat("_IsOverlay", 1f);
-        connectorMat.SetFloat("_BlackIsTransparent", 1f);
-        connectorMat.SetFloat("_RotateOverlay", 1f);
-        connectorMat.SetFloat("_StrobeInterval", 0.2f);
-        connectorMat.SetFloat("_StrobeSpacing", 4.0f);
-        connectorMat.SetFloat("_StrobeWidth", 2.0f);
-        connectorMat.SetFloat("_OverlayVisibility", 0.0f);
-        connectorMat.SetTexture("_CircuitTexture", CwaffShaders.CircuitTexture);
+        connector.SetUpConduitConnectorMaterial(this._gpd.conduitColor);
         connector.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
         this._connectors.Add(connector.gameObject);
 

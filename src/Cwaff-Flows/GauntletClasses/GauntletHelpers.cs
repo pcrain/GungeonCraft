@@ -35,6 +35,20 @@ public static class GauntletHelpers
         }
     }
 
+    public static void SetUpConduitConnectorMaterial(this tk2dBaseSprite connector, Color conduitColor)
+    {
+      connector.SetUpConduitGunShaders(false, Color.white, conduitColor);
+      Material connectorMat = connector.renderer.material;
+      connectorMat.SetFloat("_IsOverlay", 1f);
+      connectorMat.SetFloat("_BlackIsTransparent", 1f);
+      connectorMat.SetFloat("_RotateOverlay", 1f);
+      connectorMat.SetFloat("_StrobeInterval", 0.2f);
+      connectorMat.SetFloat("_StrobeSpacing", 4.0f);
+      connectorMat.SetFloat("_StrobeWidth", 2.0f);
+      connectorMat.SetFloat("_OverlayVisibility", 0.0f);
+      connectorMat.SetTexture("_CircuitTexture", CwaffShaders.CircuitTexture);
+    }
+
     internal static Color _CurrentGauntletShaderColor;
 
     internal static void ApplyGauntletShaderInternal(this tk2dBaseSprite sprite)

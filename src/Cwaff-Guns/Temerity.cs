@@ -19,12 +19,10 @@ public class Temerity : GauntletGun
     {
         Lazy.SetupGun<Temerity>(ItemName, ShortDescription, LongDescription, Lore, hideFromAmmonomicon: true)
           .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.75f, ammo: 1000, shootFps: 30, reloadFps: 12,
-            dynamicBarrelOffsets: true)
-          .Attach<TemerityAmmoDisplay>()
-          .AssignGun(out Gun gun)
+            dynamicBarrelOffsets: true, fireAudio: "temerity_fire_sound")
           .InitSpecialProjectile<TemerityProjectile>(GunData.New(
-            clipSize: 4, cooldown: 0.375f, angleVariance: 24.0f, shootStyle: ShootStyle.Automatic, range: 9999f, speed: 28.0f, damage: 10.0f,
-            sequenceStyle: ProjectileSequenceStyle.Ordered, shouldRotate: true, barrageSize: _MAX_PROJECTILES, percentSpeedVariance: new(-25f, 25f)))
+            sprite: "temerity_projectile", clipSize: 4, cooldown: 0.375f, angleVariance: 24.0f, shootStyle: ShootStyle.Automatic, range: 9999f, speed: 28.0f, damage: 10.0f,
+            sequenceStyle: ProjectileSequenceStyle.Ordered, shouldRotate: true, barrageSize: _MAX_PROJECTILES, percentSpeedVariance: new(-25f, 25f), hitEnemySound: "temerity_projectile_impact_sound"))
           .Assign(out Projectile proj);
     }
 
@@ -47,7 +45,7 @@ public class Temerity : GauntletGun
 
     private void UpdateGraze(PlayerController pc)
     {
-      const float RADIUS = 4f;
+      const float RADIUS = 5f;
       const float RADIUS_SQR = RADIUS * RADIUS;
 
       this._nearbyProjectiles = 0;
@@ -63,7 +61,7 @@ public class Temerity : GauntletGun
           continue;
         ++this._nearbyProjectiles;
       }
-      pc.gameObject.DrawDebugCircle(ppos, RADIUS, Color.magenta.WithAlpha(0.1f));
+      // pc.gameObject.DrawDebugCircle(ppos, RADIUS, Color.magenta.WithAlpha(0.1f));
     }
 }
 
@@ -80,6 +78,7 @@ public class TemerityProjectile : Projectile
   {
     base.Start();
     this._redirectDistance = _BASE_REDIRECT_DISTANCE + UnityEngine.Random.value * _REDIRECT_VARIANCE;
+    this.ApplyGauntletGunProjectileEffects(GauntletPath.TEMERITY);
   }
 
   public override void Move()
@@ -94,31 +93,8 @@ public class TemerityProjectile : Projectile
       start: base.SafeCenter, coneAngle: base.m_currentDirection.ToAngle(), maxDeviation: _REDIRECT_MAX_DEVIATION) is AIActor nearest)
     {
       base.SendInDirection(nearest.CenterPosition - base.SafeCenter, true);
-      // base.gameObject.Play("armistice_turret_fire_sound");
+      base.gameObject.Play("temerity_projectile_redirect_sound");
     }
     base.Move();
   }
-}
-
-public class TemerityAmmoDisplay : CustomAmmoDisplay
-{
-    private Gun _gun;
-    private Temerity _tem;
-    private PlayerController _owner;
-
-    private void Start()
-    {
-        this._gun = base.GetComponent<Gun>();
-        this._tem = this._gun.GetComponent<Temerity>();
-        this._owner = this._gun.CurrentOwner as PlayerController;
-    }
-
-    public override bool DoCustomAmmoDisplay(GameUIAmmoController uic)
-    {
-        if (!this._owner)
-            return false;
-
-        uic.GunAmmoCountLabel.Text = $"{this._tem._nearbyProjectiles}\n{this._owner.VanillaAmmoDisplay()}";
-        return true;
-    }
 }
