@@ -256,7 +256,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
 
     private void TakeGun(PlayerController interactor)
     {
-      LootEngine.GivePrefabToPlayer(Lazy.Pickup<Ferocity>().gameObject, interactor); // TODO: add actual reward guns
+      LootEngine.GivePrefabToPlayer(Lazy.Pickup(this._gpd.gunType).gameObject, interactor);
       interactor.StartCoroutine(DoFancyWarp(interactor, interactor.transform.position, leavingGauntlet: true));
     }
 
