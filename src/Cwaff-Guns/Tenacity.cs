@@ -13,10 +13,9 @@ public class Tenacity : GauntletGun
     {
         Lazy.SetupGun<Tenacity>(ItemName, ShortDescription, LongDescription, Lore, hideFromAmmonomicon: true)
           .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.0f, ammo: 10, shootFps: 30, reloadFps: 12, dynamicBarrelOffsets: true, fireAudio: "tenacity_fire_sound_alt")
-          .AssignGun(out Gun gun)
           .InitSpecialProjectile<TenacityProjectile>(GunData.New(
             sprite: "tenacity_projectile", clipSize: -1, cooldown: 0.125f, angleVariance: 15.0f, shootStyle: ShootStyle.Automatic, range: 9999f, speed: 24.0f, damage: 8.0f,
-            sequenceStyle: ProjectileSequenceStyle.Ordered, shouldRotate: true, hitSound: "tenacity_projectile_impact_sound"));
+            sequenceStyle: ProjectileSequenceStyle.Ordered, shouldRotate: true, hitSound: "tenacity_projectile_impact_sound", customClip: true));
     }
 }
 

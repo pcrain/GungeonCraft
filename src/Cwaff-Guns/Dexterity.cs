@@ -21,7 +21,7 @@ public class Dexterity : GauntletGun
             dynamicBarrelOffsets: true, canAttackWhileRolling: true, fireAudio: "dexterity_fire_sound")
           .InitSpecialProjectile<DexterityProjectile>(GunData.New(
             sprite: "dexterity_projectile", clipSize: 1, cooldown: 0.75f, angleVariance: 0.0f, shootStyle: ShootStyle.SemiAutomatic,
-            range: 9999f, speed: 100.0f, damage: 30.0f, pierceBreakables: true));
+            range: 9999f, speed: 100.0f, damage: 30.0f, pierceBreakables: true, customClip: true));
     }
 
     public override void Update()

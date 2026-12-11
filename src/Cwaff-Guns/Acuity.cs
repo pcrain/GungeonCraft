@@ -19,7 +19,7 @@ public class Acuity : GauntletGun
           .AssignGun(out Gun gun)
           .InitSpecialProjectile<AcuityProjectile>(GunData.New(
             clipSize: 6, cooldown: 0.25f, angleVariance: 5.0f, shootStyle: ShootStyle.SemiAutomatic, range: 9999f, speed: 35.0f, damage: 10.0f, shouldRotate: true,
-            collidesWithProjectiles: true));
+            collidesWithProjectiles: true, customClip: true));
     }
 
     public void AddStatisProjectile(AcuityStasis a)

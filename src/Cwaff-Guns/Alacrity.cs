@@ -30,7 +30,7 @@ public class Alacrity : GauntletGun
           .AssignGun(out Gun gun)
           .InitSpecialProjectile<AlacrityProjectile>(GunData.New(
             sprite: "alacrity_projectile", clipSize: 10, cooldown: 0.1f, angleVariance: 5.0f, shootStyle: ShootStyle.Charged, range: 9999f, speed: 100.0f,
-            sequenceStyle: ProjectileSequenceStyle.Ordered, barrageSize: _MAX_PROJECTILES, shouldRotate: true))
+            sequenceStyle: ProjectileSequenceStyle.Ordered, barrageSize: _MAX_PROJECTILES, shouldRotate: true, customClip: true))
           .Assign(out Projectile p);
 
         for (int i = 0; i < _MAX_PROJECTILES; i++)
