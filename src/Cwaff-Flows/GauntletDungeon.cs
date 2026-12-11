@@ -15,7 +15,9 @@ public class GauntletDungeon
     public static GameObject GauntletRewardPedestalPrefab;
     public static GameObject GauntletEntrancePedestalPrefab;
     public static GameObject PedestalConnectorPrefab;
+    public static GameObject GauntletDimBrazierPrefab;
     public static GameObject GauntletBrazierPrefab;
+    public static GameObject[] GauntletBrazierColoredPrefabs;
     public static List<PrototypeDungeonRoom> Rooms = new();
     public static List<List<PrototypeDungeonRoom>> PathRooms = new();
     public static List<string> PathNames = new();
@@ -157,8 +159,60 @@ public class GauntletDungeon
         PedestalConnectorPrefab = VFX.Create("basic_white_material", anchor: Anchor.MiddleLeft).MakeChainLightingVFX();
 
         // set up braizers
-        GauntletBrazierPrefab = VFX.Create("gauntlet_brazier", fps: 8, emissivePower: 40f, useBetterEmission: true, emissiveColour: Color.white);
-        SpeculativeRigidbody body = GauntletBrazierPrefab.AutoRigidBody(height: 0.5f);
+        GauntletBrazierPrefab = VFX.Create("gauntlet_brazier", fps: 8, emissivePower: 40f, useBetterEmission: true, emissiveColour: Color.white, anchor: Anchor.LowerLeft);
+        GauntletBrazierPrefab.AutoRigidBody(height: 0.5f);
+        tk2dSprite brazierSprite = GauntletBrazierPrefab.GetComponent<tk2dSprite>();
+        brazierSprite.HeightOffGround = -1.0f; // NOTE: switching from mid center to low left breaks z depth, so we need to adjust the Z depth here
+        GauntletBrazierPrefab.RegisterEasyRATPlaceable("gauntlet_brazier");
+        GauntletDimBrazierPrefab = GauntletBrazierPrefab.ClonePrefab(); // make a dim clone that doesn't have the fancy lights
+        GauntletBrazierPrefab.AddComponent<LightFlickerer>().Setup(minRadius: 11.5f, maxRadius: 12f, minBrightness: 2.85f, maxBrightness: 3f, flickerTime: 0.25f);
+        GauntletBrazierColoredPrefabs = new GameObject[9];
+        for (int i = 1; i < 8; ++i)
+        {
+          GameObject coloredBrazier = GauntletBrazierPrefab.ClonePrefab();
+          tk2dSprite coloredBrazierSprite = coloredBrazier.GetComponent<tk2dSprite>();
+          Color overrideColor = GauntletPathData.Data[i].conduitColor;
+          coloredBrazierSprite.renderer.material.SetColor("_OverrideColor", overrideColor);
+          EasyLight.Create(pos: coloredBrazier.transform.position + new Vector3(1.0f, 1.0f, 0.0f), parent: coloredBrazier.transform, color: overrideColor, radius: 12f, brightness: 3f);
+          GauntletBrazierColoredPrefabs[i] = coloredBrazier;
+        }
+        // adjust the light for the white brazier prefab at the end
+        EasyLight.Create(pos: GauntletBrazierPrefab.transform.position + new Vector3(1.0f, 1.0f, 0.0f), parent: GauntletBrazierPrefab.transform, color: Color.white, radius: 9f, brightness: 2f);
+        UnityEngine.Object.Destroy(GauntletBrazierPrefab.GetComponent<LightFlickerer>());
+    }
+
+    public class LightFlickerer : MonoBehaviour
+    {
+      public float minRadius;
+      public float maxRadius;
+      public float minBrightness;
+      public float maxBrightness;
+      public float flickerTime;
+
+      private EasyLight _light;
+
+      public void Setup(float minRadius, float maxRadius, float minBrightness, float maxBrightness, float flickerTime)
+      {
+        this.minRadius = minRadius;
+        this.maxRadius = maxRadius;
+        this.minBrightness = minBrightness;
+        this.maxBrightness = maxBrightness;
+        this.flickerTime = flickerTime;
+      }
+
+      private void Start()
+      {
+        this._light = base.gameObject.GetComponentInChildren<EasyLight>();
+      }
+
+      private void Update()
+      {
+        if (!this._light)
+          return;
+        float t = Mathf.Abs(Mathf.Sin(BraveTime.ScaledTimeSinceStartup * (Mathf.PI / flickerTime)));
+        this._light.SetRadius(this.minRadius + (this.maxRadius - this.minRadius) * t);
+        this._light.SetBrightness(this.minBrightness + (this.maxBrightness - this.minBrightness) * t);
+      }
     }
 
     private static void LoadGauntletRooms()
@@ -463,19 +517,25 @@ public class GauntletDungeonFlow
         // #endif
           Lazy.DebugConsoleLog($"assembling {rooms.Count} rooms for path of {GauntletDungeon.PathNames[i]}");
 
-          PrototypeDungeonRoom emptyPathStartRoom = CreateEmptyNorthboundRoom(12, 12);
-            emptyPathStartRoom.name = $"gauntlet_path_start_{i}";
+          DungeonPlaceable coloredBrazierPlaceable = FloorToolbox.GenerateSimplePlaceable(GauntletDungeon.GauntletBrazierColoredPrefabs[i], 2, 2);
+
+          PrototypeDungeonRoom pathStartRoom = CreateEmptyNorthboundRoom(12, 12);
+            pathStartRoom.name = $"gauntlet_path_start_{i}";
+            pathStartRoom.AddPlaceable(coloredBrazierPlaceable, offset: new Vector2(-3.0f, 4.0f));
+            pathStartRoom.AddPlaceable(coloredBrazierPlaceable, offset: new Vector2(1.0f, 4.0f));
 
           DungeonFlowNode pathStart = flow.CreateNode(
             roomCategory       : PrototypeDungeonRoom.RoomCategory.CONNECTOR,
-            overrideExactRoom  : emptyPathStartRoom);
+            overrideExactRoom  : pathStartRoom);
 
-          PrototypeDungeonRoom emptyPathEndRoom = CreateEmptyNorthboundRoom(24, 24);
-            emptyPathEndRoom.name = $"gauntlet_path_end_{i}";
+          PrototypeDungeonRoom pathEndRoom = CreateEmptyNorthboundRoom(24, 24);
+            pathEndRoom.name = $"gauntlet_path_end_{i}";
+            pathEndRoom.AddPlaceable(coloredBrazierPlaceable, offset: new Vector2(-3.0f, -12.0f));
+            pathEndRoom.AddPlaceable(coloredBrazierPlaceable, offset: new Vector2(1.0f, -12.0f));
 
           DungeonFlowNode pathEnd = flow.CreateNode(
             roomCategory       : PrototypeDungeonRoom.RoomCategory.CONNECTOR,
-            overrideExactRoom  : emptyPathEndRoom);
+            overrideExactRoom  : pathEndRoom);
 
           flow.AddWarpNode(pathStart, warpHub);
           DungeonFlowNode lastNode = pathStart;
@@ -493,12 +553,12 @@ public class GauntletDungeonFlow
           warpHub.overrideExactRoom.AddPlaceable(
             FloorToolbox.GenerateSimplePlaceable(
               GauntletDungeon.GauntletGunPedestalPrefab.ClonePrefab().Attach<GauntletPedestal>(p => {
-                p.targetRoom = emptyPathStartRoom.name;
+                p.targetRoom = pathStartRoom.name;
                 p.index = i;
               })
             ), offset: (((i + 2) % 8) * 45f).ToVector(HUB_PEDESTAL_RADIUS) + new Vector2(PEDESTAL_FUDGE_PLACEMENT_OFFSET, 0f)
           );
-          emptyPathEndRoom.AddPlaceable(
+          pathEndRoom.AddPlaceable(
             FloorToolbox.GenerateSimplePlaceable(
               GauntletDungeon.GauntletGunPedestalPrefab.ClonePrefab().Attach<GauntletPedestal>(p => {
                 p.targetRoom = warpHub.overrideExactRoom.name;

@@ -84,8 +84,8 @@ public class GauntletGrandEntranceController : MonoBehaviour
     // set up decor
     for (int i = 0; i < 8; ++i)
     {
-      tk2dSpriteAnimator animator = GauntletDungeon.GauntletBrazierPrefab.Instantiate(
-          _RoomWarpPoint + new Vector2((i % 2) == 0 ? -4.5f : 4.5f, 3.0f + 4.0f * (i / 2)))
+      tk2dSpriteAnimator animator = GauntletDungeon.GauntletDimBrazierPrefab.Instantiate(
+          _RoomWarpPoint + new Vector2(((i % 2) == 0 ? -4.5f : 4.5f) - 1.0f, 2.0f + 4.0f * (i / 2)))
         .GetComponent<tk2dSpriteAnimator>();
       animator.Play(animator.DefaultClip, 5.0f * UnityEngine.Random.value, -1f, true);
     }

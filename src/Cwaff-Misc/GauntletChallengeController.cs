@@ -169,16 +169,26 @@ public class GauntletChallengeController : MonoBehaviour
     if (TreasureRoom == null || TreasureRoom.secretRoomManager == null)
       return;
 
+    // open the entrance
     TreasureRoom.secretRoomManager.OpenDoor();
+
+    // spawn the rainbow chest
+    Chest rainbowChest = Alexandria.ChestAPI.ChestUtility.SpawnChestEasy(TreasureRoom.area.Center.ToIntVector2() + new IntVector2(-1, 0), Alexandria.ChestAPI.ChestUtility.ChestTier.RAINBOW,
+      locked: false, mimic: ThreeStateValue.FORCENO, fused: ThreeStateValue.FORCENO);
+    rainbowChest.transform.position += new Vector3(-0.5f + 0.0625f, 0.0f, 0.0f); // center it nicely
+    rainbowChest.transform.position = rainbowChest.transform.position.Quantize(C.PIXEL_SIZE);
+
+    // spawn some nice godrays
+    GameObject godRayPrefab = RoomFactory.GetGameObjectFromBundles("godray_placeable");
+    for (int i = 0; i < 9; ++i)
+      UnityEngine.Object.Instantiate(godRayPrefab, TreasureRoom.area.Center + new Vector2(-4.0f, -36.0f + 4.0f * i), Quaternion.identity);
+
+    // spawn the path to the room
     for (int i = -1; i <= 1; ++i)
     {
-      Material connectorMat = GauntletPedestal.SetUpConnector(origin: TreasureRoom.area.Center + new Vector2(i * 0.5f, -36.0f),
-        pixelLength: C.PIXELS_PER_TILE * 36.0f, pixelWidth: 8.0f, angle: 90f, color: Color.white).renderer.material;
-      // connectorMat.SetFloat("_StrobeInterval", 0.5f);
-      // connectorMat.SetFloat("_StrobeSpacing", 8.0f);
-      // connectorMat.SetFloat("_StrobeWidth", 1.0f);
-
-      connectorMat.SetFloat("_StrobeInterval", 2.0f);
+      Material connectorMat = GauntletPedestal.SetUpConnector(origin: TreasureRoom.area.Center + new Vector2(i * 0.5f, -37.0f),
+        pixelLength: C.PIXELS_PER_TILE * 17.0f, pixelWidth: 8.0f, angle: 90f, color: Color.white).renderer.material;
+      connectorMat.SetFloat("_StrobeInterval", 0.5f);
       connectorMat.SetFloat("_StrobeSpacing", 1.0f);
       connectorMat.SetFloat("_StrobeWidth", 0.25f);
     }
