@@ -188,20 +188,27 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
         displaySprite.transform.position = displaySprite.transform.position.Quantize(0.0625f);
         rewardPedestal.sprite.UpdateZDepth();
 
-        tk2dTiledSprite connector = UnityEngine.Object.Instantiate(GauntletDungeon.PedestalConnectorPrefab, basePos, Quaternion.identity)
-          .GetComponent<tk2dTiledSprite>();
-        connector.renderer.enabled = true;
-        connector.dimensions = new Vector2(C.PIXELS_PER_TILE * BASE_RADIUS, 8.0f);
-        connector.transform.position = basePos;
-        connector.transform.rotation = (BASE_DIR + startAngle).EulerZ();
-        connector.ForceRotationRebuild();
-        connector.UpdateZDepth();
-        connector.SetUpConduitConnectorMaterial(this._gpd.conduitColor);
-        connector.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
+        tk2dTiledSprite connector = SetUpConnector(origin: basePos, pixelLength: C.PIXELS_PER_TILE * BASE_RADIUS,
+          pixelWidth: 8.0f, angle: (BASE_DIR + startAngle), color: this._gpd.conduitColor);
         this._connectors.Add(connector.gameObject);
 
         startAngle += gap;
       }
+    }
+
+    public static tk2dTiledSprite SetUpConnector(Vector2 origin, float pixelLength, float pixelWidth, float angle, Color color)
+    {
+      tk2dTiledSprite connector = UnityEngine.Object.Instantiate(GauntletDungeon.PedestalConnectorPrefab, origin, Quaternion.identity)
+        .GetComponent<tk2dTiledSprite>();
+      connector.renderer.enabled = true;
+      connector.dimensions = new Vector2(pixelLength, 8.0f);
+      connector.transform.position = origin;
+      connector.transform.rotation = angle.EulerZ();
+      connector.ForceRotationRebuild();
+      connector.UpdateZDepth();
+      connector.SetUpConduitConnectorMaterial(color);
+      connector.gameObject.SetLayerRecursively(LayerMask.NameToLayer("BG_Critical"));
+      return connector;
     }
 
     public void RemoveConnectors()

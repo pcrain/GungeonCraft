@@ -21,6 +21,7 @@ public class GauntletChallengeController : MonoBehaviour
 
   public static bool HasInstance => Instance != null;
   public static GauntletPath ActiveChallenge => _Instance ? _Instance._activeChallenge : GauntletPath.NONE;
+  public static RoomHandler TreasureRoom = null;
 
   private static GauntletChallengeController _Instance;
   private static GameObject _TenaciousRevengeProjectile;
@@ -159,6 +160,28 @@ public class GauntletChallengeController : MonoBehaviour
     }
     this._activeChallenge = GauntletPath.NONE;
     ++this._challengesCompleted;
+    if (this._challengesCompleted == 7)
+      OpenTreasureRoom();
+  }
+
+  public static void OpenTreasureRoom()
+  {
+    if (TreasureRoom == null || TreasureRoom.secretRoomManager == null)
+      return;
+
+    TreasureRoom.secretRoomManager.OpenDoor();
+    for (int i = -1; i <= 1; ++i)
+    {
+      Material connectorMat = GauntletPedestal.SetUpConnector(origin: TreasureRoom.area.Center + new Vector2(i * 0.5f, -36.0f),
+        pixelLength: C.PIXELS_PER_TILE * 36.0f, pixelWidth: 8.0f, angle: 90f, color: Color.white).renderer.material;
+      // connectorMat.SetFloat("_StrobeInterval", 0.5f);
+      // connectorMat.SetFloat("_StrobeSpacing", 8.0f);
+      // connectorMat.SetFloat("_StrobeWidth", 1.0f);
+
+      connectorMat.SetFloat("_StrobeInterval", 2.0f);
+      connectorMat.SetFloat("_StrobeSpacing", 1.0f);
+      connectorMat.SetFloat("_StrobeWidth", 0.25f);
+    }
   }
 
   public int NumRewardChoicesForCurrentPath() => this._challengesCompleted + 2;

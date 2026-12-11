@@ -75,6 +75,10 @@ public class GauntletDungeon
         RegisterCustomDungeon(dd);
 
         CwaffDungeons.Register(internalName: INTERNAL_NAME, floorName: FLOOR_NAME, floorMusic: "nomusic", loopPoint: 210239, rewindAmount: 182080);
+
+        #if DEBUG
+        Commands._OnDebugKeyPressed += GauntletChallengeController.OpenTreasureRoom;
+        #endif
     }
 
     private static SharedInjectionData CreateInjectionDataForGauntletGrandEntrance()
@@ -171,7 +175,7 @@ public class GauntletDungeon
           if (gauntletPos == -1)
             continue;
           PrototypeDungeonRoom room = FancyShopBuilder.BuildNewRoomFromResourceWithoutRegistering(resourceName).room; // REFACTOR: use Alexandria
-          room.name = resourceName.Substring(gauntletPos + 1, resourceName.IndexOf(".newroom") - gauntletPos);
+          room.name = resourceName.Substring(gauntletPos + 1, resourceName.IndexOf(".newroom") - gauntletPos - 1);
           bool added = false;
           for (int i = 0; i < PathNames.Count; ++i)
           {
@@ -503,6 +507,13 @@ public class GauntletDungeonFlow
             ), offset: new Vector2(PEDESTAL_FUDGE_PLACEMENT_OFFSET, 3f)
           );
         }
+
+        PrototypeDungeonRoom treasureRoom = GauntletDungeon.Rooms.Find(room => room.name.Contains("gauntlet_treasure_room"));
+        DungeonFlowNode treasureRoomNode = flow.CreateNode(
+          roomCategory       : PrototypeDungeonRoom.RoomCategory.SECRET,
+          overrideExactRoom  : treasureRoom);
+        flow.AddNodeToFlow(treasureRoomNode, warpHub);
+
         flow.FirstNode = warpHub;
 
         return flow;

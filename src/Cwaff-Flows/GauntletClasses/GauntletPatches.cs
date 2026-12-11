@@ -528,3 +528,43 @@ internal static class ProjectileMakeLookLikeEnemyBulletPatch
       return true;
     }
 }
+
+/// <summary>Prevent Gauntlet's secret reward room from opening until we manually open it.</summary>
+[HarmonyPatch(typeof(SecretRoomManager), nameof(SecretRoomManager.InitializeForStyle))]
+internal static class SecretRoomManagerInitializeForStylePatch
+{
+    private static void Prefix(SecretRoomManager __instance)
+    {
+        if (__instance.room == null || __instance.room.GetRoomName() != "gauntlet_treasure_room")
+          return;
+
+        __instance.revealStyle = SecretRoomManager.SecretRoomRevealStyle.FireplacePuzzle;
+        GauntletChallengeController.TreasureRoom = __instance.room;
+    }
+}
+
+/// <summary>Silence the usual reveal sounds when opening the door</summary>
+[HarmonyPatch(typeof(SecretRoomManager), nameof(SecretRoomManager.OpenDoor))]
+internal static class SecretRoomManagerOpenDoorPatch
+{
+  [HarmonyILManipulator]
+  private static void SecretRoomManagerOpenDoorPatchIL(ILContext il)
+  {
+      ILCursor cursor = new ILCursor(il);
+      ILLabel skipSoundsLabel = cursor.DefineLabel();
+      cursor.Emit(OpCodes.Ldarg_0); // SecretRoomManager
+      cursor.CallPrivate(typeof(SecretRoomManagerOpenDoorPatch), nameof(IsGauntletTreasureRoom));
+      cursor.Emit(OpCodes.Brtrue, skipSoundsLabel);
+      if (!cursor.TryGotoNext(MoveType.Before,
+        instr => instr.MatchLdarg(0),
+        instr => instr.MatchLdcI4(1)
+        ))
+        return;
+      cursor.MarkLabel(skipSoundsLabel);
+  }
+
+  private static bool IsGauntletTreasureRoom(SecretRoomManager manager)
+  {
+    return manager.room != null && manager.room.GetRoomName() == "gauntlet_treasure_room";
+  }
+}
