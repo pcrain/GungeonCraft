@@ -3,9 +3,9 @@
 public class Duplicity : GauntletGun
 {
     public static string ItemName         = "Duplicity";
-    public static string ShortDescription = "";
-    public static string LongDescription  = "";
-    public static string Lore             = "";
+    public static string ShortDescription = "For the Cunning";
+    public static string LongDescription  = "Firing leaves behind a duplicitous decoy that draws fire from nearby enemies. Decoys last for 2 seconds or until the next time the gun is fired.";
+    public static string Lore             = "A reward granted to a Gungeoneer who dispelled all illusions in search of the truth.";
 
     protected override GauntletPath Path => GauntletPath.DUPLICITY;
 

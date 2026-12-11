@@ -57,7 +57,7 @@ public class GauntletPathData
     /* red     */ new(GauntletPath.TEMERITY,  "Look Death in the Eyes",      typeof(Temerity),  TemerityPool,  Lazy.IntColor(255,   0,   0), Lazy.IntColor(255,  80,  64)),
     /* orange  */ new(GauntletPath.FEROCITY,  "Hold Nothing Back",           typeof(Ferocity),  FerocityPool,  Lazy.IntColor(255,  90,   0), Lazy.IntColor(255, 128,  32)),
     /* yellow  */ new(GauntletPath.TENACITY,  "Make Every Shot Count",       typeof(Tenacity),  TenacityPool,  Lazy.IntColor(255, 191,   0), Lazy.IntColor(192, 192,  32)),
-    /* green   */ new(GauntletPath.DUPLICITY, "Trust Instincts, Not Senses", typeof(Duplicity), DuplicityPool, Lazy.IntColor(183, 255, 118), Lazy.IntColor( 80, 255,  60)),
+    /* green   */ new(GauntletPath.DUPLICITY, "Trust Your Instincts",        typeof(Duplicity), DuplicityPool, Lazy.IntColor(183, 255, 118), Lazy.IntColor( 80, 255,  60)),
     /* blue    */ new(GauntletPath.ALACRITY,  "Waste Not a Second",          typeof(Alacrity),  AlacrityPool,  Lazy.IntColor( 57, 202, 219)),
     /* purple  */ new(GauntletPath.ACUITY,    "Let Memory Guide You",        typeof(Acuity),    AcuityPool,    Lazy.IntColor(152,  63, 234), Lazy.IntColor( 92,  92, 255)),
   ];

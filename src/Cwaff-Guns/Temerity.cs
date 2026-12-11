@@ -3,9 +3,9 @@
 public class Temerity : GauntletGun
 {
     public static string ItemName         = "Temerity";
-    public static string ShortDescription = "";
-    public static string LongDescription  = "";
-    public static string Lore             = "";
+    public static string ShortDescription = "For the Courageous";
+    public static string LongDescription  = "Fires two projectiles that redirect towards nearby enemies after a short delay. Fires an additional projectile for each nearby enemy projectile, up to a maximum of 10 additional projectiles.";
+    public static string Lore             = "A reward granted to a Gungeoneer who looked death in the eyes and laughed.";
 
     private const int _MAX_PROJECTILES = 12;
 

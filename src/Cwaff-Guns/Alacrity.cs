@@ -3,9 +3,9 @@
 public class Alacrity : GauntletGun
 {
     public static string ItemName         = "Alacrity";
-    public static string ShortDescription = "";
-    public static string LongDescription  = "";
-    public static string Lore             = "";
+    public static string ShortDescription = "For the Nimble";
+    public static string LongDescription  = "Fires fast projectiles. Charged shots cause the user to instantly blink to a nearby position in their current movement direction, firing several projectiles in their current aim direction along the way. Longer charges result in farther blinks and more projectiles.";
+    public static string Lore             = "A reward granted to a Gungeoneer who laid waste to those who made haste.";
 
     private const int _MAX_PROJECTILES = 10;
     private const float _CHARGE_PER_PROJECTILE = 0.2f;

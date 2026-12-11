@@ -3,9 +3,9 @@
 public class Ferocity : GauntletGun
 {
     public static string ItemName         = "Ferocity";
-    public static string ShortDescription = "";
-    public static string LongDescription  = "";
-    public static string Lore             = "";
+    public static string ShortDescription = "For the Powerful";
+    public static string LongDescription  = "Slashes enemies directly in front of the player. Has a very high fire rate and breaks DPS caps. Charged shots deal more damage and have a much larger radius.";
+    public static string Lore             = "A reward granted to a Gungeoneer who met immovable objects with unstoppable force.";
 
     internal static FerocitySlash _FerocityProjectile = null;
     internal static GameObject _SlashVFX = null;

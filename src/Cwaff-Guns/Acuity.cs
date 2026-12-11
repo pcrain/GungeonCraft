@@ -3,9 +3,9 @@
 public class Acuity : GauntletGun
 {
     public static string ItemName         = "Acuity";
-    public static string ShortDescription = "";
-    public static string LongDescription  = "";
-    public static string Lore             = "";
+    public static string ShortDescription = "For the Wise";
+    public static string LongDescription  = "Fires projectiles that capture enemy bullets in stasis upon collision. Reloading causes all projectiles in stasis to launch back at their respective owners, and will themselves capture other projectiles along their path in stasis.";
+    public static string Lore             = "A reward granted to a Gungeoneer who saw everything when shown nothing.";
 
     protected override GauntletPath Path => GauntletPath.ACUITY;
 

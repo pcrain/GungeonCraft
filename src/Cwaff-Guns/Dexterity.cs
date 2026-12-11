@@ -3,9 +3,9 @@
 public class Dexterity : GauntletGun
 {
     public static string ItemName         = "Dexterity";
-    public static string ShortDescription = "";
-    public static string LongDescription  = "";
-    public static string Lore             = "";
+    public static string ShortDescription = "For the Skillful";
+    public static string LongDescription  = "Can be fired while dodge rolling. Shots fired while dodge rolling over a bullet deal 8x critical damage.";
+    public static string Lore             = "A reward granted to a Gungeoneer who danced where others feared to even walk.";
 
     private const float _SQR_DODGE_RADIUS = 0.75f;
     private const float _DEXTROUS_MULT = 8.0f;

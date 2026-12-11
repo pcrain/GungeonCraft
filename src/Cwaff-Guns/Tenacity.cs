@@ -3,9 +3,9 @@
 public class Tenacity : GauntletGun
 {
     public static string ItemName         = "Tenacity";
-    public static string ShortDescription = "";
-    public static string LongDescription  = "";
-    public static string Lore             = "";
+    public static string ShortDescription = "For the Resourceful";
+    public static string LongDescription  = "Rapidly fires bullets that attempt to seek out all nearby enemies before returning to the player, immediately adding themselves back to the current clip upon destruction.";
+    public static string Lore             = "A reward granted to a Gungeoneer who held on tightly to all they held dear.";
 
     protected override GauntletPath Path => GauntletPath.TENACITY;
 
