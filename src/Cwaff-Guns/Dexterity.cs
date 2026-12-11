@@ -18,12 +18,10 @@ public class Dexterity : GauntletGun
     {
         Lazy.SetupGun<Dexterity>(ItemName, ShortDescription, LongDescription, Lore, hideFromAmmonomicon: true)
           .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.75f, ammo: 200, shootFps: 30, reloadFps: 12,
-            dynamicBarrelOffsets: true, canAttackWhileRolling: true)
-          .AssignGun(out Gun gun)
-          .InitSpecialProjectile<AlacrityProjectile>(GunData.New(
-            clipSize: 1, cooldown: 0.75f, angleVariance: 0.0f, shootStyle: ShootStyle.SemiAutomatic, range: 9999f, speed: 100.0f,
-            shouldRotate: true, damage: 30.0f))
-          .Assign(out Projectile p);
+            dynamicBarrelOffsets: true, canAttackWhileRolling: true, fireAudio: "dexterity_fire_sound")
+          .InitSpecialProjectile<DexterityProjectile>(GunData.New(
+            sprite: "dexterity_projectile", clipSize: 1, cooldown: 0.75f, angleVariance: 0.0f, shootStyle: ShootStyle.SemiAutomatic,
+            range: 9999f, speed: 100.0f, damage: 30.0f, pierceBreakables: true));
     }
 
     public override void Update()
@@ -36,10 +34,10 @@ public class Dexterity : GauntletGun
     public override void PostProcessProjectile(Projectile projectile)
     {
       base.PostProcessProjectile(projectile);
-      if (!this._dodgedBullet)
+      if (!this._dodgedBullet || projectile.gameObject.GetComponent<DexterityProjectile>() is not DexterityProjectile dp)
         return;
+      dp.PrepareCriticalShot();
       projectile.baseData.damage *= _DEXTROUS_MULT;
-      base.gameObject.Play("sextant_critical_hit_sound");
     }
 
     public override void OnSwitchedToThisGun()
@@ -69,28 +67,65 @@ public class Dexterity : GauntletGun
         player.OnDodgedBeam -= HandleDodgedBeam;
     }
 
-  private void HandleRollFrame(PlayerController player)
-  {
-    if (player.CurrentRollState != PlayerController.DodgeRollState.InAir)
-      return;
-    Vector2 centerPosition = player.CenterPosition;
-    for (int i = 0; i < StaticReferenceManager.AllProjectiles.Count; i++)
+    private void OnDodge()
     {
-      Projectile projectile = StaticReferenceManager.AllProjectiles[i];
-      if (!projectile || projectile.Owner is not AIActor)
-        continue;
-      if ((projectile.transform.position.XY() - centerPosition).sqrMagnitude < _SQR_DODGE_RADIUS)
+      if (!this._dodgedBullet)
+        StickyFrictionManager.Instance.RegisterCustomStickyFriction(0.5f, 0.2f, true, true);
+      this._dodgedBullet = true;
+    }
+
+    private void HandleRollFrame(PlayerController player)
+    {
+      if (player.CurrentRollState != PlayerController.DodgeRollState.InAir)
+        return;
+      Vector2 centerPosition = player.CenterPosition;
+      for (int i = 0; i < StaticReferenceManager.AllProjectiles.Count; i++)
       {
-        this._dodgedBullet = true;
-        break;
+        Projectile projectile = StaticReferenceManager.AllProjectiles[i];
+        if (!projectile || projectile.Owner is not AIActor)
+          continue;
+        if ((projectile.transform.position.XY() - centerPosition).sqrMagnitude < _SQR_DODGE_RADIUS)
+        {
+          OnDodge();
+          break;
+        }
       }
     }
-  }
 
     private void HandleDodgedBeam(BeamController beam, PlayerController player)
     {
       if (player.CurrentRollState != PlayerController.DodgeRollState.InAir)
         return;
-      this._dodgedBullet = true;
+      OnDodge();
     }
+}
+
+public class DexterityProjectile : GauntletGunProjectile
+{
+  protected override GauntletPath Path => GauntletPath.DEXTERITY;
+
+  private bool _isCritical = false;
+
+  public override void Start()
+  {
+    base.Start();
+    if (base.specRigidbody is SpeculativeRigidbody body)
+      body.OnCollision += this.OnCollision;
+  }
+
+  public void PrepareCriticalShot()
+  {
+    this._isCritical = true;
+  }
+
+  private void OnCollision(CollisionData data)
+  {
+    if (data.OtherRigidbody is SpeculativeRigidbody other && other.aiActor is AIActor enemy)
+    {
+      if (this._isCritical)
+        base.gameObject.Play("dexterity_impact_critical_sound");
+      else
+        base.gameObject.Play("dexterity_impact_sound");
+    }
+  }
 }

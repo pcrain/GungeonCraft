@@ -14,7 +14,8 @@ public class Acuity : GauntletGun
     public static void Init()
     {
         Lazy.SetupGun<Acuity>(ItemName, ShortDescription, LongDescription, Lore, hideFromAmmonomicon: true)
-          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.0f, ammo: 200, shootFps: 30, reloadFps: 12, dynamicBarrelOffsets: true)
+          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.0f, ammo: 200, shootFps: 30, reloadFps: 12,
+            dynamicBarrelOffsets: true, fireAudio: "acuity_impact_sound")
           .AssignGun(out Gun gun)
           .InitSpecialProjectile<AcuityProjectile>(GunData.New(
             clipSize: 6, cooldown: 0.25f, angleVariance: 5.0f, shootStyle: ShootStyle.SemiAutomatic, range: 9999f, speed: 35.0f, damage: 10.0f, shouldRotate: true,
@@ -29,6 +30,12 @@ public class Acuity : GauntletGun
     public bool HasCaptured(Projectile p)
     {
       return p.gameObject.GetComponent<AcuityStasis>();
+    }
+
+    public override void OnReloadPressed(PlayerController player, Gun gun, bool manualReload)
+    {
+        base.OnReloadPressed(player, gun, manualReload);
+        ReleaseStasisProjectiles();
     }
 
     public override void OnReloadedPlayer(PlayerController owner, Gun gun)
@@ -46,8 +53,10 @@ public class Acuity : GauntletGun
     }
 }
 
-public class AcuityProjectile : Projectile
+public class AcuityProjectile : GauntletGunProjectile
 {
+  protected override GauntletPath Path => GauntletPath.ACUITY;
+
   private Acuity _acuity = null;
 
   public override void Start()
@@ -95,6 +104,8 @@ public class AcuityStasis : MonoBehaviour
     private SpeculativeRigidbody _body = null;
     private AIActor _owner = null;
     private Acuity _acuity = null;
+    private Shader _oldShader;
+    private Material _mat;
 
     public void Setup(Acuity acuity)
     {
@@ -114,6 +125,13 @@ public class AcuityStasis : MonoBehaviour
       this._proj.SetSpeed(0.01f);
       this._owner = this._proj.Owner as AIActor;
       this._acuity.AddStatisProjectile(this);
+
+      if (this._proj.sprite is tk2dBaseSprite sprite)
+      {
+        this._mat = sprite.renderer.material;
+        this._oldShader = this._mat.shader;
+        this._proj.ApplyGauntletGunProjectileEffects(GauntletPath.ACUITY);
+      }
     }
 
     public void Unleash()
@@ -138,21 +156,32 @@ public class AcuityStasis : MonoBehaviour
       this._proj.ForceAllowEnemyCollisions();
       this._proj.UpdateCollisionMask();
       this._body.OnPreRigidbodyCollision += this.OnPreRigidbodyCollision;
+      this._body.OnCollision += this.OnCollision;
+    }
+
+    private void OnCollision(CollisionData data)
+    {
+      base.gameObject.Play("acuity_impact_sound");
     }
 
     private void OnPreRigidbodyCollision(SpeculativeRigidbody myRigidbody, PixelCollider myPixelCollider, SpeculativeRigidbody otherRigidbody, PixelCollider otherPixelCollider)
     {
       if (!otherRigidbody || otherRigidbody.gameObject.GetComponent<Projectile>() is not Projectile otherProj)
         return;
-      if (otherProj.Owner is not PlayerController)
-        otherProj.DieInAir();
+      if (this._acuity && otherProj.isActiveAndEnabled && !this._acuity.HasCaptured(otherProj) && otherProj.Owner is not PlayerController)
+        otherProj.gameObject.GetOrAddComponent<AcuityStasis>().Setup(this._acuity);
       PhysicsEngine.SkipCollision = true;
     }
 
     private void DoCleanup()
     {
+      if (this._mat)
+        this._mat.shader = this._oldShader;
       if (this._body)
+      {
         this._body.OnPreRigidbodyCollision -= this.OnPreRigidbodyCollision;
+        this._body.OnCollision -= this.OnCollision;
+      }
     }
 
     private void OnDisable()

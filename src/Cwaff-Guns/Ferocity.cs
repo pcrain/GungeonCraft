@@ -7,7 +7,7 @@ public class Ferocity : GauntletGun
     public static string LongDescription  = "";
     public static string Lore             = "";
 
-    internal static FerocityProjectile _FerocityProjectile = null;
+    internal static FerocitySlash _FerocityProjectile = null;
     internal static GameObject _SlashVFX = null;
 
     protected override GauntletPath Path => GauntletPath.FEROCITY;
@@ -20,7 +20,7 @@ public class Ferocity : GauntletGun
           .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.75f, ammo: 1000, shootFps: 4, altShootFps: 4,
             dynamicBarrelOffsets: true, attacksThroughWalls: true, infiniteAmmo: true)
           .AssignGun(out Gun gun)
-          .InitSpecialProjectile<FerocityProjectile>(GunData.New(sprite: null, clipSize: -1, cooldown: 0.125f, shootStyle: ShootStyle.Charged))
+          .InitSpecialProjectile<FerocitySlash>(GunData.New(sprite: null, clipSize: -1, cooldown: 0.125f, shootStyle: ShootStyle.Charged))
           .Assign(out _FerocityProjectile);
 
         ProjectileModule mod = gun.DefaultModule;
@@ -32,7 +32,7 @@ public class Ferocity : GauntletGun
               Projectile = _FerocityProjectile.Clone(GunData.New(
                 damage: (i == 0) ? 10.0f : 100.0f, speed: 25f, range: 18f, force: 12f,
                 invisibleProjectile: true, ignoreDamageCaps: true, stunChance: 1.0f, stunDuration: 1.0f
-                )).Attach<FerocityProjectile>(p => { p.strong = (i == 1); }),
+                )).Attach<FerocitySlash>(p => { p.strong = (i == 1); }),
               ChargeTime = i * 0.5f,
           });
 
@@ -51,7 +51,7 @@ public class Ferocity : GauntletGun
     }
 }
 
-public class FerocityProjectile : WeirdProjectile
+public class FerocitySlash : WeirdProjectile
 {
     public bool strong = false;
 

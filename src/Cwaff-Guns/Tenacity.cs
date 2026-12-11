@@ -7,8 +7,6 @@ public class Tenacity : GauntletGun
     public static string LongDescription  = "";
     public static string Lore             = "";
 
-    internal static GameObject _ReturnVFX = null;
-
     protected override GauntletPath Path => GauntletPath.TENACITY;
 
     public static void Init()
@@ -19,13 +17,13 @@ public class Tenacity : GauntletGun
           .InitSpecialProjectile<TenacityProjectile>(GunData.New(
             sprite: "tenacity_projectile", clipSize: -1, cooldown: 0.125f, angleVariance: 15.0f, shootStyle: ShootStyle.Automatic, range: 9999f, speed: 24.0f, damage: 8.0f,
             sequenceStyle: ProjectileSequenceStyle.Ordered, shouldRotate: true, hitSound: "tenacity_projectile_impact_sound"));
-
-        _ReturnVFX = VFX.Create("tenacity_impact_particle", emissivePower: 100f, emissiveColour: GauntletPathData.Data[(int)GauntletPath.TENACITY].conduitColor, useBetterEmission: true);
     }
 }
 
-public class TenacityProjectile : Projectile
+public class TenacityProjectile : GauntletGunProjectile
 {
+  protected override GauntletPath Path => GauntletPath.TENACITY;
+
   private static List<AIActor> _CandidateTargets = new();
 
   private bool _wasFree = false;
@@ -37,7 +35,6 @@ public class TenacityProjectile : Projectile
   public override void Start()
   {
     base.Start();
-    this.ApplyGauntletGunProjectileEffects(GauntletPath.TENACITY);
     this._wasFree = this.FiredForFree();
     this._body = base.specRigidbody;
     if (!this._body)
@@ -133,15 +130,5 @@ public class TenacityProjectile : Projectile
     Gun gun = tenacity.gun;
     gun.GainAmmo(1);
     gun.ClipShotsRemaining = gun.CurrentAmmo;
-    CwaffVFX.SpawnBurst(
-      prefab           : Tenacity._ReturnVFX,
-      numToSpawn       : 10,
-      basePosition     : base.SafeCenter,
-      positionVariance : 1f,
-      velType          : CwaffVFX.Vel.AwayRadial,
-      velocityVariance : 4f,
-      rotType          : CwaffVFX.Rot.Random,
-      lifetime         : 0.5f,
-      copyShaders      : true);
   }
 }

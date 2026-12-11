@@ -65,8 +65,10 @@ public class Temerity : GauntletGun
     }
 }
 
-public class TemerityProjectile : Projectile
+public class TemerityProjectile : GauntletGunProjectile
 {
+  protected override GauntletPath Path => GauntletPath.TEMERITY;
+
   private const float _BASE_REDIRECT_DISTANCE = 4.0f;
   private const float _REDIRECT_VARIANCE = 1.0f;
   private const float _REDIRECT_MAX_DEVIATION = 30.0f;
@@ -78,7 +80,6 @@ public class TemerityProjectile : Projectile
   {
     base.Start();
     this._redirectDistance = _BASE_REDIRECT_DISTANCE + UnityEngine.Random.value * _REDIRECT_VARIANCE;
-    this.ApplyGauntletGunProjectileEffects(GauntletPath.TEMERITY);
   }
 
   public override void Move()

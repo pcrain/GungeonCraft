@@ -3,10 +3,13 @@ namespace CwaffingTheGungy;
 public abstract class GauntletGun : CwaffGun
 {
     internal static CwaffTrailController _TrailPrefab = null;
+    internal static CwaffTrailController _SmallTrailPrefab = null;
 
     protected Material _mat;
 
     protected abstract GauntletPath Path { get; }
+
+    public static readonly GameObject[] ImpactParticles = new GameObject[9];
 
     public static void InitAllGuns()
     {
@@ -18,8 +21,14 @@ public abstract class GauntletGun : CwaffGun
       Tenacity.Init();
       Acuity.Init();
 
-      _TrailPrefab = VFX.CreateSpriteTrailObject("gauntlet_gun_projectile_trail", fps: 10, cascadeTimer: C.FRAME, softMaxLength: 1f, destroyOnEmpty: false,
-        dispersalPrefab: Lazy.DispersalParticles(Color.white));
+      _TrailPrefab = VFX.CreateSpriteTrailObject("gauntlet_gun_projectile_trail", fps: 10, cascadeTimer: C.FRAME, softMaxLength: 1f, destroyOnEmpty: false, dispersalPrefab: Lazy.DispersalParticles(Color.white));
+      _SmallTrailPrefab = VFX.CreateSpriteTrailObject("gauntlet_gun_projectile_small_trail", fps: 5, cascadeTimer: C.FRAME, softMaxLength: 1f, destroyOnEmpty: false, dispersalPrefab: Lazy.DispersalParticles(Color.white));
+
+      for (int i = 1; i <= 7; ++i)
+      {
+        GauntletPathData gpd = GauntletPathData.Data[i];
+        ImpactParticles[i] = VFX.Create(gpd.pathName.ToLowerInvariant() + "_impact_particle", emissivePower: 100f, emissiveColour: gpd.conduitColor, useBetterEmission: true);
+      }
     }
 
     protected void UpdateShaders()
@@ -41,6 +50,34 @@ public abstract class GauntletGun : CwaffGun
     {
         base.Update();
         UpdateShaders();
+    }
+}
+
+public abstract class GauntletGunProjectile : Projectile
+{
+    protected abstract GauntletPath Path { get; }
+
+    public override void Start()
+    {
+      base.Start();
+      this.ApplyGauntletGunProjectileEffects(Path);
+    }
+
+    public override void OnDestroy()
+    {
+      base.OnDestroy();
+      CwaffVFX.SpawnBurst(
+        prefab           : GauntletGun.ImpactParticles[(int)Path],
+        numToSpawn       : 10,
+        basePosition     : base.SafeCenter,
+        positionVariance : 1f,
+        velType          : CwaffVFX.Vel.AwayRadial,
+        velocityVariance : 4f,
+        rotType          : CwaffVFX.Rot.Random,
+        lifetime         : 0.5f,
+        startScale       : 1.0f,
+        endScale         : 0.2f,
+        copyShaders      : true);
     }
 }
 
@@ -66,7 +103,7 @@ public static class GauntletGunHelpers
     GauntletPathData gpd = GauntletPathData.Data[(int)path];
     proj.sprite.ApplyGauntletProjectileShader(path);
 
-    CwaffTrailController trail = proj.AddTrail(GauntletGun._TrailPrefab);
+    CwaffTrailController trail = proj.AddTrail((path == GauntletPath.DEXTERITY) ? GauntletGun._SmallTrailPrefab : GauntletGun._TrailPrefab);
     tk2dBaseSprite trailSprite = trail.gameObject.GetComponent<tk2dBaseSprite>();
 
     trailSprite.SetUpConduitConnectorMaterial(gpd.conduitColor);

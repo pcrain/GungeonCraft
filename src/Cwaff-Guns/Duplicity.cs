@@ -17,7 +17,9 @@ public class Duplicity : GauntletGun
     {
         Lazy.SetupGun<Duplicity>(ItemName, ShortDescription, LongDescription, Lore, hideFromAmmonomicon: true)
           .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.75f, ammo: 200, shootFps: 30, reloadFps: 12,
-            dynamicBarrelOffsets: true, canAttackWhileRolling: true);
+            dynamicBarrelOffsets: true, canAttackWhileRolling: true, fireAudio: "duplicity_fire_sound")
+          .InitSpecialProjectile<DuplicityProjectile>(GunData.New(sprite: "duplicity_projectile", clipSize: 5, cooldown: 0.3f,
+            angleVariance: 5.0f, shootStyle: ShootStyle.SemiAutomatic, range: 9999f, speed: 150.0f));
 
         _DecoyPrefab = new GameObject("Duplicitous Decoy").RegisterPrefab();
         _DecoyPrefab.AddComponent<tk2dSprite>().SetSprite(VFX.Collection, VFX.Collection.GetSpriteIdByName("basic_white_material"));
@@ -42,6 +44,16 @@ public class Duplicity : GauntletGun
       }
       this._extantDecoy.Reposition();
     }
+}
+
+public class DuplicityProjectile : GauntletGunProjectile
+{
+  protected override GauntletPath Path => GauntletPath.DUPLICITY;
+
+  public override void Start()
+  {
+    base.Start();
+  }
 }
 
 public class DuplicitousDecoy : MonoBehaviour
