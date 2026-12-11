@@ -307,8 +307,6 @@ public class Initialisation : BaseUnityPlugin
                 RubbleRouser.Init();
                 SteelDrum.Init();
 
-                Lazy.FinalizeGuns(); // Make sure encounter trackables are finalized so shoot styles properly display in the Ammonomicon
-
                 setupGunsWatch.Stop();
             #endregion
 
@@ -495,6 +493,7 @@ public class Initialisation : BaseUnityPlugin
 
             #region Miscellaneous Cleanup
                 System.Diagnostics.Stopwatch awaitMiscWatch = System.Diagnostics.Stopwatch.StartNew();
+                Lazy.FinalizeGuns(); // Make sure encounter trackables are finalized so shoot styles properly display in the Ammonomicon
                 Lazy.FinalizeAnimationLibraries(); // Make sure encounter trackables are finalized so shoot styles properly display in the Ammonomicon
                 awaitMiscWatch.Stop();
             #endregion
