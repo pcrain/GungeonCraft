@@ -4,8 +4,8 @@ public class Acuity : GauntletGun
 {
     public static string ItemName         = "Acuity";
     public static string ShortDescription = "For the Wise";
-    public static string LongDescription  = "Fires projectiles that capture enemy bullets in stasis upon collision. Reloading causes all projectiles in stasis to launch back at their respective owners, and will themselves capture other projectiles along their path in stasis.";
-    public static string Lore             = "A reward granted to a Gungeoneer who saw everything when shown nothing.";
+    public static string LongDescription  = "Fires projectiles that freeze enemy bullets upon collision. Reloading causes all frozen projectiles to launch back at their respective owners with increased damage.";
+    public static string Lore             = "A reward granted to a Gungeoneer who closed their eyes and saw everything.";
 
     protected override GauntletPath Path => GauntletPath.ACUITY;
 
@@ -14,11 +14,11 @@ public class Acuity : GauntletGun
     public static void Init()
     {
         Lazy.SetupGun<Acuity>(ItemName, ShortDescription, LongDescription, Lore, hideFromAmmonomicon: true)
-          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.0f, ammo: 200, shootFps: 30, reloadFps: 12,
+          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 1.0f, ammo: 480, shootFps: 20, reloadFps: 12,
             dynamicBarrelOffsets: true, fireAudio: "acuity_impact_sound")
           .AssignGun(out Gun gun)
           .InitSpecialProjectile<AcuityProjectile>(GunData.New(
-            clipSize: 6, cooldown: 0.25f, angleVariance: 5.0f, shootStyle: ShootStyle.SemiAutomatic, range: 9999f, speed: 35.0f, damage: 10.0f, shouldRotate: true,
+            clipSize: 16, cooldown: 0.25f, angleVariance: 5.0f, shootStyle: ShootStyle.SemiAutomatic, range: 9999f, speed: 35.0f, damage: 10.0f, shouldRotate: true,
             collidesWithProjectiles: true, customClip: true));
     }
 
@@ -50,6 +50,24 @@ public class Acuity : GauntletGun
         if (a)
           a.Unleash();
       this._stasisProjectiles.Clear();
+    }
+
+    public override void OnDroppedByPlayer(PlayerController player)
+    {
+        ReleaseStasisProjectiles();
+        base.OnDroppedByPlayer(player);
+    }
+
+    public override void OnDestroy()
+    {
+        ReleaseStasisProjectiles();
+        base.OnDestroy();
+    }
+
+    public override void OnSwitchedAwayFromThisGun()
+    {
+        ReleaseStasisProjectiles();
+        base.OnSwitchedAwayFromThisGun();
     }
 }
 
@@ -147,6 +165,7 @@ public class AcuityStasis : MonoBehaviour
         angle = (nearest.CenterPosition - ppos).ToAngle();
       else
         angle = Lazy.RandomAngle();
+      this._proj.baseData.damage = 20.0f;
       this._proj.baseData.range = 9999f;
       this._proj.SendInDirection(angle.ToVector(), resetDistance: true);
       this._proj.SetSpeed(_ACUITY_SPEED);

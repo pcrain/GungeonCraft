@@ -17,7 +17,7 @@ public class Ferocity : GauntletGun
     public static void Init()
     {
         Lazy.SetupGun<Ferocity>(ItemName, ShortDescription, LongDescription, Lore, hideFromAmmonomicon: true)
-          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.75f, ammo: 1000, shootFps: 4, altShootFps: 4,
+          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.0f, ammo: 1000, shootFps: 4, altShootFps: 4,
             dynamicBarrelOffsets: true, attacksThroughWalls: true, infiniteAmmo: true)
           .AssignGun(out Gun gun)
           .InitSpecialProjectile<FerocitySlash>(GunData.New(sprite: null, clipSize: -1, cooldown: 0.125f, shootStyle: ShootStyle.Charged, customClip: true))
@@ -30,7 +30,7 @@ public class Ferocity : GauntletGun
         for (int i = 0; i < 2; ++i)
           mod.chargeProjectiles.Add(new ProjectileModule.ChargeProjectile {
               Projectile = _FerocityProjectile.Clone(GunData.New(
-                damage: (i == 0) ? 10.0f : 100.0f, speed: 25f, range: 18f, force: 12f,
+                damage: (i == 0) ? 12.5f : 75.0f, speed: 25f, range: 18f, force: 12f,
                 invisibleProjectile: true, ignoreDamageCaps: true, stunChance: 1.0f, stunDuration: 1.0f
                 )).Attach<FerocitySlash>(p => { p.strong = (i == 1); }),
               ChargeTime = i * 0.5f,

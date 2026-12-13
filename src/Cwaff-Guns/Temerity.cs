@@ -18,10 +18,10 @@ public class Temerity : GauntletGun
     public static void Init()
     {
         Lazy.SetupGun<Temerity>(ItemName, ShortDescription, LongDescription, Lore, hideFromAmmonomicon: true)
-          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.75f, ammo: 1000, shootFps: 30, reloadFps: 12,
-            dynamicBarrelOffsets: true, fireAudio: "temerity_fire_sound")
+          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 1.0f, ammo: 900, shootFps: 20, reloadFps: 12,
+            dynamicBarrelOffsets: true, fireAudio: "temerity_fire_sound", doesScreenShake: true)
           .InitSpecialProjectile<TemerityProjectile>(GunData.New(
-            sprite: "temerity_projectile", clipSize: 4, cooldown: 0.375f, angleVariance: 24.0f, shootStyle: ShootStyle.Automatic, range: 9999f, speed: 28.0f, damage: 10.0f, customClip: true,
+            sprite: "temerity_projectile", clipSize: 6, cooldown: 0.375f, angleVariance: 24.0f, shootStyle: ShootStyle.Automatic, range: 9999f, speed: 28.0f, damage: 10.0f, customClip: true,
             sequenceStyle: ProjectileSequenceStyle.Ordered, shouldRotate: true, barrageSize: _MAX_PROJECTILES, percentSpeedVariance: new(-25f, 25f), hitEnemySound: "temerity_projectile_impact_sound"))
           .Assign(out Projectile proj);
     }

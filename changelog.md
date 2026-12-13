@@ -2,6 +2,7 @@
 
 ## 1.35.0 (TBD)
 
+- Added Acuity, Alacrity, Dexterity, Duplicity, Ferocity, Temerity, and Tenacity
 - Updated several shaders so that various guns and enemies appear less washed out in high lighting
 
 ## 1.34.2 (2026-11-08)

@@ -2,8 +2,8 @@
   "name": null,
   "x": 0,
   "y": 0,
-  "width": 25,
-  "height": 15,
+  "width": 31,
+  "height": 19,
   "flip": 1,
   "attachPoints": [
     {
@@ -23,8 +23,8 @@
     {
       "name": "Casing",
       "position": {
-        "x": 1.5,
-        "y": 0.5,
+        "x": 1.4375,
+        "y": 0.875,
         "z": 0.0
       },
       "angle": 0.0

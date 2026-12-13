@@ -25,12 +25,12 @@ public class Alacrity : GauntletGun
     public static void Init()
     {
         Lazy.SetupGun<Alacrity>(ItemName, ShortDescription, LongDescription, Lore, hideFromAmmonomicon: true)
-          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.75f, ammo: 1000, shootFps: 30, reloadFps: 12,
+          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 1.0f, ammo: 900, shootFps: 20, reloadFps: 12,
             dynamicBarrelOffsets: true, attacksThroughWalls: true)
           .AssignGun(out Gun gun)
           .InitSpecialProjectile<AlacrityProjectile>(GunData.New(
-            sprite: "alacrity_projectile", clipSize: 10, cooldown: 0.1f, angleVariance: 5.0f, shootStyle: ShootStyle.Charged, range: 9999f, speed: 100.0f,
-            sequenceStyle: ProjectileSequenceStyle.Ordered, barrageSize: _MAX_PROJECTILES, shouldRotate: true, customClip: true))
+            sprite: "alacrity_projectile", clipSize: 10, cooldown: 0.25f, angleVariance: 5.0f, shootStyle: ShootStyle.Charged, range: 9999f, speed: 100.0f,
+            sequenceStyle: ProjectileSequenceStyle.Ordered, barrageSize: _MAX_PROJECTILES, shouldRotate: true, customClip: true, damage: 11.5f))
           .Assign(out Projectile p);
 
         for (int i = 0; i < _MAX_PROJECTILES; i++)

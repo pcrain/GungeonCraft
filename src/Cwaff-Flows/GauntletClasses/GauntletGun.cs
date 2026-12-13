@@ -11,6 +11,8 @@ public abstract class GauntletGun : CwaffGun
 
     public static readonly GameObject[] ImpactParticles = new GameObject[9];
 
+    private bool _lastReloading = false;
+
     public static void InitAllGuns()
     {
       Ferocity.Init();
@@ -33,12 +35,32 @@ public abstract class GauntletGun : CwaffGun
 
     protected void UpdateShaders()
     {
-        if (this._mat && this._mat.shader == CwaffShaders.ConduitGunShader)
-          return;
-
-        this._mat = this.gun.sprite.renderer.material;
-        GauntletPathData gpd = GauntletPathData.Data[(int)this.Path];
-        this.gun.sprite.SetUpConduitGunShaders(true, accentColor: gpd.color, conduitColor: gpd.conduitColor);
+        if (!this._mat || this._mat.shader != CwaffShaders.ConduitGunShader)
+        {
+          this._mat = this.gun.sprite.renderer.material;
+          GauntletPathData gpd = GauntletPathData.Data[(int)this.Path];
+          this.gun.sprite.SetUpConduitGunShaders(true, accentColor: gpd.color, conduitColor: gpd.conduitColor);
+        }
+        bool isReloading = this.gun.IsReloading;
+        if (this._lastReloading != isReloading)
+        {
+          if (isReloading)
+          {
+            base.gameObject.Play("gauntlet_gun_reload_sound");
+            this._mat.SetFloat("_StrobeInterval", 0.15f);
+            // this._mat.SetFloat("_EmissionPower", 200.0f);
+            // this._mat.SetFloat("_IsOverlay", 1f);
+            // this._mat.SetFloat("_RotateOverlay", 1f);
+          }
+          else
+          {
+            this._mat.SetFloat("_StrobeInterval", GauntletPedestal._STROBE_INTERVAL);
+            // this._mat.SetFloat("_EmissionPower", 200.0f);
+            // this._mat.SetFloat("_IsOverlay", 0f);
+            // this._mat.SetFloat("_RotateOverlay", 0f);
+          }
+        }
+        this._lastReloading = isReloading;
     }
 
     protected virtual void Start()

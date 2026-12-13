@@ -520,6 +520,12 @@ gauntlet_pedestal_crumble_sound,5.0,1,sound,1
 alacrity_fire_sound,3.0,1,sound,0
 duplicitous_dash,3.0,1,sound,0
 tenacious_projectile_spawn_sound,3.5,1,sound,0
-dexterity_fire_sound,-4.0,1,sound,1
+dexterity_fire_sound,-2.0,1,sound,1
 acuity_impact_sound,-1.5,1,sound,1
 duplicity_fire_sound,-2.5,1,sound,1
+gauntlet_gun_reload_sound,2.0,1,sound,1
+dexterity_impact_sound,1.5,1,sound,1
+dexterity_impact_critical_sound,2.5,1,sound,1
+temerity_fire_sound,-0.5,1,sound,0
+tenacity_fire_sound_alt,0.0,1,sound,0
+temerity_projectile_impact_sound,1.5,1,sound,1

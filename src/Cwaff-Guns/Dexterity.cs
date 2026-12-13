@@ -17,7 +17,7 @@ public class Dexterity : GauntletGun
     public static void Init()
     {
         Lazy.SetupGun<Dexterity>(ItemName, ShortDescription, LongDescription, Lore, hideFromAmmonomicon: true)
-          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.75f, ammo: 200, shootFps: 30, reloadFps: 12,
+          .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 1.0f, ammo: 180, shootFps: 20, reloadFps: 12,
             dynamicBarrelOffsets: true, canAttackWhileRolling: true, fireAudio: "dexterity_fire_sound")
           .InitSpecialProjectile<DexterityProjectile>(GunData.New(
             sprite: "dexterity_projectile", clipSize: 1, cooldown: 0.75f, angleVariance: 0.0f, shootStyle: ShootStyle.SemiAutomatic,
