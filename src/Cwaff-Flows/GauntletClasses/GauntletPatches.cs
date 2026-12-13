@@ -41,7 +41,7 @@ internal static class GauntletPatches
   {
     if (GauntletChallengeController.ActiveChallenge == GauntletPath.NONE)
       return;
-    if (__instance.healthHaver is not HealthHaver hh || hh.IsBoss || hh.IsSubboss)
+    if (__instance.IsHarmlessEnemy || __instance.CompanionOwner || __instance.healthHaver is not HealthHaver hh || hh.IsBoss || hh.IsSubboss)
       return; // don't affect bosses
     __instance.ApplyGauntletShader(GauntletChallengeController.ActiveChallenge);
     switch (GauntletChallengeController.ActiveChallenge)

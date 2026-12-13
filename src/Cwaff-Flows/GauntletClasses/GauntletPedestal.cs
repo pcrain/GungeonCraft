@@ -142,19 +142,18 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
     }
 
     private static readonly Vector2 _BASE_REWARD_OFFSET = new Vector2(0.0f, 1.0f);
-    private void SetUpRewardPedestal()
+    private void SetUpPathRewards()
     {
       const float SPREAD = 180f;
       const float BASE_DIR = 270f;
-      const float BASE_RADIUS = 8f;
+      const float BASE_RADIUS = 9f;
 
+      // set up the choose-one reward pedestals
       this._connectors = new();
-
       int numPedestals = GauntletChallengeController.Instance.NumRewardChoicesForCurrentPath();
       int slots = (numPedestals + 2);
       float gap = SPREAD / (slots - 1);
       float startAngle = -0.5f * SPREAD + gap;
-
       Vector2 basePos = base.gameObject.GetComponent<tk2dSprite>().WorldBottomCenter.Quantize(0.0625f) + _BASE_REWARD_OFFSET;
       for (int i = 0; i < numPedestals; ++i)
       {
@@ -183,6 +182,16 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
         this._connectors.Add(connector.gameObject);
 
         startAngle += gap;
+      }
+
+      // set up the standard armor / hearts / ammo
+      int healthOrArmor = GameManager.Instance.BestActivePlayer.ForceZeroHealthState
+        ? (int)Items.Armor : (int)Items.Heart;
+      List<int> standardRewards = [healthOrArmor, healthOrArmor, (int)Items.Ammo, (int)Items.PartialAmmo, (int)Items.Ammo, healthOrArmor, healthOrArmor];
+      for (int i = 0; i < 7; ++i)
+      {
+        float angle = 270 + (i - 3) * 20f;
+        LootEngine.SpawnItem(PickupObjectDatabase.GetById(standardRewards[i]).gameObject, basePos + angle.ToVector(BASE_RADIUS - 5f) - new Vector2(0.5f, 0.0f), Vector2.zero, 0f);
       }
     }
 
@@ -361,7 +370,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
       {
         GauntletChallengeController.Instance.BeginChallenge(this._gpd.path);
         if (this._pairedPedestal)
-          this._pairedPedestal.SetUpRewardPedestal();
+          this._pairedPedestal.SetUpPathRewards();
         FloorToolbox.ShowCustomLevelName($"Path of {this._gpd.pathName}", this._gpd.pathSubtitle);
       }
       yield break;
