@@ -27,6 +27,16 @@ public class GauntletDungeon
     internal static int _GauntletEntranceArchSpriteId;
     internal static int _GauntletEntranceLadderRoomSpriteId;
 
+    private static LootData _LootTable;
+
+    public static LootData LootTable {
+      get {
+        if (_LootTable == null)
+          _LootTable = AssembleGauntletLootTable();
+        return _LootTable;
+      }
+    }
+
     public static void Init()
     {
         GauntletGun.InitAllGuns(); // TODO: relocate
@@ -112,6 +122,46 @@ public class GauntletDungeon
       if (CwaffRunData.Instance is not CwaffRunData crd)
         return false;
       return (!crd.wentToGauntlet) && (crd.masteryRoundAbandoned >= 0);
+    }
+
+    private static LootData AssembleGauntletLootTable()
+    {
+      LootData lootData = new(){
+        Common_Chance     = 0.0f,
+        D_Chance          = 0.125f,
+        C_Chance          = 0.2f,
+        B_Chance          = 0.35f,
+        A_Chance          = 0.2f,
+        S_Chance          = 0.125f,
+        onlyOneGunCanDrop = false,
+      };
+
+      GenericLootTable lootTable = LootUtility.CreateLootTable();
+
+      for (int n = 0; n < 2; ++n)
+      {
+        GenericLootTable baseTable = (n == 0)
+          ? GameManager.Instance.RewardManager.GunsLootTable
+          : GameManager.Instance.RewardManager.ItemsLootTable;
+
+        List<WeightedGameObject> pickupList = baseTable.GetCompiledCollection().elements;
+        int numItems = pickupList.Count;
+        for (int i = 0; i < numItems; ++i)
+        {
+          if (pickupList[i].gameObject is not GameObject pickupObject || pickupObject.GetComponent<PickupObject>() is not PickupObject pickup)
+            continue; // make sure it's a pickup
+          ItemQuality q = pickup.quality;
+          if (q != ItemQuality.D && q != ItemQuality.C && q != ItemQuality.B && q != ItemQuality.A && q != ItemQuality.S)
+            continue; // make sure the item is a base quality tier item
+          if (pickup.encounterTrackable is not EncounterTrackable et || et.journalData is not JournalEntry je || et.SuppressInInventory || je.SuppressInAmmonomicon)
+            continue; // make sure the item shows up in the ammonomicon and the inventory, and isn't some sort of secret item
+          lootTable.AddItemToPool(pickup);
+        }
+      }
+
+      lootData.lootTable = lootTable;
+
+      return lootData;
     }
 
     private static void SetupPrefabs()
@@ -483,6 +533,9 @@ public class GauntletDungeon
         sharedSettings.PedestalMimicChancePerCurseLevel = 0.0f;
         sharedSettings.PotFairyChance = 0.0f;
 
+        // NOTE: load reward pools during floor load to account for all modded items
+        var ensureLootTableLoaded = LootTable;
+
         CatacombsPrefab = null;
         MinesDungeonPrefab = null;
         AbbeyDungeonPrefab = null;
@@ -599,16 +652,16 @@ public class GauntletDungeonFlow
 }
 
 /// <summary>Temporary patch to instantly load into gauntlet from main menu for tileset testing</summary>
-// [HarmonyPatch(typeof(GameManager), nameof(GameManager.LoadNextLevel))]
-// internal static class EasyGauntletPatch
-// {
-//     private static bool _FirstLoad = true;
+[HarmonyPatch(typeof(GameManager), nameof(GameManager.LoadNextLevel))]
+internal static class EasyGauntletPatch
+{
+    private static bool _FirstLoad = true;
 
-//     private static void Prefix(GameManager __instance)
-//     {
-//       if (!_FirstLoad)
-//         return;
-//       _FirstLoad = false;
-//       __instance.InjectedLevelName = GauntletDungeon.INTERNAL_NAME;
-//     }
-// }
+    private static void Prefix(GameManager __instance)
+    {
+      if (!_FirstLoad)
+        return;
+      _FirstLoad = false;
+      __instance.InjectedLevelName = GauntletDungeon.INTERNAL_NAME;
+    }
+}

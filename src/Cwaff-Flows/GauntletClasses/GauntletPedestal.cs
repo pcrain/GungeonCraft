@@ -174,18 +174,8 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
         rewardPedestalObject.AddComponent<YouMayChooseOnlyOne>().Setup(this);
         rewardPedestal.m_room.RegisterInteractable(rewardPedestal);
         rewardPedestal.specRigidbody.enabled = true;
-
-        // rewardPedestal.DetermineContents(GameManager.Instance.PrimaryPlayer);
-        rewardPedestal.contents = this._gpd.resolvedLootPool.SelectByWeight().GetComponent<PickupObject>();
-        GameObject displayObject = new GameObject("Display Sprite");
-        displayObject.transform.parent = rewardPedestal.spawnTransform;
-        tk2dBaseSprite displaySprite = rewardPedestal.m_itemDisplaySprite = tk2dSprite.AddComponent(displayObject, rewardPedestal.contents.sprite.Collection, rewardPedestal.contents.sprite.spriteId);
-        SpriteOutlineManager.AddOutlineToSprite(displaySprite, Color.black, 0.1f, 0.05f);
-        rewardPedestal.sprite.AttachRenderer(displaySprite);
-        displaySprite.HeightOffGround = 0.25f;
-        displaySprite.depthUsesTrimmedBounds = true;
-        displaySprite.PlaceAtPositionByAnchor(rewardPedestal.spawnTransform.position, tk2dBaseSprite.Anchor.LowerCenter);
-        displaySprite.transform.position = displaySprite.transform.position.Quantize(0.0625f);
+        rewardPedestal.lootTable = GauntletDungeon.LootTable;
+        rewardPedestal.DetermineContents(GameManager.Instance.PrimaryPlayer);
         rewardPedestal.sprite.UpdateZDepth();
 
         tk2dTiledSprite connector = SetUpConnector(origin: basePos, pixelLength: C.PIXELS_PER_TILE * BASE_RADIUS,
