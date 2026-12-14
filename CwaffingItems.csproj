@@ -295,6 +295,7 @@
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletPath.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\DextrousShadow.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletGun.cs"/>
+    <Compile Include="src\Cwaff-Flows\GauntletClasses\TatteredNote.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\DuplicitousEnemy.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletEntrancePedestal.cs"/>
     <Compile Include="src\Cwaff-Flows\GauntletClasses\GauntletGrandEntranceController.cs"/>

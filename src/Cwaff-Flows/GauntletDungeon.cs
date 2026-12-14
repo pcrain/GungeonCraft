@@ -40,6 +40,7 @@ public class GauntletDungeon
     public static void Init()
     {
         GauntletGun.InitAllGuns(); // TODO: relocate
+        TatteredNote.Init();
         SetupPrefabs();
         LoadGauntletRooms();
 
