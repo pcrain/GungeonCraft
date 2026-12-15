@@ -84,6 +84,24 @@ public class GauntletDungeon
           dungeonPostProcessor = GauntletGeonPostProcessor,
           // include this for custom floor audio (we need to prevent music from playing manually so our hook can properly loop it)
           musicEventName = "fakedummymusiceventthatdoesntexist",
+          // don't show stuff on the main map in the Gauntlet
+          disableMap = true,
+          // don't show stuff on the mini map in the Gauntlet
+          disableMinimap = true,
+          // prevent the Rat from stealing items in the Gauntlet
+          preventRatTheft = true,
+          // disable procedural teleporter generation in the Gauntlet
+          preventProceduralTeleporters = true,
+          // prevent any procedural room injections from happening in the Gauntlet
+          preventProceduralRoomInjections = true,
+          // prevent enemies from dropping casings in the Gauntlet
+          preventEnemyRewards = true,
+          // prevent room clear rewards from spawning in the Gauntlet
+          preventRoomClearRewards = true,
+          // prevent wall mimics from spawning in the Gauntlet
+          preventWallMimics = true,
+          // prevent Confirmed from randomly replacing enemies
+          confirmedReplacementChance = 0.0f,
         };
         RegisterCustomDungeon(dd);
 

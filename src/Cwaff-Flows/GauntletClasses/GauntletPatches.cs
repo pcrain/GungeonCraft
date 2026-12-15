@@ -309,112 +309,6 @@ internal static class LoopFlowBuilderAttachWarpCanvasToLayoutPatch
     }
 }
 
-/// <summary>Disable the minimap in the Gauntlet</summary>
-[HarmonyPatch(typeof(Minimap), nameof(Minimap.MinimapMode), MethodType.Getter)]
-internal static class MinimapMinimapModePatch
-{
-    private static void Postfix(Minimap __instance, ref Minimap.MinimapDisplayMode __result)
-    {
-        if (GameManager.Instance.IsInGauntlet())
-          __result = Minimap.MinimapDisplayMode.NEVER; // completely prevent the minimap from displaying in the gauntlet
-    }
-}
-
-/// <summary>Don't show stuff on the main map in the Gauntlet</summary>
-[HarmonyPatch(typeof(Minimap), nameof(Minimap.ToggleMinimap))]
-internal static class MinimapToggleMinimapPatch
-{
-    private static void Postfix(Minimap __instance)
-    {
-        if (GameManager.Instance.IsInGauntlet())
-          __instance.cameraRef.cullingMask = 0; // don't show anything on the main map in the gauntlet
-    }
-}
-
-/// <summary>Prevent the Gauntlet from randomly replacing enemies in rooms.</summary>
-[HarmonyPatch(typeof(Dungeon), nameof(Dungeon.HandleAGDInjection))]
-internal static class DungeonHandleAGDInjectionPatch
-{
-    private static bool Prefix(Dungeon __instance)
-    {
-        return !GameManager.Instance.IsInGauntlet();
-    }
-}
-
-/// <summary>Prevent the Rat from stealing items in the Gauntlet</summary>
-[HarmonyPatch(typeof(PickupObject), nameof(PickupObject.ShouldBeTakenByRat))]
-internal static class PickupObjectShouldBeTakenByRatPatch
-{
-    private static void Postfix(PickupObject __instance, Vector2 point, ref bool __result)
-    {
-      if (__result && GameManager.Instance.IsInGauntlet())
-        __result = false;
-    }
-}
-
-/// <summary>Disable procedural teleporter generation in the Gauntlet</summary>
-[HarmonyPatch(typeof(DungeonData), nameof(DungeonData.AddProceduralTeleporters))]
-internal static class DungeonDataAddProceduralTeleportersPatch
-{
-    private static bool Prefix(DungeonData __instance)
-    {
-        return !GameManager.Instance.IsInGauntlet();
-    }
-}
-
-// BUG: the barter shop and Don's other pizza shop both apparently attempt to be injected on this floor...I should probably remove them from this tileset
-/// <summary>Prevent any procedural room injections from happening in the Gauntlet</summary>
-[HarmonyPatch(typeof(LoopFlowBuilder), nameof(LoopFlowBuilder.HandleNodeInjection), typeof(BuilderFlowNode), typeof(RuntimeInjectionMetadata), typeof(RuntimeInjectionFlags), typeof(FlowCompositeMetastructure))]
-internal static class LoopFlowBuilderHandleNodeInjectionPatch1
-{
-    private static bool Prefix(LoopFlowBuilder __instance, BuilderFlowNode root, RuntimeInjectionMetadata sourceMetadata, RuntimeInjectionFlags injectionFlags, FlowCompositeMetastructure metastructure)
-    {
-        if (!__instance.IsBuildingGauntlet())
-          return true;
-        // if ((sourceMetadata.injectionData?.InjectionData?.Count ?? -1) < 1)
-        //   return false;
-        // UnityEngine.Debug.LogWarning($"injectifying a count {sourceMetadata.injectionData.InjectionData.Count} from {sourceMetadata.injectionData.name ?? "unnamed"}");
-        // Lazy.DebugConsoleLog($"injectifying a count {sourceMetadata.injectionData.InjectionData.Count} from {sourceMetadata.injectionData.name ?? "unnamed"}");
-        return false;
-    }
-}
-
-/// <summary>Prevent any procedural room injections from happening in the Gauntlet</summary>
-[HarmonyPatch(typeof(LoopFlowBuilder), nameof(LoopFlowBuilder.HandleNodeInjection), typeof(BuilderFlowNode), typeof(List<ProceduralFlowModifierData>), typeof(RuntimeInjectionFlags), typeof(FlowCompositeMetastructure))]
-internal static class LoopFlowBuilderHandleNodeInjectionPatch2
-{
-    private static bool Prefix(LoopFlowBuilder __instance, BuilderFlowNode root, List<ProceduralFlowModifierData> flowInjectionData, RuntimeInjectionFlags injectionFlags, FlowCompositeMetastructure metastructure)
-    {
-        if (!__instance.IsBuildingGauntlet())
-          return true;
-        // if ((flowInjectionData?.Count ?? -1) < 1)
-        //   return false;
-        // UnityEngine.Debug.LogWarning($"injectifying b count {flowInjectionData.Count} from {flowInjectionData[0].annotation}");
-        // Lazy.DebugConsoleLog($"injectifying b count {flowInjectionData.Count} from {flowInjectionData[0].annotation}");
-        return false;
-    }
-}
-
-/// <summary>Prevent enemies from dropping casings in the Gauntlet</summary>
-[HarmonyPatch(typeof(AIActor), nameof(AIActor.HandleLootPinata))]
-internal static class AIActorHandleLootPinataPatch
-{
-    private static bool Prefix(AIActor __instance)
-    {
-        return !GameManager.Instance.IsInGauntlet();
-    }
-}
-
-/// <summary>Prevent room clear rewards from spawning in the Gauntlet</summary>
-[HarmonyPatch(typeof(RoomHandler), nameof(RoomHandler.HandleRoomClearReward))]
-internal static class RoomHandlerHandleRoomClearRewardPatch
-{
-    private static bool Prefix(RoomHandler __instance)
-    {
-        return !GameManager.Instance.IsInGauntlet();
-    }
-}
-
 /// <summary>Destroy other Gauntlet reward pedestals when one has been selected</summary>
 [HarmonyPatch(typeof(RewardPedestal), nameof(RewardPedestal.Interact))]
 internal static class RewardPedestalInteractPatch
@@ -423,16 +317,6 @@ internal static class RewardPedestalInteractPatch
     {
         if (!__instance.pickedUp && __instance.gameObject.GetComponent<YouMayChooseOnlyOne>() is YouMayChooseOnlyOne ymcoo)
           ymcoo.OneHasBeenChosen();
-    }
-}
-
-/// <summary>Prevent wall mimcs from spawning in the Gauntlet</summary>
-[HarmonyPatch(typeof(Dungeon), nameof(Dungeon.PlaceWallMimics))]
-internal static class DungeonPlaceWallMimicsPatch
-{
-    private static bool Prefix(Dungeon __instance)
-    {
-      return !GameManager.Instance.IsInGauntlet();
     }
 }
 
