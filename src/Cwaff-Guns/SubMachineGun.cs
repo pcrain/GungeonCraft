@@ -11,6 +11,7 @@ public class SubMachineGun : CwaffGun
 
     internal static GameObject _NourishVFX;
     internal static GameObject _NourishSelfVFX;
+    internal static readonly List<GameObject> _SandwichDebris = new();
 
     private List<NourishedFollower> _followers = new();
 
@@ -20,12 +21,19 @@ public class SubMachineGun : CwaffGun
           .SetAttributes(quality: ItemQuality.D, gunClass: GunClass.CHARM, reloadTime: 1.5f, ammo: 200, shootFps: 20, reloadFps: 10,
             muzzleVFX: "muzzle_sub_machine_gun", muzzleFps: 30, muzzleScale: 0.5f, muzzleAnchor: Anchor.MiddleCenter, smoothReload: 0.1f,
             fireAudio: "sub_machine_gun_fire_sound", reloadAudio: "sub_machine_gun_reload_sound", banFromBlessedRuns: true)
+          .SetCasing("sub_machine_gun_casing")
+          .UseClipTransformForCasing() // REFACTOR: add proper barrel offsets rather than this hacky silliness
           .InitProjectile(GunData.New(sprite: "sandwich_projectile", clipSize: 5, cooldown: 0.2f, shootStyle: ShootStyle.SemiAutomatic,
             damage: 0.0f, shouldRotate: false, customClip: true))
           .Attach<NourishingProjectile>();
 
         _NourishVFX = VFX.Create("nourish_vfx", fps: 18, emissivePower: 1, emissiveColour: Color.Lerp(Color.green, Color.white, 0.5f));
         _NourishSelfVFX = Items.Ration.AsActive().gameObject.GetComponent<RationItem>().healVFX;
+        _SandwichDebris.Add(VFX.Create($"sandwich_debris_bread"));
+        _SandwichDebris.Add(VFX.Create($"sandwich_debris_cheese"));
+        _SandwichDebris.Add(VFX.Create($"sandwich_debris_meat"));
+        _SandwichDebris.Add(VFX.Create($"sandwich_debris_lettuce"));
+        _SandwichDebris.Add(VFX.Create($"sandwich_debris_tomato"));
     }
 
     public override bool OnAttemptedGunThrow()
@@ -124,11 +132,33 @@ public class SubMachineGun : CwaffGun
 public class NourishingProjectile : MonoBehaviour
 {
     private Projectile _proj = null;
+    private bool _eaten = false;
 
     private void Start()
     {
         this._proj = base.GetComponent<Projectile>();
         this._proj.OnHitEnemy += this.OnHitEnemy;
+        this._proj.OnDestruction += this.OnDestruction;
+    }
+
+    private void OnDestruction(Projectile projectile)
+    {
+        if (this._eaten)
+          return;
+        foreach (GameObject topping in SubMachineGun._SandwichDebris)
+        {
+            DebrisObject debris = UnityEngine.Object.Instantiate(topping, projectile.SafeCenter, Quaternion.identity).AddComponent<DebrisObject>();
+            debris.angularVelocity         = 45;
+            debris.angularVelocityVariance = 20;
+            debris.decayOnBounce           = 0.5f;
+            debris.bounceCount             = 2;
+            debris.canRotate               = true;
+            debris.shouldUseSRBMotion      = true;
+            debris.sprite                  = topping.GetComponent<tk2dSprite>();
+            debris.animatePitFall          = true;
+            debris.AssignFinalWorldDepth(-0.5f);
+            debris.Trigger(Lazy.RandomVector(4f), 1f);
+        }
     }
 
     private void OnHitEnemy(Projectile p, SpeculativeRigidbody body, bool killed)
@@ -153,6 +183,7 @@ public class NourishingProjectile : MonoBehaviour
 
         hh.FullHeal();
         DoActorNourishVFX(enemy);
+        this._eaten = true;
     }
 
     internal static void DoActorNourishVFX(GameActor actor)

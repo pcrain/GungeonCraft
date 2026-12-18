@@ -42,7 +42,7 @@ I have little artistic ability beyond making minor sprite and sound edits, so mo
 
   - [Dallan](https://thunderstore.io/c/enter-the-gungeon/p/Dallan/): Death Note, Femtobyte, Forkbomb, Maestro, Missiletoe, Oddjob, Omnidirectional Laser, Plasmarble, RLTSRTSGTSBTSLB, Starmageddon, Stereoscope, Toothpaste, Vladimir
 
-  - [Nevernamed](https://thunderstore.io/c/enter-the-gungeon/p/Nevernamed/): Derail Gun, Gunflower, Nightlighter, Retina
+  - [Nevernamed](https://thunderstore.io/c/enter-the-gungeon/p/Nevernamed/): Derail Gun, Gunflower, Nightlighter, Retina, Sub Machine Gun
 
   - [IdioticMuffin](https://www.reddit.com/r/EnterTheGungeon/comments/et316d/yet_even_more_gun_concepts_for_gungeon/): Grandmaster, [Paintball Cannon](https://www.reddit.com/r/EnterTheGungeon/comments/clkr07/splat_the_gungeon_weapon_concepts/)
 
@@ -60,7 +60,7 @@ I have little artistic ability beyond making minor sprite and sound edits, so mo
 
   - [SpecialAPI](https://github.com/SpecialAPI): Cleansweep
 
-  - Misc. edits combined from several sources by me: Breegull, Ki Blast, Racket Launcher, Sub Machine Gun, Ticonderogun
+  - Misc. edits combined from several sources by me: Breegull, Ki Blast, Racket Launcher, Ticonderogun
   
   - Original sprites by me: Autumn's Fury, Chain Driver, Chroma, Daoitzer, Entropynnium, Flux Fist, Gadulo, Hightide, Macheening, M'tara, Photon Cannon, Pogo Stick, Portable Hydro Turret, Rubble Rouser, Steel Drum, Sunderbuss, Vacpack, Voidcaller
 

@@ -916,6 +916,29 @@ public static class Extensions
     return gun;
   }
 
+  /// <summary>Sets a gun's casing sprite to a custom sprite from the VFX collection.</summary>
+  public static Gun SetCasing(this Gun gun, string spritePath)
+  {
+    GameObject casing = gun.shellCasing = Items.Ak47.AsGun().shellCasing.ClonePrefab();
+    casing.GetComponent<tk2dBaseSprite>().SetSprite(VFX.Collection, VFX.Collection.GetSpriteIdByName(spritePath));
+    return gun;
+  }
+
+  /// <summary>Hacky function for using a Gun's clip transform as its casing transform because I'm already using the casing transform as the barrel transform. ):</summary>
+  public static Gun UseClipTransformForCasing(this Gun gun)
+  {
+    tk2dSpriteDefinition.AttachPoint[] aps = gun.AttachPointsForClip(gun.shootAnimation);
+    if (aps == null)
+      return gun;
+    for (int i = 0; i < aps.Length; ++i)
+      if (aps[i].name == "Casing")
+        aps[i].name = "CasingButGone";
+    for (int i = 0; i < aps.Length; ++i)
+      if (aps[i].name == "Clip")
+        aps[i].name = "Casing";
+    return gun;
+  }
+
   // Gets the actual rectangle corresponding to the the outermost walls of a room
   //   - Useful for boss fights
   //   - Useful for phasing checks

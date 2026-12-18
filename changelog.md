@@ -5,6 +5,7 @@
 - Added Acuity, Alacrity, Dexterity, Duplicity, Ferocity, Temerity, and Tenacity
 - Updated several shaders so that various guns and enemies appear less washed out in high lighting
 - Updated required Alexandria version to 0.6.0 for FloorAPI integration
+- Upgraded Sub Machine Gun with fancy new animations and topping debris thanks to [Nevernamed](https://thunderstore.io/c/enter-the-gungeon/p/Nevernamed/)!
 
 ## 1.34.2 (2026-11-08)
 

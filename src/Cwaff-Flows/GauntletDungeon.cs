@@ -671,16 +671,16 @@ public class GauntletDungeonFlow
 }
 
 /// <summary>Temporary patch to instantly load into gauntlet from main menu for tileset testing</summary>
-[HarmonyPatch(typeof(GameManager), nameof(GameManager.LoadNextLevel))]
-internal static class EasyGauntletPatch
-{
-    private static bool _FirstLoad = true;
+// [HarmonyPatch(typeof(GameManager), nameof(GameManager.LoadNextLevel))]
+// internal static class EasyGauntletPatch
+// {
+//     private static bool _FirstLoad = true;
 
-    private static void Prefix(GameManager __instance)
-    {
-      if (!_FirstLoad)
-        return;
-      _FirstLoad = false;
-      __instance.InjectedLevelName = GauntletDungeon.INTERNAL_NAME;
-    }
-}
+//     private static void Prefix(GameManager __instance)
+//     {
+//       if (!_FirstLoad)
+//         return;
+//       _FirstLoad = false;
+//       __instance.InjectedLevelName = GauntletDungeon.INTERNAL_NAME;
+//     }
+// }
