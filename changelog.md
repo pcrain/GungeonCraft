@@ -4,6 +4,7 @@
 
 - Added Acuity, Alacrity, Dexterity, Duplicity, Ferocity, Temerity, and Tenacity
 - Updated several shaders so that various guns and enemies appear less washed out in high lighting
+- Updated required Alexandria version to 0.6.0 for FloorAPI integration
 
 ## 1.34.2 (2026-11-08)
 

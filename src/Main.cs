@@ -62,7 +62,7 @@ namespace CwaffingTheGungy;
 
 [BepInPlugin(C.MOD_GUID, C.MOD_NAME, C.MOD_VERSION)]
 [BepInDependency(ETGModMainBehaviour.GUID, "1.9.2")]
-[BepInDependency(Alexandria.Alexandria.GUID, "0.5.10")]
+[BepInDependency(Alexandria.Alexandria.GUID, "0.6.0")]
 [BepInDependency(Gunfiguration.C.MOD_GUID, "1.1.11")]
 public class Initialisation : BaseUnityPlugin
 {
