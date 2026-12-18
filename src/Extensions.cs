@@ -2424,7 +2424,7 @@ public static class Extensions
       return t.GetEnumeratorField(s).Name;
   }
 
-  /// <summary>Yoinked from Spapi, need to refactor later</summary>
+  /// <summary>Yoinked from November, need to refactor later</summary>
   // public static void EnumeratorSetField(this object obj, string name, object value) => obj.GetType().EnumeratorField(name).SetValue(obj, value);
 
   /// <summary>Declare a local variable in an ILManipulator</summary>

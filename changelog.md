@@ -2,10 +2,12 @@
 
 ## 1.35.0 (TBD)
 
+- Added a new floor: the Gauntlet O:
 - Added Acuity, Alacrity, Dexterity, Duplicity, Ferocity, Temerity, and Tenacity
 - Updated several shaders so that various guns and enemies appear less washed out in high lighting
 - Updated required Alexandria version to 0.6.0 for FloorAPI integration
 - Upgraded Sub Machine Gun with fancy new animations and topping debris thanks to [Nevernamed](https://thunderstore.io/c/enter-the-gungeon/p/Nevernamed/)!
+- Added full credits for all item sprites
 
 ## 1.34.2 (2026-11-08)
 
@@ -344,7 +346,7 @@
 
 - Added Chain Driver, RLTSRTSGTSBTSLB, Photon Cannon, Chew Toy, Super Cold Watch, and Fuel Rod Gun
 	- RLTSRTSGTSBTSLB sprite thanks to [Dallan](https://thunderstore.io/c/enter-the-gungeon/p/Dallan/)!
-	- Super Cold Watch sprite thanks to [SpecialAPI](https://github.com/SpecialAPI)!
+	- Super Cold Watch sprite thanks to [November](https://github.com/november-23)!
 - Added masteries for Chain Driver, RLTSRTSGTSBTSLB, Photon Cannon, and Fuel Rod Gun
 - Added Shmuppy enemy
 	- Shmuppy sprites, portrait, and description thanks to [TitaniumGrunt7](https://www.deviantart.com/titaniumgrunt7/art/Enter-the-Gungeon-Shmuppy-715527348)!
@@ -397,7 +399,7 @@
 #### Features:
 
 - Added Entropynnium, Cleansweep, Flux Fist, Retina, Newton's Apple, and Demolition Contract
-	- Cleansweep and Newton's Apple sprites thanks to [SpecialAPI](https://github.com/SpecialAPI)!
+	- Cleansweep and Newton's Apple sprites thanks to [November](https://github.com/november-23)!
 	- Retina sprite thanks to [Nevernamed](https://thunderstore.io/c/enter-the-gungeon/p/Nevernamed/)!
 - Added masteries for Entropynnium, Cleansweep, Flux Fist, and Retina
 - Added 5 new synergies
@@ -2032,7 +2034,7 @@
 ## 1.1.1 (2023-11-05)
 - New custom projectile and ammo clip sprites for several guns thanks to Lynceus :D
 - Added full support for the [ItemTips](https://enter-the-gungeon.thunderstore.io/package/Glorfindel/ItemTips) mod for all GungeonCraft items
-- Updated to ModTheGungeon API 1.7.0 for faster load times (thanks SpecialAPI!)
+- Updated to ModTheGungeon API 1.7.0 for faster load times (thanks November!)
 - Fixed an issue where a few console commands from other mods would be disabled when GungeonCraft is loaded
 - Fixed Tranquilizer being able to stun enemies immune to stun
 - Fixed Thunderstore preview icon image link in Credits page
