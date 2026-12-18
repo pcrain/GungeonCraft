@@ -374,7 +374,6 @@
     <EmbeddedResource Include="Resources\Rooms\gauntlet_dexterity_001.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_duplicity_004.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_entrance.newroom"/>
-    <EmbeddedResource Include="Resources\Rooms\gauntlet_duplicity_000.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_ferocity_004.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_duplicity_001.newroom"/>
     <EmbeddedResource Include="Resources\Rooms\gauntlet_acuity_001.newroom"/>

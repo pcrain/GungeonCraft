@@ -304,7 +304,7 @@ public class GauntletDungeon
           {
             if (!resourceName.Contains(PathNames[i]))
               continue;
-            Lazy.DebugConsoleLog($"added {PathNames[i]} room {room.name}");
+            // Lazy.DebugConsoleLog($"added {PathNames[i]} room {room.name}");
             PathRooms[i].Add(room);
             added = true;
             break;
@@ -312,7 +312,7 @@ public class GauntletDungeon
           if (added)
             continue;
           Rooms.Add(room);
-          Lazy.DebugConsoleLog($"added miscellaneous gauntlet room {room.name}");
+          // Lazy.DebugConsoleLog($"added miscellaneous gauntlet room {room.name}");
         }
         for (int i = 0; i < PathNames.Count; ++i)
         {
@@ -605,7 +605,7 @@ public class GauntletDungeonFlow
         // #else
           List<PrototypeDungeonRoom> rooms = GauntletDungeon.PathRooms[i];
         // #endif
-          Lazy.DebugConsoleLog($"assembling {rooms.Count} rooms for path of {GauntletDungeon.PathNames[i]}");
+          // Lazy.DebugConsoleLog($"assembling {rooms.Count} rooms for path of {GauntletDungeon.PathNames[i]}");
 
           DungeonPlaceable coloredBrazierPlaceable = FloorToolbox.GenerateSimplePlaceable(GauntletDungeon.GauntletBrazierColoredPrefabs[i], 2, 2);
 
