@@ -1,5 +1,6 @@
 ﻿namespace SaveAPI;
 
+// BUG: these don't actually seem to be tracked correctly anywhere, don't rely on them
 public enum CustomDungeonFlags
 {
     //Add your custom flags here

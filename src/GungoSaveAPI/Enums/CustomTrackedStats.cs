@@ -11,6 +11,7 @@ public enum CustomTrackedStats
     DEFEATED_SKEL,
     DIED_TO_SKEL,
     ENCOUNTERED_DON,
+    CLEARED_GAUNTLET,
 }
 
 internal static class CustomTrackedStatsExtensions

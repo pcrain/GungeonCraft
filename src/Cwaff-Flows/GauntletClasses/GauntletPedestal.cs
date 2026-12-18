@@ -262,6 +262,7 @@ public class GauntletPedestal : MonoBehaviour, IPlayerInteractable
 
     private void TakeGun(PlayerController interactor)
     {
+      CustomTrackedStats.CLEARED_GAUNTLET.Increment();
       LootEngine.GivePrefabToPlayer(Lazy.Pickup(this._gpd.gunType).gameObject, interactor);
       interactor.StartCoroutine(DoFancyWarp(interactor, interactor.transform.position, leavingGauntlet: true));
     }
