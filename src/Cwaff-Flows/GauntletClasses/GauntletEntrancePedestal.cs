@@ -66,7 +66,20 @@ public class GauntletEntrancePedestal : MonoBehaviour
     this._sprite.usesOverrideMaterial = true;
     this._sprite.renderer.material.shader = CwaffShaders.PlayerShader;
     this._room.RegisterInteractable(this._rw);
-    this._rw.DetermineContents(GameManager.Instance.BestActivePlayer);
+
+    // this._rw.DetermineContents(GameManager.Instance.BestActivePlayer); // NOTE: can't use this directly or the item spawn sound effect plays on floor load
+    // manually set up display item sprite without the VFX spawn animation poof from DetermineContents()
+    this._rw.contents = PickupObjectDatabase.GetById(this._rw.SpecificItemId);
+    GameObject displaySpriteObject = new GameObject("Display Sprite");
+    displaySpriteObject.transform.parent = this._rw.spawnTransform;
+    tk2dBaseSprite displaySprite = this._rw.m_itemDisplaySprite = tk2dSprite.AddComponent(displaySpriteObject, this._rw.contents.sprite.Collection, this._rw.contents.sprite.spriteId);
+    SpriteOutlineManager.AddOutlineToSprite(displaySprite, Color.black, 0.1f, 0.05f);
+    this._rw.sprite.AttachRenderer(displaySprite);
+    displaySprite.HeightOffGround = 0.25f;
+    displaySprite.depthUsesTrimmedBounds = true;
+    displaySprite.PlaceAtPositionByAnchor(this._rw.spawnTransform.position, tk2dBaseSprite.Anchor.LowerCenter);
+    displaySprite.transform.position = displaySprite.transform.position.Quantize(0.0625f);
+    this._rw.sprite.UpdateZDepth();
   }
 
   private void OnBreak()
