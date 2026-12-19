@@ -17,6 +17,7 @@ public class AmethystShard : CwaffCompanion
     public static void Init()
     {
         PassiveItem item  = Lazy.SetupPassive<AmethystShard>(ItemName, ShortDescription, LongDescription, Lore);
+        item.SetTags("companion");
         item.quality      = ItemQuality.B;
 
         AllayCompanion friend = item.InitCompanion<AllayCompanion>(friendName: CompanionName, baseFps: 12)

@@ -15,6 +15,7 @@ public class NewtonsApple : CwaffPassive
     public static void Init()
     {
         PassiveItem item = Lazy.SetupPassive<NewtonsApple>(ItemName, ShortDescription, LongDescription, Lore);
+        item.SetTags("flora");
         item.quality     = ItemQuality.D;
     }
 

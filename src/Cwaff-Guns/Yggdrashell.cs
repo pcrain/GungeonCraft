@@ -29,6 +29,7 @@ public class Yggdrashell : CwaffGun
         Lazy.SetupGun<Yggdrashell>(ItemName, ShortDescription, LongDescription, Lore)
           .SetAttributes(quality: ItemQuality.S, gunClass: GunClass.BEAM, reloadTime: 0.0f, ammo: 600, shootFps: 14, reloadFps: 4,
             doesScreenShake: false, modulesAreTiers: true, attacksThroughWalls: true)
+          .SetTags("flora")
           .AssignGun(out Gun gun)
           .Volley.projectiles = new(){
             SetupMod(level: 1, gun: gun),

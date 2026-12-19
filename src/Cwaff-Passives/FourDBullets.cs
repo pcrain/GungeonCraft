@@ -13,6 +13,7 @@ public class FourDBullets : CwaffPassive
         item.quality       = ItemQuality.A;
         item.AddToShop(ModdedShopType.TimeTrader);
         item.AddToShop(ModdedShopType.Doug);
+        item.SetTags("bullet_modifier");
     }
 
     public override void Pickup(PlayerController player)

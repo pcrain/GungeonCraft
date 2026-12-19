@@ -4483,4 +4483,12 @@ public static class Extensions
     body.ClearSpecificCollisionExceptions();
     p.UpdateCollisionMask();
   }
+
+  /// <summary>Set one or more tags on a pickup object</summary>
+  public static T SetTags<T>(this T pickup, params string[] tags) where T : PickupObject
+  {
+    foreach (string tag in tags)
+      pickup.SetTag(tag);
+    return pickup;
+  }
 }

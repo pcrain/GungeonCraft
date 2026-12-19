@@ -26,6 +26,7 @@ public class ArmorPiercingRounds : CwaffPassive
         item.quality      = ItemQuality.D;
         item.AddToSubShop(ItemBuilder.ShopType.Trorc);
         item.AddToShop(ModdedShopType.Doug);
+        item.SetTags("bullet_modifier");
 
         _PierceVFX = VFX.Create("armor_pierce_effect", fps: 40, loops: false);
     }

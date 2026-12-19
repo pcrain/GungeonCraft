@@ -20,6 +20,7 @@ public class ChewToy : CwaffCompanion
     public static void Init()
     {
         PassiveItem item  = Lazy.SetupPassive<ChewToy>(ItemName, ShortDescription, LongDescription, Lore);
+        item.SetTags("companion");
         item.quality      = ItemQuality.D;
 
         ShmuppyCompanion friend = item.InitCompanion<ShmuppyCompanion>(friendName: CompanionName, baseFps: 20,

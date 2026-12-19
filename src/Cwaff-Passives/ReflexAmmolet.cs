@@ -13,6 +13,7 @@ public class ReflexAmmolet : CwaffBlankModificationItem
         item.quality      = ItemQuality.B;
         item.AddPassiveStatModifier(StatType.AdditionalBlanksPerFloor, 1f, StatModifier.ModifyMethod.ADDITIVE);
         item.AddToSubShop(ItemBuilder.ShopType.OldRed);
+        item.SetTags("ammolet");
     }
 
     /// <summary>Make reflex ammolet reflect all bullets by hijacking the Elder Blanks synergy</summary>

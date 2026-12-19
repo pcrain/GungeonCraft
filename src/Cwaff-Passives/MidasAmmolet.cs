@@ -15,6 +15,7 @@ public class MidasAmmolet : CwaffBlankModificationItem, ICustomBlankDoer
         item.quality      = ItemQuality.B;
         item.AddPassiveStatModifier(StatType.AdditionalBlanksPerFloor, 1f, StatModifier.ModifyMethod.ADDITIVE);
         item.AddToSubShop(ItemBuilder.ShopType.OldRed);
+        item.SetTags("ammolet");
     }
 
     public void OnCustomBlankedProjectile(Projectile p)

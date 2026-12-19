@@ -19,6 +19,7 @@ public class VolcanicAmmolet : CwaffBlankModificationItem, ICustomBlankDoer
         item.quality      = ItemQuality.B;
         item.AddPassiveStatModifier(StatType.AdditionalBlanksPerFloor, 1f, StatModifier.ModifyMethod.ADDITIVE);
         item.AddToSubShop(ItemBuilder.ShopType.OldRed);
+        item.SetTags("ammolet");
 
         _LargeVolcanicExplosion = Explosions.DefaultLarge.Clone();
         _LargeVolcanicExplosion.damageToPlayer = 0f;

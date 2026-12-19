@@ -14,6 +14,7 @@ public class ScaldingJelly : CwaffCompanion
     public static void Init()
     {
         PassiveItem item  = Lazy.SetupPassive<ScaldingJelly>(ItemName, ShortDescription, LongDescription, Lore);
+        item.SetTags("companion");
         item.quality      = ItemQuality.D;
 
         IgnizolCompanion friend = item.InitCompanion<IgnizolCompanion>(friendName: CompanionName, baseFps: 20,

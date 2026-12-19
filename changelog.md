@@ -9,6 +9,7 @@
 - Upgraded Sub Machine Gun with fancy new animations and topping debris thanks to [Nevernamed](https://thunderstore.io/c/enter-the-gungeon/p/Nevernamed/)!
 - Added full credits for all item sprites
 - Fixed rare null deref caused by Plot Armor looking for the boss foyer on floors without bosses
+- Added tags to several items for interoperability with other mods
 
 ## 1.34.2 (2026-11-08)
 

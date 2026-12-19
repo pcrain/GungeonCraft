@@ -27,6 +27,7 @@ public class Crapshooter : CwaffGun
           .SetReloadAudio(_DiceSounds[0], 0, 6, 11, 14, 17, 19, 28)
           .SetReloadAudio(_DiceSounds[1], 3, 7, 12, 15, 21, 27)
           .SetReloadAudio(_DiceSounds[2], 2, 18, 23, 25, 31)
+          .SetTags("lucky")
           .InitSpecialProjectile<GrenadeProjectile>(GunData.New(clipSize: 12, cooldown: 0.16f,
             shootStyle: ShootStyle.Automatic, scale: 2.0f, damage: 3f, speed: 24f, force: 10f, range: 30f, customClip: true,
             sprite: "crapshooter_projectile", fps: 12, anchor: Anchor.MiddleCenter, shouldRotate: false, becomeDebris: true))
