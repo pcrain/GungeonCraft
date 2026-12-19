@@ -4,9 +4,9 @@
 
 - Added a new floor: the Gauntlet O:
 - Added Acuity, Alacrity, Dexterity, Duplicity, Ferocity, Temerity, and Tenacity
-- Updated several shaders so that various guns and enemies appear less washed out in high lighting
+- Updated several shaders so that various guns and enemies appear less washed out in highly lit areas
 - Updated required Alexandria version to 0.6.0 for FloorAPI integration
-- Upgraded Sub Machine Gun with fancy new animations and topping debris thanks to [Nevernamed](https://thunderstore.io/c/enter-the-gungeon/p/Nevernamed/)!
+- Graphically overhauled Sub Machine Gun's gun, projectile, and debris sprites thanks to [Nevernamed](https://thunderstore.io/c/enter-the-gungeon/p/Nevernamed/)!
 - Added full credits for all item sprites
 - Fixed rare null deref caused by Plot Armor looking for the boss foyer on floors without bosses
 - Added tags to several items for interoperability with other mods

@@ -52,6 +52,7 @@ public class GauntletEntrancePedestal : MonoBehaviour
     this._breakable.MaxHitPoints = _NUM_HITS;
     this._breakable.TemporarilyInvulnerable = false;
     this._breakable.OnBreak += this.OnBreak;
+    this._breakable.OnDamaged += this.OnDamaged;
     this._animator = base.gameObject.GetComponent<tk2dSpriteAnimator>();
 
     base.transform.position = new Vector2(this._room.area.Center.x, this._room.area.UnitTop - 4.5f);
@@ -117,6 +118,12 @@ public class GauntletEntrancePedestal : MonoBehaviour
     gix.outbound = true;
     gix.height = 2.0f;
     this._room.RegisterInteractable(gix);
+  }
+
+  private void OnDamaged(float damage)
+  {
+    base.gameObject.Play("rubble_damage_sound");
+    GameManager.Instance.MainCameraController.DoScreenShake(new ScreenShakeSettings(0.1f, 12f, 0.35f, 0f), null);
   }
 
   private void Update()
