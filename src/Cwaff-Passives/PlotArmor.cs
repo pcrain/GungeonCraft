@@ -30,7 +30,7 @@ public class PlotArmor : CwaffPassive
             return;
 
         this._lastVisitedRoom = room;
-        if (room == null || room.hasEverBeenVisited || room != ChestTeleporterItem.FindBossFoyer())
+        if (room == null || room.hasEverBeenVisited || room != Lazy.FindBossFoyer())
             return;
 
         int armorToGain = _ARMOR_TO_GIVE + (this.Owner.ForceZeroHealthState ? 1 : 0);

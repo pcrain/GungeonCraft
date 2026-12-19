@@ -1795,4 +1795,24 @@ public static class Lazy
     body.Reinitialize();
     return body;
   }
+
+  /// <summary>Like ChestTeleporterItem.FindBossFoyer(), but doesn't assume roomHandler is non-null</summary>
+  public static RoomHandler FindBossFoyer()
+  {
+    RoomHandler roomHandler = null;
+    foreach (RoomHandler room in GameManager.Instance.Dungeon.data.rooms)
+    {
+      if (room.area.PrototypeRoomCategory == PrototypeDungeonRoom.RoomCategory.BOSS && room.area.PrototypeRoomBossSubcategory == PrototypeDungeonRoom.RoomBossSubCategory.FLOOR_BOSS)
+      {
+        roomHandler = room;
+        break;
+      }
+    }
+    if (roomHandler == null)
+      return null; // TODO: patch ChestTeleporterItem.FindBossFoyer() directly and move this to GGV
+    for (int i = 0; i < roomHandler.connectedRooms.Count; i++)
+      if (roomHandler.connectedRooms[i].distanceFromEntrance <= roomHandler.distanceFromEntrance)
+        return roomHandler.connectedRooms[i];
+    return null;
+  }
 }
