@@ -1,6 +1,7 @@
 #!/usr/bin/python
 
-import os, re
+import os, re, sys
+from functools import cmp_to_key
 
 SOURCE_DIR = os.path.join(os.getcwd(),"src")
 ITEM_SPRITE_DIR = os.path.join(os.getcwd(),"RawResources","ItemSprites/")
@@ -19,6 +20,15 @@ You can download the mod or read more about it [https://thunderstore.io/c/enter-
   "iconwidth" : "88px",
 
   "tablestyle" : '''class="wikitable sortable mw-collapsible" style="text-align:center; width: 100%;"''',
+
+  "gauntletsummary" :
+'''
+The Gauntlet is an optional reward floor, accessed by leaving a Master Round on a reward pedestal after defeating a floor boss, then destroying the spiked pedestal holding it on the next floor.
+
+The Gauntlet's main hub has seven interactable pedestals, each leading to a different path consisting of 5 combat rooms with a shared gimmick. At the end of each path, the player is rewarded with 4 hearts (or 4 armor for zero-health characters), 2 full ammo boxes, 1 spread ammo box, and the choice of one of N items (where <code>N = 1 + <number of paths cleared></code>).
+
+Upon clearing each path, the player is teleported back to the main hub, where they may choose to either 1) complete another path for additional rewards, or 2) take a weapon corresponding to any path they've completed and leave the Gauntlet.
+'''
 }
 
 VANILLA_ITEMS = {
@@ -67,15 +77,18 @@ def applySynergyDataOverrides(synergyData):
 
 def main():
   passiveData, passiveDataByClass = scanPassives()
+  # passiveData = sortItems(passiveData)
   WIKI_PARAMS["passives"] = "".join([PASSIVE_TEMPLATE.format(**v) for k,v in passiveData.items()])
 
   activeData, activeDataByClass = scanActives()
+  # activeData = sortItems(activeData)
   WIKI_PARAMS["actives"] = "".join([ACTIVE_TEMPLATE.format(**v) for k,v in activeData.items()])
 
   masteryData = scanMasteries()
 
   gunData, gunDataByClass = scanGuns(masteryData)
   applyGunDataOverrides(gunData)
+  # gunData = sortItems(gunData)
   WIKI_PARAMS["guns"] = "".join([GUN_TEMPLATE.format(**v) for k,v in gunData.items()])
 
   synergyData = scanSynergies(passiveDataByClass, activeDataByClass, gunDataByClass)
@@ -91,8 +104,41 @@ def main():
   characterData = getCharacters()
   WIKI_PARAMS["characters"] = "".join([CHARACTER_TEMPLATE.format(**v) for k,v in characterData.items()])
 
+  gauntletPathData = getGauntletPaths()
+  WIKI_PARAMS["gauntletpaths"] = "".join([GAUNTLET_PATH_TEMPLATE.format(**v) for k,v in gauntletPathData.items()])
+
   wikitext = WIKI_TEMPLATE.format(**WIKI_PARAMS)
   print(wikitext)
+
+def sortItems(itemData):
+  return dict(sorted(itemData.items(), key=cmp_to_key(item_cmp)))
+
+def item_cmp(item1, item2):
+    # item1 and item2 are (key, value) tuples
+    k1, v1 = item1
+    k2, v2 = item2
+
+    # sort special / excluded / common items after normal items
+    q1 = v1["quality"]
+    q2 = v2["quality"]
+    n1 = q1 in ["SPECIAL", "EXCLUDED", "COMMON", "???"]
+    n2 = q2 in ["SPECIAL", "EXCLUDED", "COMMON", "???"]
+    if n1 != n2:
+      return 1 if n1 else -1
+    if n1 and n2 and (q1 < q2):
+      return -1
+    return k1 < k2
+
+def getGauntletPaths():
+  return {
+    "Acuity"    : {"filename" : imageFor(iconForGun("Acuity", nameOnly=True)),    "gunname" : "Acuity",    "description" : "Enemy bullets become invisible shortly after being fired."},
+    "Alacrity"  : {"filename" : imageFor(iconForGun("Alacrity", nameOnly=True)),  "gunname" : "Alacrity",  "description" : "Enemy's move and attack at twice their normal speed, and blink to a random spot when at half health."},
+    "Dexterity" : {"filename" : imageFor(iconForGun("Dexterity", nameOnly=True)), "gunname" : "Dexterity", "description" : "An intangible shadow of the player mimics the player's movements with a two second delay while shooting bullets at them."},
+    "Duplicity" : {"filename" : imageFor(iconForGun("Duplicity", nameOnly=True)), "gunname" : "Duplicity", "description" : "Enemies spawn two identical, intangible copies of themselves that persist until the real enemy is defeated."},
+    "Ferocity"  : {"filename" : imageFor(iconForGun("Ferocity", nameOnly=True)),  "gunname" : "Ferocity",  "description" : "Enemies have 4x their normal health and full immunity to statuses, stun, and knockback."},
+    "Temerity"  : {"filename" : imageFor(iconForGun("Temerity", nameOnly=True)),  "gunname" : "Temerity",  "description" : "Player projectiles that collide with walls without hitting any enemies spawn projectiles that attack the player."},
+    "Tenacity"  : {"filename" : imageFor(iconForGun("Tenacity", nameOnly=True)),  "gunname" : "Tenacity",  "description" : "Enemies fire special bullets that cannot be dodged or destroyed by blanks."},
+  }
 
 def processSynergies(synergyData):
   entries = []
@@ -247,8 +293,8 @@ def scanActives():
     classname = findPattern(text, r"""public class (.*) : Cwaff""")
     entry = {
       "classname"   : classname,
-      "filename"    : imageFor(iconForItem(itemname, nameOnly = True)),
       "size"        : "42",
+      "filename"    : imageFor(iconForItem(itemname, nameOnly = True)),
       "itemname"    : itemname,
       "quality"     : findPattern(text, r"""item\.quality\s*=\s*ItemQuality\.(.);"""),
       "description" : makePrettyDescription(findPattern(text, r"""LongDescription\s*=\s*\"(.*)\";""")),
@@ -339,7 +385,7 @@ def scanGuns(masteryData):
   for f in getSourceFiles(os.path.join(SOURCE_DIR,"Cwaff-Guns")):
     text = readAllLines(f)
     itemname = findPattern(text, r"""ItemName\s*=\s*\"(.*)\";""")
-    classname = findPattern(text, r"""public class (.*) : Cwaff""")
+    classname = findPattern(text, r"""public class (.*) : (Cwaff|Gauntlet)""")
     if classname == "Exceptional":
       continue
     entry = {
@@ -347,7 +393,7 @@ def scanGuns(masteryData):
       "filename"    : imageFor(iconForGun(itemname, nameOnly = True)),
       "size"        : "42",
       "itemname"    : itemname,
-      "quality"     : findPattern(text, r"""quality\s*:\s*ItemQuality\.(.)"""),
+      "quality"     : findPattern(text, r"""quality\s*:\s*ItemQuality\.([^,\)]+)"""),
       "type"        : findPattern(text, r"""shootStyle\s*:\s*ShootStyle\.([A-Za-z_]+)""").replace("SemiAutomatic", "Semi-Automatic"),
       "class"       : findPattern(text, r"""GunClass\.([A-Z_]+)[,\)]"""),
       "magazine"    : computeClipSize(text),
@@ -521,6 +567,12 @@ CHARACTER_TEMPLATE='''
 |{description}
 '''
 
+GAUNTLET_PATH_TEMPLATE='''
+|- style="vertical-align:middle; height: 80px;"
+|<div style="min-height: 56px; transform-origin: top; transform: scale(2);">{filename}</div>{gunname}<br/>
+|{description}
+'''
+
 WIKI_TEMPLATE='''
 [[Category:Modding]]
 {{{{DISPLAYTITLE:GungeonCraft}}}}{{{{Modding}}}}<!--Non-official notice-->
@@ -622,6 +674,16 @@ WIKI_TEMPLATE='''
 !Starting Gun
 !style="width: 50%"|Description
 {characters}
+|}}
+
+== The Gauntlet ==
+
+{gauntletsummary}
+
+{{| {tablestyle}
+!style="font-weight: bold; width: 112px;"|Name
+!Description
+{gauntletpaths}
 |}}
 '''
 

@@ -9,8 +9,8 @@
 
 ### Features
 
-- 185 new items, including
-	+ 103 new guns
+- 193 new items, including
+	+ 111 new guns
 	+ 56 new passive items
 	+ 26 new active items
 - Lore for all new guns and items
@@ -21,6 +21,7 @@
 - Insurance Shop: sells insurance policies that let you carry items over to the next run
 - Hecked Mode: randomize enemies' guns for a truly hecked playing experience (enabled via the Mod Config menu)
 - Two new secret bosses
+- One new secret floor
 - Gun mastery system
 - You can pet Junior \o/
 - You can become the greatest janitor the Gungeon has ever seen O:

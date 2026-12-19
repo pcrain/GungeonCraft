@@ -20,7 +20,7 @@ public class Ferocity : GauntletGun
           .SetAttributes(quality: ItemQuality.SPECIAL, gunClass: GunClass.NONE, reloadTime: 0.0f, ammo: 1000, shootFps: 4, altShootFps: 4,
             dynamicBarrelOffsets: true, attacksThroughWalls: true, infiniteAmmo: true)
           .AssignGun(out Gun gun)
-          .InitSpecialProjectile<FerocitySlash>(GunData.New(sprite: null, clipSize: -1, cooldown: 0.125f, shootStyle: ShootStyle.Charged, customClip: true))
+          .InitSpecialProjectile<FerocitySlash>(GunData.New(sprite: null, damage: 12.5f, clipSize: -1, cooldown: 0.125f, shootStyle: ShootStyle.Charged, customClip: true))
           .Assign(out _FerocityProjectile);
 
         ProjectileModule mod = gun.DefaultModule;

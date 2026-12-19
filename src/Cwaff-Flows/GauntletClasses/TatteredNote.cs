@@ -50,7 +50,7 @@ internal static class ShopSubsidiaryZoneHandleSetupPatch
       _TriedToFillSlot = true;
     #if !DEBUG
       if (CustomTrackedStats.CLEARED_GAUNTLET.Get() > 0)
-        return; // don't spawn if we've already cleared the gauntlet
+        return slot; // don't spawn if we've already cleared the gauntlet
       if (UnityEngine.Random.value > _TATTERED_NOTE_SPAWN_CHANCE)
         return slot;
     #endif

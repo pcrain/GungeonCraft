@@ -1,16 +1,25 @@
 # Changelog
 
-## 1.35.0 (TBD)
+## 1.35.0 (2026-12-19)
+
+#### Features:
 
 - Added a new floor: the Gauntlet O:
+	- Huge thanks to [Nevernamed](https://thunderstore.io/c/enter-the-gungeon/p/Nevernamed/) for spriting the Gauntlet's tileset and decorations!
 - Added Acuity, Alacrity, Dexterity, Duplicity, Ferocity, Temerity, and Tenacity
-- Updated several shaders so that various guns and enemies appear less washed out in highly lit areas
-- Updated required Alexandria version to 0.6.0 for FloorAPI integration
+
+#### Balance Changes and Polish:
+
 - Graphically overhauled Sub Machine Gun's gun, projectile, and debris sprites thanks to [Nevernamed](https://thunderstore.io/c/enter-the-gungeon/p/Nevernamed/)!
-- Added full credits for all item sprites
-- Fixed rare null deref caused by Plot Armor looking for the boss foyer on floors without bosses
-- Added tags to several items for interoperability with other mods
 - Added Pig Whistle and Dog Problem from [Knife to a Gunfight](https://thunderstore.io/c/enter-the-gungeon/p/Skilotar/Knife_to_a_Gunfight/) to the companion shop
+- Added tags to several items for interoperability with other mods
+- Updated several shaders so that various guns and enemies appear less washed out in highly lit areas
+
+#### Bugfixes and Misc:
+
+- Fixed rare null deref caused by Plot Armor looking for the boss foyer on floors without bosses
+- Updated required Alexandria version to 0.6.0 for FloorAPI integration
+- Added full credits for all item sprites
 
 ## 1.34.2 (2026-11-08)
 
