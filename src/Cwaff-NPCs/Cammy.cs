@@ -57,6 +57,10 @@ public class Cammy
             "kp:b.f.o.",
             "kp:squire",
             "kp:baby_good_cannon_kin",
+            // Knife to a Gunfight
+            "ski:baby_good_dodogama",
+            "ski:pig_whistle",
+            "ski:dog_problem",
             // Children of Kaliber
             "ck:pet_rock",
             "ck:guunther",
@@ -72,8 +76,6 @@ public class Cammy
             "bb:baby_good_shellicopter",
             // Planetside of Gunymede
             "psog:baby_good_candle",
-            // Knife to a Gunfight
-            "ski:baby_good_dodogama",
             // GungeonCraft
             "cg:amethyst_shard",
             "cg:scalding_jelly",

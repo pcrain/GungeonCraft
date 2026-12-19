@@ -10,6 +10,7 @@
 - Added full credits for all item sprites
 - Fixed rare null deref caused by Plot Armor looking for the boss foyer on floors without bosses
 - Added tags to several items for interoperability with other mods
+- Added Pig Whistle and Dog Problem from [Knife to a Gunfight](https://thunderstore.io/c/enter-the-gungeon/p/Skilotar/Knife_to_a_Gunfight/) to the companion shop
 
 ## 1.34.2 (2026-11-08)
 
