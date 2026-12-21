@@ -140,7 +140,7 @@ public class GauntletDungeon
     {
       if (CwaffRunData.Instance is not CwaffRunData crd)
         return false;
-      return (!crd.wentToGauntlet) && (crd.masteryRoundAbandoned >= 0);
+      return (!crd.wentToGauntlet) && (crd.masteryRoundAbandoned >= 0) && (GameManager.Instance.nextLevelIndex < 7); // don't spawn in Bullet Hell
     }
 
     private static LootData AssembleGauntletLootTable()

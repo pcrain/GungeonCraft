@@ -4,6 +4,7 @@
 
 - Added missing sprite credits for Gauntlet guns
 - Fixed issue with Pincushion's projectiles not playing nicely with Shadow Bullets
+- Prevented the Gauntlet entrance from spawning in Bullet Hell (or any other floor deeper than the Forge)
 
 ## 1.35.0 (2026-12-19)
 
