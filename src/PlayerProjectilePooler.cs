@@ -75,6 +75,8 @@ internal class PlayerProjectilePooler
 
   /// <summary>Map of all poolable projectile prefabs to their pooler.</summary>
   internal static readonly Dictionary<GameObject, PlayerProjectilePooler> _Poolers = new();
+  /// <summary>Map of all poolable projectile instances to their pooler.</summary>
+  internal static readonly Dictionary<GameObject, PlayerProjectilePooler> _InstancePoolers = new();
 
   private GameObject _prefab;
   private string _name;
@@ -128,6 +130,7 @@ internal class PlayerProjectilePooler
           pooler._despawned.RemoveLast();
         }
       }
+      _InstancePoolers.Clear();
     }
     finally
     {
@@ -182,8 +185,12 @@ internal class PlayerProjectilePooler
     // check if we need to instantiate a brand new projectile
     if (this._despawned.Count == 0)
     {
+      // instantiate the projectiles and add a PlayerProjectilePoolInfo component
       GameObject newInstance = UnityEngine.Object.Instantiate(this._prefab, position, rotation);
       PlayerProjectilePoolInfo newPppi = newInstance.AddComponent<PlayerProjectilePoolInfo>();
+
+      // map this projectile instance to the pooler that spawned it in case we call Instantiate() on it later (e.g., via Shadow Bullets)
+      _InstancePoolers.Add(newInstance, this);
 
       // set up initial SRB delegates (copied from Awake())
       Projectile newProj = newPppi.projectile = newInstance.GetComponent<Projectile>();
@@ -562,6 +569,18 @@ internal class PlayerProjectilePooler
       return __result == null; // skip the original method unless our own Spawn() returns null
   }
 
+  /// <summary>Handle spawning pooled duplicated (e.g., by Shadow Bullets) player projectiles</summary>
+  [HarmonyPatch(typeof(UnityEngine.Object), nameof(UnityEngine.Object.Instantiate), typeof(GameObject), typeof(Vector3), typeof(Quaternion))]
+  [HarmonyPrefix]
+  private static bool UnityEngineObjectInstantiatePatch(GameObject original, Vector3 position, Quaternion rotation, ref UnityEngine.Object __result)
+  {
+      // System.Console.WriteLine($"duplicating a projectile");
+      if (!_InstancePoolers.TryGetValue(original, out PlayerProjectilePooler ppp))
+        return true; // call the original method
+      __result = ppp.Spawn(position, rotation);
+      return __result == null; // skip the original method unless our own Spawn() returns null
+  }
+
   /// <summary>Handle cleaning up pooled player projectiles.</summary>
   [HarmonyPatch(typeof(SpawnManager), nameof(SpawnManager.Despawn), typeof(GameObject))]
   [HarmonyPatch(typeof(SpawnManager), nameof(SpawnManager.Despawn), typeof(GameObject), typeof(PathologicalGames.PrefabPool))]
@@ -575,6 +594,7 @@ internal class PlayerProjectilePooler
       //NOTE: this can apparently be null if the projectile has been cloned via Instantiate(),
       // which shouldn't happen...but evidently does. log an error, nuke the poolinfo, and defer to the original method.
       // if this still doesn't fix things, i should consider conceding that attempting to pool player projectiles was a mistake ._.
+      //WARN: this does indeed happen with, e.g., Shadow Bullets, so handle with a separate UnityEngineObjectInstantiatePatch...now this should really never happen
       UnityEngine.Debug.LogError("Detected invalid duplication of a pooled player projectile, tell Captain Pretzel");
       UnityEngine.Object.Destroy(pppInfo);
       return true; // call the original method

@@ -42,7 +42,7 @@ I have little artistic ability beyond making minor sprite and sound edits, so mo
 
   - [Dallan](https://thunderstore.io/c/enter-the-gungeon/p/Dallan/): Death Note, Femtobyte, Forkbomb, Maestro, Missiletoe, Oddjob, Omnidirectional Laser, Plasmarble, RLTSRTSGTSBTSLB, Starmageddon, Stereoscope, Toothpaste, Vladimir
 
-  - [Nevernamed](https://thunderstore.io/c/enter-the-gungeon/p/Nevernamed/): Derail Gun, Gunflower, Nightlighter, Retina, Sub Machine Gun
+  - [Nevernamed](https://thunderstore.io/c/enter-the-gungeon/p/Nevernamed/): Acuity, Alacrity, Derail Gun, Dexterity, Duplicity, Ferocity, Gunflower, Nightlighter, Retina, Sub Machine Gun, Temerity, Tenacity
 
   - [IdioticMuffin](https://www.reddit.com/r/EnterTheGungeon/comments/et316d/yet_even_more_gun_concepts_for_gungeon/): Grandmaster, [Paintball Cannon](https://www.reddit.com/r/EnterTheGungeon/comments/clkr07/splat_the_gungeon_weapon_concepts/)
 

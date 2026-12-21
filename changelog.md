@@ -1,12 +1,17 @@
 # Changelog
 
+## 1.35.1 (TBD)
+
+- Added missing sprite credits for Gauntlet guns
+- Fixed issue with Pincushion's projectiles not playing nicely with Shadow Bullets
+
 ## 1.35.0 (2026-12-19)
 
 #### Features:
 
 - Added a new floor: the Gauntlet O:
-	- Huge thanks to [Nevernamed](https://thunderstore.io/c/enter-the-gungeon/p/Nevernamed/) for spriting the Gauntlet's tileset and decorations!
 - Added Acuity, Alacrity, Dexterity, Duplicity, Ferocity, Temerity, and Tenacity
+	- Huge thanks to [Nevernamed](https://thunderstore.io/c/enter-the-gungeon/p/Nevernamed/) for spriting the Gauntlet's tileset and decorations, as well as all of the new guns!
 
 #### Balance Changes and Polish:
 
