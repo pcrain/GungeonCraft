@@ -136,8 +136,8 @@ def getGauntletPaths():
     "Dexterity" : {"filename" : imageFor(iconForGun("Dexterity", nameOnly=True)), "gunname" : "Dexterity", "description" : "An intangible shadow of the player mimics the player's movements with a two second delay while shooting bullets at them."},
     "Duplicity" : {"filename" : imageFor(iconForGun("Duplicity", nameOnly=True)), "gunname" : "Duplicity", "description" : "Enemies spawn two identical, intangible copies of themselves that persist until the real enemy is defeated."},
     "Ferocity"  : {"filename" : imageFor(iconForGun("Ferocity", nameOnly=True)),  "gunname" : "Ferocity",  "description" : "Enemies have 4x their normal health and full immunity to statuses, stun, and knockback."},
-    "Temerity"  : {"filename" : imageFor(iconForGun("Temerity", nameOnly=True)),  "gunname" : "Temerity",  "description" : "Player projectiles that collide with walls without hitting any enemies spawn projectiles that attack the player."},
-    "Tenacity"  : {"filename" : imageFor(iconForGun("Tenacity", nameOnly=True)),  "gunname" : "Tenacity",  "description" : "Enemies fire special bullets that cannot be dodged or destroyed by blanks."},
+    "Temerity"  : {"filename" : imageFor(iconForGun("Temerity", nameOnly=True)),  "gunname" : "Temerity",  "description" : "Enemies fire special bullets that cannot be dodged or destroyed by blanks."},
+    "Tenacity"  : {"filename" : imageFor(iconForGun("Tenacity", nameOnly=True)),  "gunname" : "Tenacity",  "description" : "Player projectiles that collide with walls without hitting any enemies spawn projectiles that attack the player."},
   }
 
 def processSynergies(synergyData):
@@ -681,8 +681,8 @@ WIKI_TEMPLATE='''
 {gauntletsummary}
 
 {{| {tablestyle}
-!style="font-weight: bold; width: 112px;"|Name
-!Description
+!style="font-weight: bold; width: 112px;"|Path Name
+!Path Gimmick
 {gauntletpaths}
 |}}
 '''
