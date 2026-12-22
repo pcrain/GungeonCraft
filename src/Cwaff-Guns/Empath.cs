@@ -127,7 +127,7 @@ public class EmpathProjectile : Projectile
         for (int i = 0; i < numToDestroy; ++i)
         {
             Projectile p = _ProjectilesToDestroy[i];
-            tk2dBaseSprite dupe = p.sprite.DuplicateInWorld();
+            tk2dBaseSprite dupe = p.sprite.DuplicateInWorld(purelyVisual: true);
             dupe.StartCoroutine(SchrodingersStat.PhaseOut(dupe, Vector2.right, 25f, 90f, 1.0f));
             p.DieInAir();
         }

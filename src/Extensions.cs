@@ -4,9 +4,9 @@ namespace CwaffingTheGungy;
 public static class Extensions
 {
   /// <summary>Add an expiration timer to a GameObject</summary>
-  public static void ExpireIn(this GameObject self, float seconds, float fadeFor = 0f, float startAlpha = 1f, bool shrink = false)
+  public static void ExpireIn(this GameObject self, float seconds, float fadeFor = 0f, float startAlpha = 1f, bool shrink = false, bool pooledDupe = false)
   {
-    self.GetOrAddComponent<Expiration>().ExpireIn(seconds, fadeFor, startAlpha, shrink);
+    self.GetOrAddComponent<Expiration>().ExpireIn(seconds, fadeFor, startAlpha, shrink, pooledDupe);
   }
 
   /// <summary>Insets the borders of a rectangle by a specified amount on each side</summary>
@@ -2533,9 +2533,9 @@ public static class Extensions
   }
 
   /// <summary>Creates a GameObject with a sprite in the exact same location as the enemy.</summary>
-  public static tk2dBaseSprite DuplicateInWorld(this AIActor actor, bool copyShader = false)
+  public static tk2dBaseSprite DuplicateInWorld(this AIActor actor, bool copyShader = false, bool purelyVisual = false)
   {
-    return actor.sprite.DuplicateInWorld(optionalPalette: actor.optionalPalette, copyShader: copyShader);
+    return actor.sprite.DuplicateInWorld(optionalPalette: actor.optionalPalette, copyShader: copyShader, purelyVisual: purelyVisual);
   }
 
   /// <summary>Creates a GameObject with a sprite in the exact same location as an original sprite, as a point mesh.</summary>
@@ -4087,11 +4087,11 @@ public static class Extensions
     bool relativeClockwise = gun.sprite.FlipY != clockwise;
     for (int i = 0; i < IMAGES; ++i)
     {
-      tk2dBaseSprite dupe = gun.sprite.DuplicateInWorld(copyShader: true);
+      tk2dBaseSprite dupe = gun.sprite.DuplicateInWorld(copyShader: true, purelyVisual: true);
       float rot = reverse ? (i * gap) : (arcLength - i * gap);
       dupe.transform.RotateAround(rotationPoint, Vector3.forward, relativeClockwise ? rot : -rot);
       float frameFadeTime = fadeTime * ((float)(i + 1) / IMAGES);
-      dupe.gameObject.ExpireIn(frameFadeTime, frameFadeTime);
+      dupe.gameObject.ExpireIn(frameFadeTime, frameFadeTime, pooledDupe: true);
     }
   }
 

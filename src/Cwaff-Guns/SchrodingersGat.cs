@@ -154,13 +154,13 @@ public class SchrodingersStat : MonoBehaviour
             Projectile p = StaticReferenceManager.AllProjectiles[i];
             if (!p || !p.sprite || p.Owner != this._enemy)
                 continue;
-            tk2dBaseSprite dupe = p.sprite.DuplicateInWorld();
+            tk2dBaseSprite dupe = p.sprite.DuplicateInWorld(purelyVisual: true);
             dupe.renderer.material.shader = CwaffShaders.WiggleShader;
             dupe.StartCoroutine(PhaseOut(dupe, Vector2.right, 25f, 90f, 1.0f));
             p.DieInAir();
         }
 
-        tk2dBaseSprite edupe = this._enemy.DuplicateInWorld(copyShader: true);
+        tk2dBaseSprite edupe = this._enemy.DuplicateInWorld(copyShader: true, purelyVisual: true);
         edupe.StartCoroutine(PhaseOut(edupe, Vector2.right, 25f, 90f, 1.0f));
 
         base.gameObject.Play("schrodinger_dead_sound");
@@ -231,7 +231,6 @@ public class SchrodingersStat : MonoBehaviour
             Observe();
     }
 
-    // REFACTOR: use version in Extensions
     internal static IEnumerator PhaseOut(tk2dBaseSprite sprite, Vector2 direction, float amplitude, float frequency, float lifetime)
     {
         Material mat = sprite.renderer.material;
@@ -241,7 +240,7 @@ public class SchrodingersStat : MonoBehaviour
             sprite.transform.position += ((amplitude * Mathf.Sin(frequency * elapsed) * BraveTime.DeltaTime) * direction).ToVector3ZUp(0f);
             yield return null;
         }
-        UnityEngine.Object.Destroy(sprite.gameObject);
+        sprite.ReturnDupedSprite();
         yield break;
     }
 }

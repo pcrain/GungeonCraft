@@ -51,11 +51,11 @@ public class ProjectileExpiration : MonoBehaviour
   /// <summary>destroy a game object after a fixed amount of time, with optional fadeout</summary>
   public class Expiration : MonoBehaviour
   {
-    public void ExpireIn(float seconds, float fadeFor = 0f, float startAlpha = 1f, bool shrink = false)
+    public void ExpireIn(float seconds, float fadeFor = 0f, float startAlpha = 1f, bool shrink = false, bool pooledDupe = false)
     {
-      this.StartCoroutine(Expire(seconds, fadeFor, startAlpha, shrink));
+      this.StartCoroutine(Expire(seconds, fadeFor, startAlpha, shrink, pooledDupe));
 
-      IEnumerator Expire(float seconds, float fadeFor = 0f, float startAlpha = 1f, bool shrink = false)
+      IEnumerator Expire(float seconds, float fadeFor = 0f, float startAlpha = 1f, bool shrink = false, bool pooledDupe = false)
       {
         if (startAlpha < 1f)
           this.gameObject.SetAlphaImmediate(startAlpha);
@@ -64,7 +64,10 @@ public class ProjectileExpiration : MonoBehaviour
         if (fadeFor == 0f)
         {
           yield return new WaitForSeconds(seconds);
-          UnityEngine.Object.Destroy(this.gameObject);
+          if (pooledDupe)
+            this.gameObject.GetComponent<tk2dSprite>().ReturnDupedSprite();
+          else
+            UnityEngine.Object.Destroy(this.gameObject);
           yield break;
         }
 
@@ -79,7 +82,10 @@ public class ProjectileExpiration : MonoBehaviour
             this.gameObject.transform.localScale = new Vector3(percentAlive * startXScale, percentAlive * startYScale, 1.0f);
           yield return null;
         }
-        UnityEngine.Object.Destroy(this.gameObject);
+        if (pooledDupe)
+          this.gameObject.GetComponent<tk2dSprite>().ReturnDupedSprite();
+        else
+          UnityEngine.Object.Destroy(this.gameObject);
         yield break;
       }
     }
