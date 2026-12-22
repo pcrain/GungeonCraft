@@ -1,14 +1,14 @@
 # Changelog
 
-## 1.35.1 (TBD)
+## 1.35.1 (2026-12-22)
 
-- Added missing sprite credits for Gauntlet guns
-- Fixed issue with Pincushion's projectiles not playing nicely with Shadow Bullets
 - Prevented the Gauntlet entrance from spawning in Bullet Hell (or any other floor deeper than the Forge)
+- Fixed multiple issues caused by Pincushion's projectiles not playing nicely with Shadow Bullets
 - Fixed enemy Shmuppies doing absolutely nothing when charmed by the player
 - Fixed enemy Shmuppies being solid pink when charmed by the player
-- Fix a memory leak and silence some debug log spam caused by duplicitous enemies in the Gauntlet 
+- Fixed a memory leak and silenced some debug log spam caused by trails for duplicitous enemies in the Gauntlet 
 - Pooled sprites for afterimage trails to reduce memory usage and lag spikes
+- Added missing sprite credits for Gauntlet guns
 
 ## 1.35.0 (2026-12-19)
 
