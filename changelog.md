@@ -8,6 +8,7 @@
 - Fixed enemy Shmuppies doing absolutely nothing when charmed by the player
 - Fixed enemy Shmuppies being solid pink when charmed by the player
 - Fix a memory leak and silence some debug log spam caused by duplicitous enemies in the Gauntlet 
+- Pooled sprites for afterimage trails to reduce memory usage and lag spikes
 
 ## 1.35.0 (2026-12-19)
 

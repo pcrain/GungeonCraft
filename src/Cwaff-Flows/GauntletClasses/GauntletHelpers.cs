@@ -107,7 +107,7 @@ public static class GauntletHelpers
       for (int i = 0; i < numSprites; ++i)
       {
         float alpha = (float)(i + 1) / numSprites;
-        tk2dBaseSprite newSprite = sprite.DuplicateInWorld(optionalPalette: optionalPalette, copyShader: true);
+        tk2dBaseSprite newSprite = sprite.DuplicateInWorld(optionalPalette: optionalPalette, copyShader: true, purelyVisual: true);
         newSprite.ApplyGauntletShaderInternal(overridePath);
         newSprite.PlaceAtPositionByAnchor(start + i * gap, anchor);
         // NOTE: this fixes the trails being slightly washed out in high lighting, but can also look stupid if the offset is wrong,
@@ -125,7 +125,7 @@ public static class GauntletHelpers
               mat.SetFloat(CwaffVFX._FadeId, (timer / fadeTime) * startAlpha);
               yield return null;
           }
-          UnityEngine.Object.Destroy(sprite.gameObject);
+          sprite.ReturnDupedSprite();
           yield break;
       }
     }

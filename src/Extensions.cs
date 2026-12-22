@@ -2477,10 +2477,26 @@ public static class Extensions
     return p.transform.right.XY().ToAngle();
   }
 
+  private static CwaffPooler<tk2dBaseSprite> _DupeVFXPool = null;
+  private static tk2dBaseSprite CreateDupe() => Lazy.SpriteObject(VFX.Collection, 0);
+  private static void ReturnDupe(tk2dBaseSprite dupe) => dupe.renderer.enabled = false;
+  private static void ResetDupe(tk2dBaseSprite dupe) => dupe.renderer.enabled = true;
+
   /// <summary>Creates a GameObject with a sprite in the exact same location as an original sprite.</summary>
-  public static tk2dBaseSprite DuplicateInWorld(this tk2dBaseSprite osprite, Texture2D optionalPalette = null, bool copyShader = false)
+  public static tk2dBaseSprite DuplicateInWorld(this tk2dBaseSprite osprite, Texture2D optionalPalette = null, bool copyShader = false, bool purelyVisual = false)
   {
-    tk2dBaseSprite sprite = Lazy.SpriteObject(osprite.collection, osprite.spriteId);
+    // NOTE: if we have a purelyVisual sprite object duplicate, we can pool it!
+    if (purelyVisual && _DupeVFXPool == null)
+      _DupeVFXPool = CwaffPooler<tk2dBaseSprite>.Create(createFunc: CreateDupe, returnFunc: ReturnDupe, resetFunc: ResetDupe);
+
+    tk2dBaseSprite sprite = null;
+    if (purelyVisual)
+    {
+      sprite = _DupeVFXPool.Rent();
+      sprite.SetSprite(osprite.collection, osprite.spriteId);
+    }
+    else
+      sprite = Lazy.SpriteObject(osprite.collection, osprite.spriteId);
     if (copyShader)
     {
       sprite.renderer.material.shader = osprite.renderer.material.shader;
@@ -2508,6 +2524,12 @@ public static class Extensions
       mat.SetTexture("_PaletteTex", optionalPalette);
     }
     return sprite;
+  }
+
+  /// <summary>Returns a duplicated, purely visual sprite to the _DupeVFXPool for reuse</summary>
+  public static void ReturnDupedSprite(this tk2dBaseSprite sprite)
+  {
+    _DupeVFXPool.Return(sprite);
   }
 
   /// <summary>Creates a GameObject with a sprite in the exact same location as the enemy.</summary>
