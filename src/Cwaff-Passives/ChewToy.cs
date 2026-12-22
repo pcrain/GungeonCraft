@@ -34,6 +34,7 @@ public class ChewToy : CwaffCompanion
         ShmuppyEnemyPrefab.gameObject.GetComponent<BehaviorSpeculator>().MovementBehaviors.Add(new ShmuppyCompanion.ShmuppyMovementBehavior());
 
         // init common stuff
+        Material referenceMaterial = EnemyDatabase.GetOrLoadByGuid(Enemies.BulletKin).gameObject.GetComponent<tk2dSprite>().renderer.material;
         foreach (AIActor actor in (AIActor[])[friend.aiActor, ShmuppyEnemyPrefab])
         {
           if (actor.gameObject.GetComponent<KnockbackDoer>() is KnockbackDoer kbd)
@@ -44,6 +45,9 @@ public class ChewToy : CwaffCompanion
               anims.GetClipByName("shmuppy_idle_"+s).fps = 8;
               anims.GetClipByName("shmuppy_bark_"+s).frames[2].AddSound("shmuppy_bark_sound");
           }
+          tk2dSprite sprite = actor.gameObject.GetComponent<tk2dSprite>();
+          sprite.IsPerpendicular = true;
+          sprite.renderer.material = new Material(referenceMaterial);
         }
     }
 
@@ -128,6 +132,7 @@ public class ShmuppyCompanion : CwaffCompanionController
         private State _state = IDLE;
         private HealthHaver _hh = null;
         private UltraFortunesFavor _uff = null;
+        private bool _wasFriendly = false;
 
         public override void Start()
         {
@@ -136,8 +141,8 @@ public class ShmuppyCompanion : CwaffCompanionController
             m_aiActor.specRigidbody.CollideWithOthers = true; //NOTE: this doesn't work in CwaffCompanion.InitCompanion for some reason...investigate later
             m_aiActor.MovementSpeed = _SPEED;
             this._hh = m_aiActor.gameObject.GetComponent<HealthHaver>();
-            if (!_isCompanion)
-              m_aiActor.specRigidbody.OnPreRigidbodyCollision += this.OnPreRigidbodyCollision;
+            m_aiActor.specRigidbody.OnPreRigidbodyCollision += this.OnPreRigidbodyCollision;
+            this._wasFriendly = this.IsFriendly;
         }
 
         private void SetupUltraFortunesFavor()
@@ -172,7 +177,7 @@ public class ShmuppyCompanion : CwaffCompanionController
 
         private void OnPreRigidbodyCollision(SpeculativeRigidbody myRigidbody, PixelCollider myPixelCollider, SpeculativeRigidbody otherRigidbody, PixelCollider otherPixelCollider)
         {
-          if (otherRigidbody.gameObject.GetComponent<PlayerController>())
+          if (otherRigidbody.gameActor is PlayerController)
             PhysicsEngine.SkipCollision = true;
         }
 
@@ -196,7 +201,7 @@ public class ShmuppyCompanion : CwaffCompanionController
 
         private void FollowOwner()
         {
-            this._targetActor = _isCompanion ? m_companionController.m_owner : FindNearbyBulletKin();
+            this._targetActor = this.IsFriendly ? this.CharmedOwner : FindNearbyBulletKin();
             this._targetPos = this._targetActor ? this._targetActor.CenterPosition : m_aiActor.CenterPosition;
             this._state = NearTargetActor(FAR_FROM_OWNER) ? IDLE : FOLLOW;
             RepathToTarget();
@@ -210,6 +215,11 @@ public class ShmuppyCompanion : CwaffCompanionController
         protected override void TickMovement(ref Vector2 voluntaryVel, ref Vector2 involuntaryVel)
         {
             base.TickMovement(ref voluntaryVel, ref involuntaryVel);
+            if (this._wasFriendly != this.IsFriendly)
+            {
+              DetermineNewTarget();
+              this._wasFriendly = this.IsFriendly;
+            }
             if (this._state != BARK)
               DismissUltraFortunesFavor();
             else if (this._state == BARK && this._targetActor)
@@ -238,7 +248,7 @@ public class ShmuppyCompanion : CwaffCompanionController
         {
             this._allowPathing = true;
             ResetState();
-            if (m_companionController.m_owner is not PlayerController owner)
+            if (this.CharmedOwner is not PlayerController owner)
               return;
 
             FollowOwner();
@@ -270,7 +280,7 @@ public class ShmuppyCompanion : CwaffCompanionController
 
         protected override void DetermineNewTarget()
         {
-            if (_isCompanion)
+            if (this.IsFriendly)
               DetermineNewTargetAsCompanion();
             else
               DetermineNewTargetAsEnemy();
@@ -284,7 +294,7 @@ public class ShmuppyCompanion : CwaffCompanionController
 
         protected override bool ReachedTarget()
         {
-            if (_isCompanion && m_companionController && m_companionController.IsBeingPet)
+            if (this.IsFriendly && m_companionController && m_companionController.IsBeingPet)
               return false;
 
             switch(this._state)
@@ -302,7 +312,7 @@ public class ShmuppyCompanion : CwaffCompanionController
         private Vector2 GetRandomVisiblePointInRoom()
         {
             RoomHandler room;
-            if (_isCompanion && m_companionController.m_owner is PlayerController player)
+            if (this.IsFriendly && this.CharmedOwner is PlayerController player)
               room = player.CurrentRoom;
             else
               room = m_aiActor.CenterPosition.GetAbsoluteRoom();
@@ -337,7 +347,7 @@ public class ShmuppyCompanion : CwaffCompanionController
                         break;
                       }
                   this._state = BARK;
-                  if (!this._isCompanion)
+                  if (!this.IsFriendly)
                     SetupUltraFortunesFavor();
                   this.m_stateTimer = 3.0f;
                   if (this._targetActor is AIActor enemy && enemy.OverrideTarget == null)

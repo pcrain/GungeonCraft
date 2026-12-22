@@ -45,6 +45,9 @@ public abstract class CwaffCompanionMovementBehaviorBase : MovementBehaviorBase
 
   private int m_sequentialPathFails;
 
+  protected bool IsFriendly => this._isCompanion || this.m_aiActor.CanTargetEnemies || !this.m_aiActor.CanTargetPlayers;
+  protected GameActor CharmedOwner => this.m_companionController ? this.m_companionController.m_owner : GameManager.Instance.BestActivePlayer;
+
   public override void Start()
   {
     base.Start();
