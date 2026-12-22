@@ -2511,7 +2511,7 @@ public static class Extensions
     sprite.depthUsesTrimmedBounds = osprite.depthUsesTrimmedBounds;
     sprite.SortingOrder           = osprite.SortingOrder;
     sprite.renderLayer            = osprite.renderLayer;
-    sprite.IsPerpendicular        = osprite.IsPerpendicular;
+    sprite.CachedPerpState        = osprite.CachedPerpState;
     sprite.UpdateZDepth();
     if (optionalPalette != null)
     {

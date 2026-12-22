@@ -44,7 +44,7 @@ public class CwaffPooler<T> // : ICollection<T>, IEnumerable<T>, IEnumerable
 
     node.Value = default;
     this._inUse.AddLast(node);
-    Lazy.DebugConsoleLog($"rented: active {this._inUse.Count}, inactive {this._pool.Count}");
+    // Lazy.DebugConsoleLog($"rented: active {this._inUse.Count}, inactive {this._pool.Count}");
 
     return item;
   }
@@ -56,6 +56,6 @@ public class CwaffPooler<T> // : ICollection<T>, IEnumerable<T>, IEnumerable
     node.Value = item;
     this._pool.AddLast(node);
     this._returnFunc(item);
-    Lazy.DebugConsoleLog($"returned: active {this._inUse.Count}, inactive {this._pool.Count}");
+    // Lazy.DebugConsoleLog($"returned: active {this._inUse.Count}, inactive {this._pool.Count}");
   }
 }
